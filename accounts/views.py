@@ -22,6 +22,36 @@ from django.db.models import Q
 
 User = get_user_model()
 
+def get_assigned_product_objects(selected_codes):
+    """
+    Ensure selected products exist and are active,
+    then return their Product objects.
+    """
+    product_names = dict(Customer.PRODUCT_CHOICES)
+    assigned_products = []
+
+    for code in selected_codes:
+        if code not in product_names:
+            continue
+
+        product, created = Product.objects.get_or_create(
+            code=code,
+            defaults={
+                "name": product_names[code],
+                "is_active": True,
+            }
+        )
+
+        # Owner has explicitly selected this product.
+        if not product.is_active:
+            product.is_active = True
+            product.save(update_fields=["is_active"])
+
+        assigned_products.append(product)
+
+    return assigned_products
+
+
 
 # =====================================================
 # USER LOGIN
@@ -184,10 +214,9 @@ def create_customer(request):
                 )
 
                 # Assign all selected products
-                assigned_products = Product.objects.filter(
-                    code__in=selected_products,
-                    is_active=True
-                )
+                assigned_products = get_assigned_product_objects(
+                selected_products
+)
 
                 customer.products.set(assigned_products)
 
@@ -526,10 +555,9 @@ def edit_customer(request, customer_id):
             customer.save()
 
             # Multiple Product Assignment
-            assigned_products = Product.objects.filter(
-                code__in=selected_products,
-                is_active=True
-            )
+            assigned_products = get_assigned_product_objects(
+               selected_products
+)
 
             customer.products.set(assigned_products)
 
