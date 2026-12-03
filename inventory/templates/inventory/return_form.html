@@ -1,0 +1,246 @@
+
+{% extends "inventory/base.html" %}
+
+{% block inventory_content %}
+
+<style>
+.return-page {
+    max-width: 1150px;
+    margin: 25px auto;
+    padding: 20px;
+    color: #26364a;
+}
+
+/* HEADER */
+.return-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    background: linear-gradient(120deg, #123f75, #2478bd, #3195d2);
+    color: white;
+    padding: 28px 30px;
+    border-radius: 16px;
+    margin-bottom: 25px;
+    box-shadow: 0 5px 16px rgba(20,65,110,.16);
+}
+
+.return-header h2 {
+    margin: 0 0 8px;
+    font-size: 25px;
+    font-weight: 800;
+}
+
+.return-header p {
+    margin: 0;
+    color: #e1efff;
+    font-size: 14px;
+}
+
+.return-back {
+    display: inline-block;
+    background: white;
+    color: #15518b;
+    padding: 11px 17px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.return-back:hover {
+    background: #eaf2fb;
+}
+
+/* FORM CARD */
+.return-card {
+    background: white;
+    border: 1px solid #e1e9f2;
+    border-radius: 15px;
+    padding: 28px;
+    box-shadow: 0 5px 20px rgba(30,60,90,.06);
+}
+
+.return-card h3 {
+    margin: 0 0 24px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #e8eef5;
+    color: #174b7e;
+    font-size: 19px;
+}
+
+.return-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 22px;
+}
+
+.return-grid p {
+    margin: 0 0 20px;
+}
+
+.return-grid label {
+    display: block;
+    font-weight: 600;
+    color: #344b63;
+    margin-bottom: 8px;
+    font-size: 14px;
+}
+
+.return-grid input,
+.return-grid select,
+.return-grid textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px 13px;
+    border: 1px solid #cbd8e6;
+    border-radius: 8px;
+    background: #fbfdff;
+    color: #26364a;
+    font-size: 14px;
+    outline: none;
+    transition: .2s;
+}
+
+.return-grid input:focus,
+.return-grid select:focus,
+.return-grid textarea:focus {
+    border-color: #2682c9;
+    box-shadow: 0 0 0 3px rgba(38,130,201,.12);
+    background: white;
+}
+
+.return-grid textarea {
+    min-height: 95px;
+    resize: vertical;
+}
+
+.return-grid .errorlist {
+    color: #c62828;
+    font-size: 13px;
+    margin: 5px 0;
+    padding-left: 18px;
+}
+
+/* ACTIONS */
+.return-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+    padding-top: 22px;
+    border-top: 1px solid #e8eef5;
+}
+
+.return-save {
+    border: none;
+    background: linear-gradient(135deg,#1766a8,#2589cf);
+    color: white;
+    padding: 13px 27px;
+    border-radius: 9px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.return-save:hover {
+    background: #124f87;
+    transform: translateY(-1px);
+}
+
+.return-cancel {
+    display: inline-block;
+    text-decoration: none;
+    background: #edf2f7;
+    color: #40566d;
+    padding: 13px 25px;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.return-cancel:hover {
+    background: #dfe8f1;
+}
+
+@media(max-width:700px) {
+    .return-page {
+        padding: 12px;
+    }
+
+    .return-header {
+        padding: 22px;
+    }
+
+    .return-header h2 {
+        font-size: 22px;
+    }
+
+    .return-card {
+        padding: 18px;
+    }
+
+    .return-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+<div class="return-page">
+
+    <!-- HEADER -->
+    <div class="return-header">
+        <div>
+            <h2>↩ Purchase Return</h2>
+            <p>Record returned items and maintain accurate inventory transactions.</p>
+        </div>
+
+        <a href="/hospital/inventory/" class="return-back">
+            ← Back 
+        </a>
+    </div>
+
+    <!-- RETURN FORM -->
+    <div class="return-card">
+
+        <h3>📋 Return Information</h3>
+
+        <form method="post">
+            {% csrf_token %}
+
+            <div class="return-grid">
+                {% for field in form %}
+                    <div>
+                        {{ field.label_tag }}
+                        {{ field }}
+
+                        {% if field.help_text %}
+                            <small>{{ field.help_text }}</small>
+                        {% endif %}
+
+                        {{ field.errors }}
+                    </div>
+                {% endfor %}
+            </div>
+
+            <div class="return-actions">
+                <button type="submit" class="return-save">
+                    ✓ Save Purchase Return
+                </button>
+
+                <a href="/hospital/inventory/" class="return-cancel">
+                    Cancel
+                </a>
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

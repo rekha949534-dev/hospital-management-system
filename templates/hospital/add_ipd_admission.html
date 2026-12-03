@@ -1,0 +1,318 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>New IPD Admission</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+    margin:0;
+    font-family:Arial,sans-serif;
+    background:#f1f5f9;
+    color:#263449;
+}
+
+.topbar{
+    background:#fff;
+    padding:16px 30px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    box-shadow:0 2px 10px #0000000d;
+}
+
+.brand{
+    font-size:20px;
+    font-weight:bold;
+    color:#1e3a8a;
+}
+
+.container{
+    max-width:1100px;
+    margin:30px auto;
+    padding:0 20px;
+}
+
+.page-heading{
+    margin-bottom:22px;
+}
+
+.page-heading h2{
+    margin:0 0 7px;
+    font-size:26px;
+    color:#1e3a8a;
+}
+
+.page-heading p{
+    margin:0;
+    color:#64748b;
+    font-size:14px;
+}
+
+.panel{
+    background:white;
+    border-radius:14px;
+    box-shadow:0 4px 18px #0000000a;
+    overflow:hidden;
+}
+
+.section-title{
+    padding:17px 25px;
+    background:#f8fafc;
+    border-bottom:1px solid #e2e8f0;
+    font-size:17px;
+    font-weight:bold;
+    color:#1e40af;
+}
+
+.section-content{
+    padding:25px;
+}
+
+.form-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:22px;
+}
+
+.field{
+    display:flex;
+    flex-direction:column;
+}
+
+.field.full{
+    grid-column:1/-1;
+}
+
+.field label{
+    font-weight:600;
+    margin-bottom:9px;
+    font-size:14px;
+    color:#334155;
+}
+
+.field input,
+.field select,
+.field textarea{
+    width:100%;
+    padding:12px 14px;
+    border:1px solid #cbd5e1;
+    border-radius:8px;
+    font-size:14px;
+    background:#fff;
+    color:#263449;
+    outline:none;
+    transition:.2s;
+}
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus{
+    border-color:#2563eb;
+    box-shadow:0 0 0 3px #2563eb18;
+}
+
+.field textarea{
+    resize:vertical;
+    min-height:85px;
+}
+
+.errorlist{
+    color:#dc2626;
+    font-size:13px;
+    margin:6px 0 0;
+    padding-left:18px;
+}
+
+.error-message{
+    background:#fef2f2;
+    border:1px solid #fecaca;
+    color:#b91c1c;
+    padding:12px 15px;
+    border-radius:8px;
+    margin:20px 25px 0;
+}
+
+.actions{
+    display:flex;
+    justify-content:flex-end;
+    gap:12px;
+    padding:20px 25px;
+    border-top:1px solid #e2e8f0;
+    background:#fafcff;
+}
+
+.btn{
+    display:inline-block;
+    padding:12px 22px;
+    border:0;
+    border-radius:8px;
+    text-decoration:none;
+    cursor:pointer;
+    font-size:14px;
+    font-weight:bold;
+    transition:.2s;
+}
+
+.btn-primary{
+    background:#2563eb;
+    color:white;
+}
+
+.btn-primary:hover{
+    background:#1d4ed8;
+}
+
+.btn-gray{
+    background:#e2e8f0;
+    color:#334155;
+}
+
+.btn-gray:hover{
+    background:#cbd5e1;
+}
+
+.info{
+    margin:20px 25px 0;
+    padding:13px 16px;
+    border-radius:8px;
+    background:#eff6ff;
+    color:#1e40af;
+    font-size:13px;
+}
+
+.footer{
+    text-align:center;
+    color:#94a3b8;
+    font-size:12px;
+    padding:25px;
+}
+
+@media(max-width:700px){
+    .form-grid{grid-template-columns:1fr}
+    .field.full{grid-column:auto}
+    .topbar{padding:15px}
+    .brand{font-size:16px}
+    .page-heading h2{font-size:22px}
+    .section-content{padding:18px}
+    .actions{padding:18px;flex-wrap:wrap}
+    .btn{flex:1;text-align:center}
+}
+</style>
+</head>
+
+<body>
+
+<div class="topbar">
+    <div class="brand">🏥 Hospital Management System</div>
+    <a href="{% url 'ipd_admission_list' %}" class="btn btn-gray">
+        ← Back to Admissions
+    </a>
+</div>
+
+<div class="container">
+
+    <div class="page-heading">
+        <h2>➕ New IPD Patient Admission</h2>
+        <p>Register a new patient for inpatient treatment and bed allocation.</p>
+    </div>
+
+    <form method="post" class="panel">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+        <div class="error-message">
+            {{ form.non_field_errors }}
+        </div>
+        {% endif %}
+
+        <div class="section-title">
+            👤 Patient & Bed Information
+        </div>
+
+        <div class="section-content">
+            <div class="form-grid">
+
+                <div class="field">
+                    <label>Patient *</label>
+                    {{ form.patient }}
+                    {{ form.patient.errors }}
+                </div>
+
+                <div class="field">
+                    <label>Consulting Doctor</label>
+                    {{ form.doctor }}
+                    {{ form.doctor.errors }}
+                </div>
+
+                <div class="field">
+                    <label>Available Bed *</label>
+                    {{ form.bed }}
+                    {{ form.bed.errors }}
+                </div>
+
+                <div class="field">
+                    <label>Admission Date & Time *</label>
+                    {{ form.admission_date }}
+                    {{ form.admission_date.errors }}
+                </div>
+
+            </div>
+        </div>
+
+        <div class="section-title">
+            🩺 Medical & Admission Details
+        </div>
+
+        <div class="section-content">
+            <div class="form-grid">
+
+                <div class="field full">
+                    <label>Admission Reason *</label>
+                    {{ form.admission_reason }}
+                    {{ form.admission_reason.errors }}
+                </div>
+
+                <div class="field full">
+                    <label>Initial Diagnosis</label>
+                    {{ form.diagnosis }}
+                    {{ form.diagnosis.errors }}
+                </div>
+
+                <div class="field full">
+                    <label>Additional Notes</label>
+                    {{ form.notes }}
+                    {{ form.notes.errors }}
+                </div>
+
+            </div>
+        </div>
+
+        <div class="info">
+            ℹ️ Please verify the patient details and selected bed before saving the admission.
+        </div>
+
+        <div class="actions">
+            <a href="{% url 'ipd_admission_list' %}" class="btn btn-gray">
+                Cancel
+            </a>
+
+            <button type="submit" class="btn btn-primary">
+                ✓ Save Admission
+            </button>
+        </div>
+
+    </form>
+
+</div>
+
+<div class="footer">
+    Hospital Management System · IPD Management
+</div>
+
+</body>
+</html>

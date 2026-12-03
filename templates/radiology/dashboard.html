@@ -1,0 +1,361 @@
+
+{% extends "base.html" %}
+{% block title %}Radiology Dashboard{% endblock %}
+
+{% block content %}
+<style>
+.rad-wrap{
+    max-width:1200px;
+    margin:auto;
+    padding:10px;
+}
+
+.rad-title{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:15px;
+    margin-bottom:20px;
+}
+
+.rad-title h2{
+    margin:0;
+    color:#123b70;
+    font-size:26px;
+    font-weight:800;
+}
+
+.rad-title p{
+    margin:6px 0 0;
+    color:#64748b;
+}
+
+.rad-actions{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+}
+
+.rad-btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:7px;
+    background:#123b70;
+    color:white !important;
+    padding:11px 17px;
+    border-radius:8px;
+    text-decoration:none !important;
+    font-size:14px;
+    font-weight:700;
+    border:0;
+    box-shadow:0 3px 7px #0002;
+    transition:0.2s;
+}
+
+.rad-btn:hover{
+    background:#0b2850;
+    transform:translateY(-2px);
+}
+
+.rad-btn.work{
+    background:#087e8b;
+}
+
+.rad-btn.work:hover{
+    background:#06636d;
+}
+
+.rad-btn.back{
+    background:#475569;
+}
+
+.rad-btn.back:hover{
+    background:#334155;
+}
+
+.rad-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+    gap:15px;
+    margin:20px 0;
+}
+
+.rad-card{
+    background:white;
+    padding:20px;
+    border-radius:12px;
+    box-shadow:0 2px 9px #0001;
+    border:1px solid #e8edf4;
+}
+
+.rad-card h2{
+    margin:0;
+    color:#123b70;
+    font-size:32px;
+    font-weight:800;
+}
+
+.rad-card p{
+    margin:8px 0 0;
+    color:#64748b;
+    font-size:14px;
+    font-weight:600;
+}
+
+.rad-table-wrap{
+    width:100%;
+    overflow-x:auto;
+}
+
+.rad-table{
+    width:100%;
+    min-width:750px;
+    border-collapse:collapse;
+    background:white;
+}
+
+.rad-table th,
+.rad-table td{
+    padding:13px 12px;
+    border-bottom:1px solid #e2e8f0;
+    text-align:left;
+    vertical-align:middle;
+    font-size:14px;
+}
+
+.rad-table th{
+    background:#eaf1f9;
+    color:#123b70;
+    font-weight:800;
+    white-space:nowrap;
+}
+
+.rad-table tr:hover td{
+    background:#f8fafc;
+}
+
+.patient-name{
+    color:#123b70;
+    font-weight:700;
+}
+
+.test-name{
+    color:#334155;
+    font-weight:600;
+}
+
+.open-btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+    background:#2563eb;
+    color:white !important;
+    padding:8px 17px;
+    border-radius:7px;
+    text-decoration:none !important;
+    font-size:13px;
+    font-weight:700;
+    box-shadow:0 2px 5px #2563eb33;
+    transition:0.2s;
+    white-space:nowrap;
+}
+
+.open-btn:hover{
+    background:#1d4ed8;
+    transform:translateY(-1px);
+}
+
+.status-badge{
+    display:inline-block;
+    padding:6px 11px;
+    border-radius:20px;
+    font-size:12px;
+    font-weight:800;
+    white-space:nowrap;
+}
+
+.status-requested{
+    background:#dbeafe;
+    color:#1d4ed8;
+}
+
+.status-scheduled{
+    background:#ede9fe;
+    color:#6d28d9;
+}
+
+.status-arrived{
+    background:#fef3c7;
+    color:#92400e;
+}
+
+.status-in_progress{
+    background:#cffafe;
+    color:#0e7490;
+}
+
+.status-images_completed,
+.status-report_pending{
+    background:#ffedd5;
+    color:#c2410c;
+}
+
+.status-reported,
+.status-verified{
+    background:#dcfce7;
+    color:#15803d;
+}
+
+.status-cancelled{
+    background:#fee2e2;
+    color:#b91c1c;
+}
+
+@media(max-width:700px){
+    .rad-title{
+        align-items:flex-start;
+    }
+
+    .rad-actions{
+        width:100%;
+    }
+
+    .rad-btn{
+        flex:1;
+    }
+
+    .rad-card{
+        padding:15px;
+    }
+}
+</style>
+
+<div class="rad-wrap">
+
+    <!-- HEADER -->
+    <div class="rad-title">
+        <div>
+            <h2>Radiology Management</h2>
+            <p>Imaging, Worklist and Reporting</p>
+        </div>
+
+        <div class="rad-actions">
+            <a class="rad-btn" href="{% url 'radiology:booking_add' %}">
+                + New Booking
+            </a>
+
+            <a class="rad-btn" href="{% url 'radiology:test_list' %}">
+                Test Catalogue
+            </a>
+
+            <a class="rad-btn work" href="{% url 'radiology:worklist' %}">
+                ☷ Radiology Work Sheet
+            </a>
+
+            <a class="rad-btn back" href="/hospital/">
+                ← Hospital Dashboard
+            </a>
+        </div>
+    </div>
+
+    <!-- SUMMARY CARDS -->
+    <div class="rad-grid">
+
+        <div class="rad-card">
+            <h2>{{ today_total }}</h2>
+            <p>Today's Bookings</p>
+        </div>
+
+        <div class="rad-card">
+            <h2>{{ pending }}</h2>
+            <p>Pending Worklist</p>
+        </div>
+
+        <div class="rad-card">
+            <h2>{{ completed }}</h2>
+            <p>Completed Today</p>
+        </div>
+
+        <div class="rad-card">
+            <h2>{{ tests }}</h2>
+            <p>Active Radiology Tests</p>
+        </div>
+
+    </div>
+
+    <!-- RECENT BOOKINGS -->
+    <div class="rad-card">
+
+        <h3 style="color:#123b70;margin:0 0 18px;">
+            Recent Bookings
+        </h3>
+
+        <div class="rad-table-wrap">
+            <table class="rad-table">
+
+                <thead>
+                    <tr>
+                        <th>Patient</th>
+                        <th>Selected Tests</th>
+                        <th>Booking Date</th>
+                        <th>Status</th>
+                        <th style="text-align:center;">Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for b in recent %}
+                    <tr>
+
+                        <td class="patient-name">
+                            {{ b.patient.patient_name }}
+                        </td>
+
+                        <td class="test-name">
+                            {% for item in b.booking_tests.all %}
+                                {{ item.test.test_name }}{% if not forloop.last %}, {% endif %}
+                            {% empty %}
+                                {{ b.test.test_name }}
+                            {% endfor %}
+                        </td>
+
+                        <td>
+                            {{ b.booking_date|date:"d M Y" }}
+                        </td>
+
+                        <td>
+                            <span class="status-badge status-{{ b.status }}">
+                                {{ b.get_status_display }}
+                            </span>
+                        </td>
+
+                        <td style="text-align:center;">
+                            <a class="open-btn"
+                               href="{% url 'radiology:booking_detail' b.pk %}">
+                                Open →
+                            </a>
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="5"
+                            style="text-align:center;padding:25px;color:#64748b;">
+                            No bookings available.
+                        </td>
+                    </tr>
+                    {% endfor %}
+
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}

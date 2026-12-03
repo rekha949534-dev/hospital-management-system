@@ -1,0 +1,111 @@
+
+{% extends "base.html" %}
+
+{% block title %}Doctor Profile{% endblock %}
+
+{% block content %}
+
+<style>
+.profile-container {
+    max-width: 850px;
+    margin: 30px auto;
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.07);
+}
+
+.profile-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 25px;
+}
+
+.profile-header h2 {
+    margin: 0;
+    color: #1e293b;
+}
+
+.profile-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.profile-table td {
+    padding: 13px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.profile-table td:first-child {
+    width: 35%;
+    font-weight: bold;
+    color: #475569;
+}
+
+.back-btn, .edit-btn {
+    display: inline-block;
+    padding: 10px 16px;
+    border-radius: 7px;
+    color: white;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.back-btn { background: #475569; }
+.edit-btn { background: #2563eb; }
+
+.status-active { color: #15803d; font-weight: bold; }
+.status-inactive { color: #dc2626; font-weight: bold; }
+
+@media(max-width:600px) {
+    .profile-container { padding: 16px; }
+    .profile-table td { padding: 10px 5px; }
+}
+</style>
+
+<div class="profile-container">
+
+    <div class="profile-header">
+        <h2>Doctor Profile</h2>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <a href="{% url 'doctor_list' %}" class="back-btn">
+                ← Back to Doctors
+            </a>
+
+            <a href="{% url 'edit_doctor' doctor.id %}" class="edit-btn">
+                Edit Doctor
+            </a>
+        </div>
+    </div>
+
+    <table class="profile-table">
+        <tr><td>Doctor Name</td><td>{{ doctor.doctor_name }}</td></tr>
+        <tr><td>Qualification</td><td>{{ doctor.qualification }}</td></tr>
+        <tr><td>Specialization</td><td>{{ doctor.specialization|default:"-" }}</td></tr>
+        <tr><td>Registration Number</td><td>{{ doctor.registration_number|default:"-" }}</td></tr>
+        <tr><td>Gender</td><td>{{ doctor.get_gender_display|default:"-" }}</td></tr>
+        <tr><td>Phone</td><td>{{ doctor.phone }}</td></tr>
+        <tr><td>Email</td><td>{{ doctor.email|default:"-" }}</td></tr>
+        <tr><td>Consultation Fee</td><td>₹ {{ doctor.consultation_fee }}</td></tr>
+        <tr><td>Address</td><td>{{ doctor.address|default:"-"|linebreaksbr }}</td></tr>
+        <tr>
+            <td>Status</td>
+            <td>
+                {% if doctor.is_active %}
+                    <span class="status-active">Active</span>
+                {% else %}
+                    <span class="status-inactive">Inactive</span>
+                {% endif %}
+            </td>
+        </tr>
+        <tr><td>Created At</td><td>{{ doctor.created_at|date:"d-m-Y h:i A" }}</td></tr>
+        <tr><td>Last Updated</td><td>{{ doctor.updated_at|date:"d-m-Y h:i A" }}</td></tr>
+    </table>
+
+</div>
+
+{% endblock %}

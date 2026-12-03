@@ -1,0 +1,360 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pathology Dashboard</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+    font-family:Arial,sans-serif;
+    background:#f1f5f9;
+    color:#263449;
+}
+
+.layout{display:flex;min-height:100vh}
+
+.sidebar{
+    width:250px;
+    background:#14243a;
+    color:white;
+    padding:25px 16px;
+    flex-shrink:0;
+}
+
+.brand{
+    font-size:19px;
+    font-weight:bold;
+    line-height:1.5;
+    padding:5px 10px 25px;
+    border-bottom:1px solid #34445a;
+}
+
+.brand small{
+    display:block;
+    font-size:11px;
+    color:#aab8ca;
+    font-weight:normal;
+}
+
+.menu-title{
+    color:#8294aa;
+    font-size:11px;
+    font-weight:bold;
+    margin:25px 10px 10px;
+    text-transform:uppercase;
+}
+
+.menu a{
+    display:block;
+    padding:12px 13px;
+    margin:5px 0;
+    color:#d7e1ee;
+    text-decoration:none;
+    border-radius:7px;
+    font-size:14px;
+}
+
+.menu a:hover,.menu a.active{
+    background:#2563eb;
+    color:white;
+}
+
+.main{flex:1;min-width:0}
+
+.topbar{
+    background:white;
+    padding:20px 30px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    box-shadow:0 2px 8px #00000008;
+}
+
+.topbar h2{font-size:20px}
+
+.topbar a{
+    color:#dc2626;
+    text-decoration:none;
+    font-size:14px;
+    font-weight:bold;
+}
+
+.content{padding:30px}
+
+.welcome{
+    background:linear-gradient(120deg,#075985,#2563eb);
+    color:white;
+    padding:30px;
+    border-radius:13px;
+    margin-bottom:25px;
+}
+
+.welcome h1{font-size:25px;margin-bottom:10px}
+.welcome p{color:#dbeafe;font-size:14px}
+
+.stats{
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:20px;
+    margin-bottom:30px;
+}
+
+.stat{
+    background:white;
+    padding:23px;
+    border-radius:11px;
+    box-shadow:0 3px 12px #00000008;
+}
+
+.stat p{color:#64748b;font-size:13px}
+.stat h2{font-size:29px;margin-top:10px;color:#1d4ed8}
+
+.section-title{
+    font-size:19px;
+    margin:28px 0 17px;
+}
+
+.cards{
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:18px;
+}
+
+.card{
+    background:white;
+    border-radius:11px;
+    padding:22px;
+    border:1px solid #e5eaf1;
+    transition:.2s;
+}
+
+.card:hover{
+    transform:translateY(-3px);
+    box-shadow:0 7px 20px #00000010;
+}
+
+.card .icon{font-size:27px;margin-bottom:15px}
+.card h3{font-size:16px;margin-bottom:9px}
+.card p{font-size:13px;color:#64748b;line-height:1.5}
+
+.card a{
+    display:inline-block;
+    margin-top:17px;
+    color:#2563eb;
+    font-size:13px;
+    font-weight:bold;
+    text-decoration:none;
+}
+
+.card.disabled{opacity:.65}
+.card.disabled a{color:#94a3b8;pointer-events:none}
+
+.footer{
+    text-align:center;
+    color:#94a3b8;
+    font-size:12px;
+    padding:30px 10px;
+}
+
+@media(max-width:900px){
+    .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+@media(max-width:650px){
+    .layout{display:block}
+    .sidebar{width:100%}
+    .menu{display:flex;flex-wrap:wrap}
+    .menu-title{width:100%}
+    .menu a{margin:3px}
+    .content{padding:18px}
+    .cards{grid-template-columns:1fr}
+    .stats{grid-template-columns:1fr}
+    .topbar{padding:17px}
+}
+</style>
+</head>
+
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            PATHOLOGY LAB
+            <small>Laboratory Information System</small>
+        </div>
+
+        <div class="menu-title">Main Menu</div>
+
+        <nav class="menu">
+            <a href="{% url 'pathology_dashboard' %}" class="active">Dashboard</a>
+            <a href="{% url 'pathology_test_list' %}">Test Catalogue</a>
+            <a href="{% url 'pathology_category_list' %}">Test Categories</a>
+        </nav>
+
+        <div class="menu-title">Laboratory Management</div>
+
+        <nav class="menu">
+            <a href="{% url 'pathology_patient_add' %}">Patient Registration</a>
+            <a href="{% url 'pathology_patient_list' %}">Patient List</a>
+            <a href="{% url 'pathology_receipt_list' %}">Receipt Management</a>
+            <a href="#" onclick="return false;">Doctor Management</a>
+            <a href="{% url 'pathology_report_entry' %}">Patient Reports</a>
+            <a href="{% url 'pathology_report_entry' %}">Report Printing</a>
+        </nav>
+
+        <div class="menu-title">Administration</div>
+
+        <nav class="menu">
+            <a href="#" onclick="return false;">Lab Profile</a>
+            <a href="#" onclick="return false;">Settings</a>
+        </nav>
+
+    </aside>
+
+    <main class="main">
+
+        <header class="topbar">
+            <h2>Pathology Dashboard</h2>
+
+            <div style="display:flex;gap:15px;align-items:center;flex-wrap:wrap;">
+
+                <a href="{% url 'hospital_dashboard' %}"
+                   style="background:#2563eb;color:white;padding:10px 16px;border-radius:7px;text-decoration:none;font-size:13px;">
+                    ← Back to Hospital Dashboard
+                </a>
+
+                <a href="{% url 'logout' %}"
+                   style="color:#dc2626;text-decoration:none;font-size:14px;font-weight:bold;">
+                    Logout
+                </a>
+
+            </div>
+        </header>
+
+        <div class="content">
+
+            <section class="welcome">
+                <h1>Welcome to Pathology Management</h1>
+                <p>
+                    Manage your laboratory, patients, test catalogue and diagnostic services
+                    from one place.
+                </p>
+            </section>
+
+            <section class="stats">
+
+                <div class="stat">
+                    <p>Total Tests</p>
+                    <h2>{{ total_tests }}</h2>
+                </div>
+
+                <div class="stat">
+                    <p>Total Test Categories</p>
+                    <h2>{{ total_categories }}</h2>
+                </div>
+
+                <div class="stat">
+                    <p>Total Patients</p>
+                    <h2>{{ total_patients }}</h2>
+                </div>
+
+            </section>
+
+            <h2 class="section-title">Laboratory Management</h2>
+
+            <div class="cards">
+
+                <div class="card">
+                    <div class="icon">🧪</div>
+                    <h3>Test Catalogue</h3>
+                    <p>Add, edit and manage laboratory tests and their parameters.</p>
+                    <a href="{% url 'pathology_test_list' %}">Open Catalogue →</a>
+                </div>
+
+                <div class="card">
+                    <div class="icon">📂</div>
+                    <h3>Test Categories</h3>
+                    <p>Manage laboratory test categories.</p>
+                    <a href="{% url 'pathology_category_list' %}">Manage Categories →</a>
+                </div>
+
+                <div class="card">
+                    <div class="icon">👤</div>
+                    <h3>Patient Registration</h3>
+                    <p>Register new patients for laboratory services.</p>
+                    <a href="{% url 'pathology_patient_add' %}">Register Patient →</a>
+                </div>
+
+                <div class="card">
+                    <div class="icon">📋</div>
+                    <h3>Patient List</h3>
+                    <p>Search and view registered pathology patients.</p>
+                    <a href="{% url 'pathology_patient_list' %}">View Patients →</a>
+                    <a href="{% url 'pathology_receipt_list' %}"> Receipt Management</a>
+                </div>
+                 <div class="card">
+                    <div class="icon">🧾</div>
+                    <h3>Receipt Management</h3>
+                    <p>View receipts, search patient bills, check payment status and collect pending dues.</p>
+                    <a href="{% url 'pathology_receipt_list' %}">Manage Receipts →</a>
+                </div>
+                <div class="card disabled">
+                    <div class="icon">🩺</div>
+                    <h3>Doctor Management</h3>
+                    <p>Manage referring doctors and their information.</p>
+                    <a href="#" onclick="return false;">Coming Soon</a>
+                </div>
+
+                <div class="card">
+                 <div class="icon">📋</div>
+                  <h3>Patient Reports</h3>
+                    <p>Enter and manage diagnostic test reports.</p>
+                   <a href="{% url 'pathology_report_entry' %}">Open Patient Reports →</a>
+                 </div>
+
+                <div class="card">
+    <div class="icon">🖨️</div>
+    <h3>Report Printing</h3>
+    <p>Print and manage laboratory reports.</p>
+    <a href="{% url 'pathology_report_entry' %}">Open Report Printing →</a>
+</div>
+            </div>
+
+            <h2 class="section-title">Administration</h2>
+
+            <div class="cards">
+
+                <div class="card disabled">
+                    <div class="icon">🏥</div>
+                    <h3>Lab Profile</h3>
+                    <p>Manage laboratory name, address, logo and contact details.</p>
+                    <a href="#" onclick="return false;">Coming Soon</a>
+                </div>
+
+                <div class="card disabled">
+                    <div class="icon">⚙️</div>
+                    <h3>Settings</h3>
+                    <p>Configure laboratory software settings.</p>
+                    <a href="#" onclick="return false;">Coming Soon</a>
+                </div>
+
+            </div>
+
+        </div>
+
+        <footer class="footer">
+            Pathology Management Software · Laboratory Information System
+        </footer>
+
+    </main>
+
+</div>
+
+</body>
+</html>

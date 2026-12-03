@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Radiology Report{% endblock %}
+{% block content %}
+<style>
+.rad-panel{max-width:950px;margin:25px auto;background:#fff;padding:25px;border-radius:12px;box-shadow:0 3px 14px #0001}
+.rad-panel input,.rad-panel select,.rad-panel textarea{width:100%;box-sizing:border-box;padding:10px;border:1px solid #cbd5e1;border-radius:6px;margin:5px 0 13px}
+.rad-panel button{background:#123b70;color:#fff;padding:11px 20px;border:0;border-radius:6px;cursor:pointer}
+.rad-info{background:#eff6ff;border:1px solid #bfdbfe;padding:13px;border-radius:8px;margin:15px 0}
+</style>
+<div class="rad-panel">
+    <h2>{{ heading }}</h2>
+    <div class="rad-info">
+        <p><b>Patient:</b> {{ booking.patient.patient_name }} ({{ booking.patient.patient_code }})</p>
+        {% if booking_test %}
+            <p><b>Study:</b> {{ booking_test.test.test_name }} · {{ booking_test.test.get_modality_display }}</p>
+        {% else %}
+            <p><b>Study:</b> {{ booking.test.test_name }} · {{ booking.test.get_modality_display }} (Legacy booking-level report)</p>
+        {% endif %}
+        <p><b>Booking Date:</b> {{ booking.booking_date|date:"d-m-Y" }}</p>
+    </div>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Save Report Draft</button>
+    </form>
+    <p style="color:#64748b;font-size:13px">Draft save hone ke baad Booking Details page se report finalize kar sakte hain.</p>
+    <a href="{% url 'radiology:booking_detail' booking.pk %}">Back to Booking</a>
+</div>
+{% endblock %}

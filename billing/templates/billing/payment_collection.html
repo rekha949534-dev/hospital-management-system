@@ -1,0 +1,770 @@
+
+{% extends "base.html" %}
+
+{% block title %}Payment Collection | Central Billing{% endblock %}
+
+{% block content %}
+
+<style>
+.payment-page {
+    background: #f3f7fc;
+    min-height: 90vh;
+    padding: 25px;
+    color: #26384e;
+}
+
+.payment-container {
+    max-width: 1450px;
+    margin: auto;
+}
+
+/* HEADER */
+.payment-header {
+    background: linear-gradient(120deg, #123c69, #1676bd);
+    color: white;
+    padding: 27px 30px;
+    border-radius: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 23px;
+    box-shadow: 0 5px 16px rgba(18,60,105,.13);
+}
+
+.payment-header h2 {
+    margin: 0;
+    font-size: 25px;
+    font-weight: 800;
+}
+
+.payment-header p {
+    margin: 7px 0 0;
+    color: #dcecff;
+    font-size: 13px;
+}
+
+/* BACK BUTTON */
+.payment-back {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    color: #14558c;
+    background: #ffffff;
+    text-decoration: none;
+    padding: 11px 19px;
+    border: 1px solid #d7e8f8;
+    border-radius: 9px;
+    font-weight: 800;
+    font-size: 14px;
+    white-space: nowrap;
+    box-shadow: 0 3px 10px rgba(0,0,0,.12);
+    transition: all .2s ease;
+}
+
+.payment-back:hover {
+    background: #eaf4ff;
+    color: #103f70;
+    transform: translateY(-2px);
+    text-decoration: none;
+}
+
+/* MESSAGES */
+.payment-message {
+    padding: 13px 16px;
+    margin-bottom: 12px;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.payment-message.success {
+    background: #e5f8ee;
+    color: #13804a;
+    border: 1px solid #b9ebcf;
+}
+
+.payment-message.error {
+    background: #fdecea;
+    color: #b83227;
+    border: 1px solid #f5c5c0;
+}
+
+.payment-message.warning {
+    background: #fff7df;
+    color: #946200;
+    border: 1px solid #f2dfaa;
+}
+
+/* CARDS */
+.payment-card {
+    background: white;
+    border: 1px solid #e3eaf3;
+    border-radius: 14px;
+    padding: 24px;
+    margin-bottom: 22px;
+    box-shadow: 0 4px 14px rgba(30,60,90,.045);
+}
+
+.payment-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.payment-card h3 {
+    margin: 0;
+    color: #203b59;
+    font-size: 19px;
+    font-weight: 800;
+}
+
+.payment-subtitle {
+    color: #718198;
+    font-size: 13px;
+    margin: 7px 0 0;
+}
+
+/* BILL INFORMATION */
+.bill-info {
+    background: linear-gradient(120deg, #f1f7ff, #f8fbff);
+    border: 1px solid #dceafa;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 23px;
+}
+
+.bill-info-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+.bill-info-item {
+    padding: 5px;
+}
+
+.bill-info-item small {
+    display: block;
+    color: #718198;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 7px;
+}
+
+.bill-info-item strong {
+    display: block;
+    color: #174f7d;
+    font-size: 16px;
+    font-weight: 800;
+}
+
+.bill-info-item .due-value {
+    color: #d12f3f;
+    font-size: 19px;
+}
+
+/* FORM */
+.payment-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+}
+
+.payment-field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 800;
+    color: #52677f;
+    margin-bottom: 8px;
+}
+
+.payment-field input,
+.payment-field select,
+.payment-field textarea {
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px solid #d8e2ed;
+    border-radius: 8px;
+    padding: 12px;
+    background: #fbfdff;
+    color: #26384e;
+    font-size: 14px;
+    transition: .2s;
+}
+
+.payment-field input,
+.payment-field select {
+    height: 45px;
+}
+
+.payment-field textarea {
+    min-height: 85px;
+    resize: vertical;
+}
+
+.payment-field input:focus,
+.payment-field select:focus,
+.payment-field textarea:focus {
+    outline: none;
+    border-color: #2878d0;
+    box-shadow: 0 0 0 3px rgba(40,120,208,.10);
+}
+
+.payment-field input::placeholder,
+.payment-field textarea::placeholder {
+    color: #9aa9ba;
+}
+
+.full-width {
+    grid-column: 1 / -1;
+}
+
+.payment-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 5px;
+}
+
+.payment-submit {
+    background: #13804a;
+    color: white;
+    border: 0;
+    padding: 13px 24px;
+    border-radius: 8px;
+    font-weight: 800;
+    cursor: pointer;
+    font-size: 14px;
+    transition: .2s;
+}
+
+.payment-submit:hover {
+    background: #0c6639;
+    transform: translateY(-1px);
+}
+
+.payment-cancel {
+    display: inline-block;
+    text-decoration: none;
+    color: #52677f;
+    font-weight: 700;
+    padding: 11px 16px;
+    border-radius: 8px;
+    border: 1px solid #d8e2ed;
+}
+
+.payment-cancel:hover {
+    background: #f3f7fc;
+}
+
+/* TABLE */
+.due-table-wrap {
+    overflow-x: auto;
+}
+
+.due-table {
+    width: 100%;
+    min-width: 900px;
+    border-collapse: collapse;
+}
+
+.due-table th {
+    background: #edf4fc;
+    color: #355574;
+    padding: 14px 13px;
+    text-align: left;
+    font-size: 12px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.due-table td {
+    padding: 14px 13px;
+    border-bottom: 1px solid #edf1f6;
+    font-size: 13px;
+    vertical-align: middle;
+}
+
+.due-table tbody tr:hover {
+    background: #f8fbff;
+}
+
+.bill-number {
+    color: #1767a8;
+    font-weight: 800;
+}
+
+.due-amount {
+    color: #c0392b;
+    font-weight: 800;
+}
+
+.paid-amount {
+    color: #16834b;
+    font-weight: 700;
+}
+
+.department-tag {
+    display: inline-block;
+    background: #eaf3ff;
+    color: #1767a8;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.collect-link {
+    display: inline-block;
+    background: #1767a8;
+    color: white;
+    text-decoration: none;
+    padding: 8px 13px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 800;
+    white-space: nowrap;
+    transition: .2s;
+}
+
+.collect-link:hover {
+    background: #104d80;
+    color: white;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 45px 20px !important;
+    color: #8290a3;
+}
+
+.empty-icon {
+    font-size: 38px;
+    margin-bottom: 10px;
+}
+
+.empty-state strong {
+    display: block;
+    color: #43566d;
+    font-size: 16px;
+}
+
+.empty-state p {
+    margin: 7px 0 0;
+    font-size: 13px;
+}
+
+/* RESPONSIVE */
+@media(max-width: 800px) {
+    .bill-info-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media(max-width: 650px) {
+    .payment-page {
+        padding: 12px;
+    }
+
+    .payment-header {
+        padding: 21px;
+    }
+
+    .payment-header h2 {
+        font-size: 21px;
+    }
+
+    .payment-card {
+        padding: 17px;
+    }
+
+    .payment-form-grid,
+    .bill-info-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .full-width {
+        grid-column: auto;
+    }
+
+    .payment-actions {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .payment-submit,
+    .payment-cancel {
+        text-align: center;
+    }
+
+    .payment-back {
+        width: 100%;
+        box-sizing: border-box;
+    }
+}
+
+/* PRINT */
+@media print {
+    .payment-page {
+        background: white;
+        padding: 0;
+    }
+
+    .no-print,
+    .payment-back,
+    .payment-form-card {
+        display: none !important;
+    }
+
+    .payment-card {
+        box-shadow: none;
+        border: 1px solid #ddd;
+        break-inside: avoid;
+    }
+
+    .due-table {
+        min-width: 100%;
+    }
+}
+</style>
+
+<div class="payment-page">
+<div class="payment-container">
+
+    <!-- HEADER -->
+    <div class="payment-header">
+
+        <div>
+            <h2>💰 Payment Collection</h2>
+            <p>Collect and manage payments for existing department bills</p>
+        </div>
+
+        <!-- BACK BUTTON -->
+        <a
+            href="{% url 'billing:dashboard' %}"
+            class="payment-back no-print"
+            onclick="
+                if (
+                    document.referrer &&
+                    new URL(document.referrer).origin === window.location.origin
+                ) {
+                    event.preventDefault();
+                    window.history.back();
+                }
+            "
+        >
+            <span style="font-size:19px;">←</span>
+            Back
+        </a>
+
+    </div>
+
+    <!-- MESSAGES -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="payment-message
+                {% if 'success' in message.tags %}
+                    success
+                {% elif 'warning' in message.tags %}
+                    warning
+                {% else %}
+                    error
+                {% endif %}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- SELECTED BILL PAYMENT FORM -->
+    {% if selected_bill %}
+
+    <div class="payment-card payment-form-card">
+
+        <div class="payment-card-header">
+            <div>
+                <h3>🧾 Collect Patient Payment</h3>
+                <p class="payment-subtitle">
+                    Enter the amount and payment details below.
+                </p>
+            </div>
+        </div>
+
+        <!-- BILL DETAILS -->
+        <div class="bill-info">
+
+            <div class="bill-info-grid">
+
+                <div class="bill-info-item">
+                    <small>Bill Number</small>
+                    <strong>{{ selected_bill.bill_number }}</strong>
+                </div>
+
+                <div class="bill-info-item">
+                    <small>Patient Name</small>
+                    <strong>{{ selected_bill.patient_name }}</strong>
+                </div>
+
+                <div class="bill-info-item">
+                    <small>Patient Code</small>
+                    <strong>{{ selected_bill.patient_code|default:"—" }}</strong>
+                </div>
+
+                <div class="bill-info-item">
+                    <small>Department</small>
+                    <strong>{{ selected_bill.department }}</strong>
+                </div>
+
+                <div class="bill-info-item">
+                    <small>Total Bill Amount</small>
+                    <strong>₹{{ selected_bill.total_amount|floatformat:2 }}</strong>
+                </div>
+
+                <div class="bill-info-item">
+                    <small>Already Paid</small>
+                    <strong style="color:#16834b;">
+                        ₹{{ selected_bill.paid_amount|floatformat:2 }}
+                    </strong>
+                </div>
+
+                <div class="bill-info-item">
+                    <small>Remaining Due</small>
+                    <strong class="due-value">
+                        ₹{{ selected_bill.due_amount|floatformat:2 }}
+                    </strong>
+                </div>
+
+                <div class="bill-info-item">
+                    <small>Payment Status</small>
+                    <strong style="color:#d18a12;">
+                        {% if selected_bill.paid_amount|default:0 > 0 %}
+                            Partial / Pending
+                        {% else %}
+                            Unpaid
+                        {% endif %}
+                    </strong>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- PAYMENT FORM -->
+        <form method="post">
+            {% csrf_token %}
+
+            <input type="hidden"
+                   name="department"
+                   value="{{ selected_bill.source_module }}">
+
+            <input type="hidden"
+                   name="source_id"
+                   value="{{ selected_bill.source_id }}">
+
+            <div class="payment-form-grid">
+
+                <div class="payment-field">
+                    <label>Payment Amount (₹) *</label>
+
+                    <input
+                        type="number"
+                        name="amount"
+                        min="0.01"
+                        max="{{ selected_bill.due_amount }}"
+                        step="0.01"
+                        required
+                        placeholder="Enter payment amount"
+                    >
+                </div>
+
+                <div class="payment-field">
+                    <label>Payment Method *</label>
+
+                    <select name="payment_method" required>
+                        <option value="">Select Payment Method</option>
+                        <option value="cash">Cash</option>
+                        <option value="upi">UPI</option>
+                        <option value="card">Card</option>
+                        <option value="bank">Bank Transfer</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+
+                <div class="payment-field">
+                    <label>Transaction / Reference Number</label>
+
+                    <input
+                        type="text"
+                        name="transaction_id"
+                        maxlength="100"
+                        placeholder="Enter transaction reference"
+                    >
+                </div>
+
+                <div class="payment-field">
+                    <label>Remarks</label>
+
+                    <input
+                        type="text"
+                        name="remarks"
+                        placeholder="Optional payment remarks"
+                    >
+                </div>
+
+                <div class="full-width payment-actions">
+
+                    <button type="submit" class="payment-submit">
+                        ✓ Save Payment
+                    </button>
+
+                    <a href="{% url 'billing:payment_collection' %}"
+                       class="payment-cancel">
+                        Cancel
+                    </a>
+
+                </div>
+
+            </div>
+
+        </form>
+
+    </div>
+
+    {% endif %}
+
+    <!-- OUTSTANDING BILLS -->
+    <div class="payment-card">
+
+        <div class="payment-card-header">
+
+            <div>
+                <h3>📋 Outstanding Bills</h3>
+                <p class="payment-subtitle">
+                    Select a bill below to collect its pending payment.
+                </p>
+            </div>
+
+            <div class="no-print">
+                <button type="button"
+                        onclick="window.print()"
+                        class="payment-cancel">
+                    🖨 Print
+                </button>
+            </div>
+
+        </div>
+
+        <div class="due-table-wrap">
+
+            <table class="due-table">
+
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Bill Number</th>
+                        <th>Department</th>
+                        <th>Patient</th>
+                        <th>Total Amount</th>
+                        <th>Paid Amount</th>
+                        <th>Due Amount</th>
+                        <th class="no-print">Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for bill in due_bills %}
+
+                    <tr>
+
+                        <td>
+                            {{ bill.bill_date|date:"d-m-Y"|default:"—" }}
+                        </td>
+
+                        <td>
+                            <span class="bill-number">
+                                {{ bill.bill_number }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="department-tag">
+                                {{ bill.department }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <strong>{{ bill.patient_name }}</strong>
+                            {% if bill.patient_code %}
+                                <br>
+                                <small style="color:#8492a6;">
+                                    {{ bill.patient_code }}
+                                </small>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            ₹{{ bill.total_amount|floatformat:2 }}
+                        </td>
+
+                        <td>
+                            <span class="paid-amount">
+                                ₹{{ bill.paid_amount|floatformat:2 }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="due-amount">
+                                ₹{{ bill.due_amount|floatformat:2 }}
+                            </span>
+                        </td>
+
+                        <td class="no-print">
+
+                            <a
+                                class="collect-link"
+                                href="{% url 'billing:payment_collection' %}?department={{ bill.source_module|urlencode }}&source_id={{ bill.source_id|urlencode }}"
+                            >
+                                Collect Payment →
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="8" class="empty-state">
+
+                            <div class="empty-icon">✓</div>
+
+                            <strong>No Outstanding Bills</strong>
+
+                            <p>
+                                There are currently no pending payments.
+                            </p>
+
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+</div>
+
+{% endblock %}

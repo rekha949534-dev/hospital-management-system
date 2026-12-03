@@ -1,0 +1,350 @@
+
+{% extends "inventory/base.html" %}
+
+{% block inventory_content %}
+
+<style>
+.low-page {
+    max-width: 1250px;
+    margin: 25px auto;
+    padding: 20px;
+    color: #26364a;
+}
+
+.low-header {
+    background: linear-gradient(135deg, #123f75, #2478bd);
+    color: white;
+    padding: 28px;
+    border-radius: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+    box-shadow: 0 5px 16px rgba(20,65,110,.15);
+}
+
+.low-header h2 {
+    margin: 0 0 8px;
+    font-size: 25px;
+}
+
+.low-header p {
+    margin: 0;
+    opacity: .9;
+    font-size: 14px;
+}
+
+.low-back {
+    background: white;
+    color: #15518b;
+    padding: 11px 18px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.low-cards {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 17px;
+    margin-bottom: 24px;
+}
+
+.low-card {
+    background: white;
+    border: 1px solid #e1e9f2;
+    border-radius: 13px;
+    padding: 20px;
+    box-shadow: 0 4px 15px rgba(30,60,90,.05);
+}
+
+.low-card span {
+    color: #718096;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.low-card h3 {
+    margin: 10px 0 0;
+    font-size: 28px;
+}
+
+.low-blue h3 { color: #1766a8; }
+.low-orange h3 { color: #d97706; }
+.low-red h3 { color: #dc2626; }
+.low-green h3 { color: #15945b; }
+
+.low-panel {
+    background: white;
+    border: 1px solid #e1e9f2;
+    border-radius: 15px;
+    padding: 22px;
+    box-shadow: 0 5px 20px rgba(30,60,90,.05);
+    margin-bottom: 22px;
+}
+
+.low-panel h3 {
+    margin: 0 0 18px;
+    color: #174b7e;
+    font-size: 19px;
+}
+
+.low-filter {
+    display: grid;
+    grid-template-columns: 2fr 1fr auto;
+    gap: 12px;
+    align-items: end;
+}
+
+.low-filter label {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 7px;
+    color: #40566d;
+}
+
+.low-filter input,
+.low-filter select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 11px 12px;
+    border: 1px solid #cbd8e6;
+    border-radius: 8px;
+    background: #fbfdff;
+}
+
+.low-btn {
+    padding: 11px 20px;
+    background: #1766a8;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.low-table-wrap {
+    overflow-x: auto;
+}
+
+.low-table {
+    width: 100%;
+    min-width: 850px;
+    border-collapse: collapse;
+}
+
+.low-table th {
+    background: #edf4fb;
+    color: #174b7e;
+    padding: 14px 12px;
+    text-align: left;
+    font-size: 13px;
+}
+
+.low-table td {
+    padding: 14px 12px;
+    border-bottom: 1px solid #e8eef5;
+    font-size: 14px;
+}
+
+.low-table tr:hover {
+    background: #f8fbff;
+}
+
+.low-badge {
+    display: inline-block;
+    padding: 6px 11px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.badge-low {
+    color: #a65c00;
+    background: #fff1d6;
+}
+
+.badge-out {
+    color: #b91c1c;
+    background: #fee2e2;
+}
+
+.badge-normal {
+    color: #087443;
+    background: #dcfce7;
+}
+
+.low-empty {
+    text-align: center;
+    padding: 35px !important;
+    color: #718096;
+}
+
+@media(max-width:800px) {
+    .low-cards {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .low-filter {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media(max-width:480px) {
+    .low-page {
+        padding: 10px;
+    }
+
+    .low-cards {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+
+    .low-card {
+        padding: 14px;
+    }
+
+    .low-card h3 {
+        font-size: 23px;
+    }
+}
+</style>
+
+<div class="low-page">
+
+    <div class="low-header">
+        <div>
+            <h2>⚠️ Low Stock & Reorder Report</h2>
+            <p>Monitor available inventory and identify items that need replenishment.</p>
+        </div>
+
+        <a href="/hospital/inventory/" class="low-back">
+            ← Back
+        </a>
+    </div>
+
+    <div class="low-cards">
+
+        <div class="low-card low-blue">
+            <span>📦 Total Items</span>
+            <h3>{{ total_items }}</h3>
+        </div>
+
+        <div class="low-card low-orange">
+            <span>⚠️ Low Stock</span>
+            <h3>{{ low_count }}</h3>
+        </div>
+
+        <div class="low-card low-red">
+            <span>🚫 Out of Stock</span>
+            <h3>{{ out_count }}</h3>
+        </div>
+
+        <div class="low-card low-green">
+            <span>✓ In Stock</span>
+            <h3>{{ normal_count }}</h3>
+        </div>
+
+    </div>
+
+    <div class="low-panel">
+
+        <h3>🔎 Search & Filter Inventory</h3>
+
+        <form method="get" class="low-filter">
+
+            <div>
+                <label>Search Item</label>
+                <input
+                    type="text"
+                    name="q"
+                    value="{{ q }}"
+                    placeholder="Search item name, code or category..."
+                >
+            </div>
+
+            <div>
+                <label>Stock Status</label>
+                <select name="status">
+                    <option value="all" {% if status == "all" %}selected{% endif %}>All Status</option>
+                    <option value="low" {% if status == "low" %}selected{% endif %}>Low Stock</option>
+                    <option value="out" {% if status == "out" %}selected{% endif %}>Out of Stock</option>
+                    <option value="normal" {% if status == "normal" %}selected{% endif %}>In Stock</option>
+                </select>
+            </div>
+
+            <button type="submit" class="low-btn">Search</button>
+
+        </form>
+
+    </div>
+
+    <div class="low-panel">
+
+        <h3>📋 Item Stock Details</h3>
+
+        <div class="low-table-wrap">
+
+            <table class="low-table">
+
+                <thead>
+                    <tr>
+                        <th>Sr.</th>
+                        <th>Item Name</th>
+                        <th>Item Code</th>
+                        <th>Category</th>
+                        <th>Available Stock</th>
+                        <th>Reorder Level</th>
+                        <th>Stock Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for row in rows %}
+
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td><strong>{{ row.item.name }}</strong></td>
+                        <td>{{ row.item.item_code }}</td>
+                        <td>{{ row.item.category.name }}</td>
+                        <td><strong>{{ row.balance|floatformat:2 }}</strong></td>
+                        <td>{{ row.reorder_level|floatformat:2 }}</td>
+
+                        <td>
+                            {% if row.status == "out" %}
+                                <span class="low-badge badge-out">Out of Stock</span>
+                            {% elif row.status == "low" %}
+                                <span class="low-badge badge-low">Low Stock</span>
+                            {% else %}
+                                <span class="low-badge badge-normal">In Stock</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="7" class="low-empty">
+                            No inventory items found.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

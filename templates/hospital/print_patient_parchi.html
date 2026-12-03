@@ -1,0 +1,325 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Patient Parchi - {{ patient.patient_name }}</title>
+
+    <style>
+        @page {
+            size: A4 portrait;
+            margin: 0;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            color: #000;
+            background: #eeeeee;
+        }
+
+        .parchi-page {
+            width: 210mm;
+            min-height: 297mm;
+            margin: 10px auto;
+            background: #ffffff;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* HOSPITAL HEADER */
+
+        .header-image {
+            width: 100%;
+            height: auto;
+            max-height: 48mm;
+            object-fit: contain;
+            display: block;
+        }
+
+        /* MAIN PATIENT DETAILS */
+
+        .content-area {
+            flex: 1;
+            padding: 2mm 10mm 12mm;
+        }
+
+        .patient-info {
+            width: 100%;
+            font-size: 15px;
+            line-height: 2;
+            color: #000000;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            width: 100%;
+            gap: 15px;
+            margin-bottom: 5px;
+        }
+
+        .info-left {
+            flex: 1;
+            text-align: left;
+            min-width: 0;
+        }
+
+        .info-right {
+            flex: 1;
+            text-align: right;
+            min-width: 0;
+        }
+
+        .info-label {
+            font-weight: bold;
+        }
+
+        .address-row {
+            width: 100%;
+            margin-top: 5px;
+            overflow-wrap: anywhere;
+        }
+
+        .patient-divider {
+            width: 100%;
+            border: none;
+            border-top: 3px solid #000000;
+            margin-top: 10px;
+        }
+
+        /* THANK YOU */
+
+        .thank-you {
+            text-align: center;
+            color: #174f91;
+            font-size: 14px;
+            font-weight: bold;
+            font-style: italic;
+            padding: 5mm 0 3mm;
+            border-bottom: 1px dashed #174f91;
+            margin-top: auto;
+        }
+
+        /* HOSPITAL FOOTER */
+
+        .footer-image {
+            width: 100%;
+            height: auto;
+            max-height: 48mm;
+            object-fit: contain;
+            display: block;
+        }
+
+        /* BUTTONS */
+
+        .print-buttons {
+            text-align: center;
+            padding: 15px;
+        }
+
+        .print-buttons button,
+        .print-buttons a {
+            display: inline-block;
+            padding: 10px 22px;
+            margin: 5px;
+            background: #1769aa;
+            color: #ffffff;
+            border: none;
+            border-radius: 5px;
+            text-decoration: none;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .print-buttons a {
+            background: #555555;
+        }
+
+        /* PRINT SETTINGS */
+
+        @media print {
+
+            html,
+            body {
+                width: 210mm;
+                min-height: 297mm;
+                margin: 0;
+                padding: 0;
+                background: #ffffff;
+            }
+
+            .parchi-page {
+                width: 210mm;
+                min-height: 297mm;
+                margin: 0;
+                box-shadow: none;
+                page-break-after: avoid;
+            }
+
+            .print-buttons {
+                display: none !important;
+            }
+
+            .header-image,
+            .footer-image {
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            * {
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="parchi-page">
+
+    <!-- HOSPITAL HEADER IMAGE -->
+    {% if print_settings and print_settings.header_image %}
+        <img
+            src="{{ print_settings.header_image.url }}"
+            class="header-image"
+            alt="Hospital Header"
+        >
+    {% endif %}
+
+
+    <!-- PATIENT DETAILS -->
+    <div class="content-area">
+
+        <div class="patient-info">
+
+            <!-- ROW 1: PATIENT ID AND DATE -->
+            <div class="info-row">
+
+                <div class="info-left">
+                    <span class="info-label">Patient ID:-</span>
+                    {{ patient.patient_code }}
+                </div>
+
+                <div class="info-right">
+                    <span class="info-label">Date:-</span>
+                    {{ patient.created_at|date:"d-m-Y" }}
+                </div>
+
+            </div>
+
+
+            <!-- ROW 2: NAME, AGE AND GENDER -->
+            <div class="info-row">
+
+                <div class="info-left">
+                    <span class="info-label">Patient Name:-</span>
+                    {{ patient.title }} {{ patient.patient_name }}
+                </div>
+
+                <div class="info-right">
+
+                    <span class="info-label">Age:-</span>
+
+                    {% if patient.age %}
+                        {{ patient.age }} Years
+                    {% elif patient.date_of_birth %}
+                        {{ patient.date_of_birth|date:"d-m-Y" }}
+                    {% else %}
+                        -
+                    {% endif %}
+
+                    &nbsp;&nbsp;
+
+                    <span class="info-label">Gender:-</span>
+                    {{ patient.get_gender_display }}
+
+                </div>
+
+            </div>
+
+
+            <!-- ROW 3: REFERRED DOCTOR AND PHONE -->
+            <div class="info-row">
+
+                <div class="info-left">
+                    <span class="info-label">Referred By Dr.:-</span>
+
+                    {% if patient.referred_doctor %}
+                        {{ patient.referred_doctor.doctor_name }}
+                    {% else %}
+                        -
+                    {% endif %}
+                </div>
+
+                <div class="info-right">
+                    <span class="info-label">Phone No.:-</span>
+                    {{ patient.phone }}
+                </div>
+
+            </div>
+
+
+            <!-- ROW 4: ADDRESS -->
+            <div class="address-row">
+
+                <span class="info-label">Address:-</span>
+
+                {{ patient.address|default:"-"|linebreaksbr }}
+
+            </div>
+
+
+            <!-- BLACK HORIZONTAL LINE -->
+            <hr class="patient-divider">
+
+        </div>
+
+    </div>
+
+
+    <!-- THANK YOU -->
+    <div class="thank-you">
+        Thank You For Visiting
+    </div>
+
+
+    <!-- HOSPITAL FOOTER IMAGE -->
+    {% if print_settings and print_settings.footer_image %}
+        <img
+            src="{{ print_settings.footer_image.url }}"
+            class="footer-image"
+            alt="Hospital Footer"
+        >
+    {% endif %}
+
+</div>
+
+
+<!-- PRINT AND BACK BUTTONS -->
+<div class="print-buttons">
+
+    <button type="button" onclick="window.print()">
+        🖨 Print Parchi
+    </button>
+
+    <a href="{% url 'patient_list' %}">
+        ← Back to Patient List
+    </a>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,254 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }} | Central Billing{% endblock %}
+
+{% block content %}
+
+<style>
+.exp-form-page {
+    background: #f3f7fc;
+    min-height: 90vh;
+    padding: 25px;
+    color: #26384e;
+}
+.exp-form-container {
+    max-width: 950px;
+    margin: auto;
+}
+.exp-form-header {
+    background: linear-gradient(120deg,#123d70,#2876bb);
+    color: white;
+    padding: 25px;
+    border-radius: 14px;
+    margin-bottom: 22px;
+}
+.exp-form-header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.exp-form-back {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    color: #14558c;
+    background: #ffffff;
+    text-decoration: none;
+    padding: 11px 19px;
+    border: 1px solid #d7e8f8;
+    border-radius: 9px;
+    font-weight: 800;
+    font-size: 14px;
+    white-space: nowrap;
+    box-shadow: 0 3px 10px rgba(0,0,0,.12);
+    transition: all .2s ease;
+}
+
+.exp-form-back:hover {
+    background: #eaf4ff;
+    color: #103f70;
+    transform: translateY(-2px);
+    text-decoration: none;
+}
+
+@media(max-width:650px) {
+    .exp-form-back {
+        width: 100%;
+        box-sizing: border-box;
+    }
+}
+.exp-form-header h2 {
+    margin: 0 0 7px;
+    font-weight: 800;
+}
+.exp-form-header p {
+    margin: 0;
+    opacity: .85;
+}
+.exp-form-card {
+    background: white;
+    padding: 25px;
+    border-radius: 14px;
+    box-shadow: 0 4px 18px rgba(20,50,80,.07);
+}
+.exp-form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+}
+.exp-field label {
+    display: block;
+    font-weight: 700;
+    margin-bottom: 7px;
+    font-size: 14px;
+}
+.exp-field input,
+.exp-field select,
+.exp-field textarea {
+    width: 100%;
+    border: 1px solid #d7e1ed;
+    border-radius: 8px;
+    padding: 11px;
+    background: #fff;
+    color: #26384e;
+}
+.exp-field input:focus,
+.exp-field select:focus,
+.exp-field textarea:focus {
+    outline: none;
+    border-color: #2876bb;
+    box-shadow: 0 0 0 3px rgba(40,118,187,.10);
+}
+.exp-full {
+    grid-column: 1 / -1;
+}
+.exp-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 25px;
+}
+.exp-btn {
+    padding: 11px 19px;
+    border-radius: 8px;
+    font-weight: 700;
+    border: none;
+    text-decoration: none;
+    cursor: pointer;
+}
+.exp-btn-primary {
+    background: #1769aa;
+    color: white;
+}
+.exp-btn-secondary {
+    background: #eaf2fb;
+    color: #24527c;
+}
+.exp-errors {
+    background: #fff0f0;
+    color: #b42332;
+    padding: 13px;
+    border-radius: 8px;
+    margin-bottom: 18px;
+}
+@media(max-width:650px) {
+    .exp-form-page { padding: 12px; }
+    .exp-form-grid { grid-template-columns: 1fr; }
+    .exp-full { grid-column: auto; }
+}
+</style>
+
+<div class="exp-form-page">
+<div class="exp-form-container">
+
+    <div class="exp-form-header">
+    <div class="exp-form-header-top">
+        <div>
+            <h2>💰 {{ page_title }}</h2>
+            <p>Enter hospital expense details carefully.</p>
+        </div>
+
+        <a href="{% url 'billing:dashboard' %}"
+           class="exp-form-back"
+           onclick="
+               if (
+                   document.referrer &&
+                   new URL(document.referrer).origin === window.location.origin
+               ) {
+                   event.preventDefault();
+                   window.history.back();
+               }
+           ">
+            <span style="font-size:19px;">←</span>
+            Back
+        </a>
+    </div>
+</div>
+
+    <div class="exp-form-card">
+
+        {% if form.errors %}
+        <div class="exp-errors">
+            <strong>Please correct the following errors:</strong>
+            {{ form.errors }}
+        </div>
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="exp-form-grid">
+
+                <div class="exp-field">
+                    <label>Expense Date *</label>
+                    {{ form.expense_date }}
+                    {{ form.expense_date.errors }}
+                </div>
+
+                <div class="exp-field">
+                    <label>Expense Category *</label>
+                    {{ form.category }}
+                    {{ form.category.errors }}
+                </div>
+
+                <div class="exp-field exp-full">
+                    <label>Description *</label>
+                    {{ form.description }}
+                    {{ form.description.errors }}
+                </div>
+
+                <div class="exp-field">
+                    <label>Amount (₹) *</label>
+                    {{ form.amount }}
+                    {{ form.amount.errors }}
+                </div>
+
+                <div class="exp-field">
+                    <label>Payment Method *</label>
+                    {{ form.payment_method }}
+                    {{ form.payment_method.errors }}
+                </div>
+
+                <div class="exp-field">
+                    <label>Paid To</label>
+                    {{ form.paid_to }}
+                    {{ form.paid_to.errors }}
+                </div>
+
+                <div class="exp-field">
+                    <label>Reference / Transaction Number</label>
+                    {{ form.reference_number }}
+                    {{ form.reference_number.errors }}
+                </div>
+
+                <div class="exp-field exp-full">
+                    <label>Remarks</label>
+                    {{ form.remarks }}
+                    {{ form.remarks.errors }}
+                </div>
+
+            </div>
+
+            <div class="exp-form-actions">
+                <a href="{% url 'billing:expense_management' %}"
+                   class="exp-btn exp-btn-secondary">
+                    Cancel
+                </a>
+
+                <button type="submit" class="exp-btn exp-btn-primary">
+                    {{ button_text }}
+                </button>
+            </div>
+        </form>
+
+    </div>
+</div>
+</div>
+
+{% endblock %}

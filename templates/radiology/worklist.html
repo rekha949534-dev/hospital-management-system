@@ -1,0 +1,337 @@
+
+{% extends "base.html" %}
+{% block title %}Radiology Work Sheet{% endblock %}
+
+{% block content %}
+<style>
+.ws-wrap{max-width:1450px;margin:auto;padding:12px}
+.ws-header{
+    background:linear-gradient(120deg,#102d55,#087e8b);
+    color:white;padding:25px;border-radius:15px;
+    display:flex;justify-content:space-between;
+    align-items:center;gap:15px;flex-wrap:wrap;
+    box-shadow:0 5px 16px #0002;
+}
+.ws-header h2{margin:0;font-size:25px;font-weight:800}
+.ws-header p{margin:7px 0 0;color:#dbeafe}
+.ws-actions{display:flex;gap:9px;flex-wrap:wrap}
+.ws-btn{
+    display:inline-flex;align-items:center;justify-content:center;
+    padding:10px 16px;border-radius:8px;
+    text-decoration:none!important;font-weight:700;
+    font-size:13px;border:0;cursor:pointer;
+    transition:.2s;white-space:nowrap;
+}
+.ws-btn:hover{transform:translateY(-2px)}
+.ws-white{background:white;color:#123b70!important}
+.ws-blue{background:#2563eb;color:white!important}
+.ws-green{background:#059669;color:white!important}
+.ws-gray{background:#475569;color:white!important}
+
+.ws-stats{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));
+    gap:15px;margin:20px 0;
+}
+.ws-stat{
+    background:white;border-radius:12px;padding:18px;
+    border:1px solid #e5edf5;box-shadow:0 3px 10px #0000000a;
+}
+.ws-stat small{color:#64748b;font-weight:700}
+.ws-stat h2{margin:9px 0 0;font-size:29px;color:#123b70}
+.ws-stat-icon{font-size:23px;margin-bottom:8px}
+
+.ws-panel{
+    background:white;border-radius:13px;padding:20px;
+    box-shadow:0 3px 12px #0000000c;
+    border:1px solid #e5edf5;margin-bottom:18px;
+}
+.ws-panel h3{margin:0 0 16px;color:#123b70;font-size:18px}
+.ws-filters{
+    display:grid;grid-template-columns:2fr repeat(4,minmax(130px,1fr));
+    gap:11px;align-items:end;
+}
+.ws-field label{
+    display:block;font-size:12px;font-weight:800;
+    color:#475569;margin-bottom:6px;
+}
+.ws-field input,.ws-field select{
+    width:100%;height:41px;padding:8px 10px;
+    border:1px solid #cbd5e1;border-radius:7px;
+    background:#fff;color:#1e293b;box-sizing:border-box;
+}
+.ws-filter-actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+
+.ws-table-wrap{overflow-x:auto}
+.ws-table{width:100%;border-collapse:collapse;min-width:1100px}
+.ws-table th{
+    background:#edf4fb;color:#123b70;
+    padding:13px 11px;text-align:left;
+    font-size:12px;text-transform:uppercase;
+    letter-spacing:.3px;white-space:nowrap;
+}
+.ws-table td{
+    padding:13px 11px;border-bottom:1px solid #edf0f4;
+    font-size:13px;color:#334155;vertical-align:middle;
+}
+.ws-table tr:hover td{background:#f8fbff}
+.ws-patient{font-weight:800;color:#123b70}
+.ws-code{font-size:11px;color:#64748b;margin-top:4px}
+.ws-test{font-weight:700;color:#334155}
+.ws-sub{font-size:11px;color:#64748b;margin-top:4px}
+.ws-badge{
+    display:inline-block;padding:6px 10px;
+    border-radius:20px;font-size:11px;font-weight:800;
+    white-space:nowrap;
+}
+.ws-requested{background:#dbeafe;color:#1d4ed8}
+.ws-scheduled{background:#ede9fe;color:#6d28d9}
+.ws-arrived{background:#fef3c7;color:#92400e}
+.ws-in_progress{background:#cffafe;color:#0e7490}
+.ws-images_completed,.ws-report_pending{background:#ffedd5;color:#c2410c}
+.ws-reported,.ws-verified{background:#dcfce7;color:#15803d}
+.ws-priority-routine{background:#e2e8f0;color:#475569}
+.ws-priority-urgent{background:#ffedd5;color:#c2410c}
+.ws-priority-emergency{background:#fee2e2;color:#b91c1c}
+.ws-open{
+    display:inline-flex;align-items:center;gap:6px;
+    background:#2563eb;color:white!important;
+    padding:8px 14px;border-radius:7px;
+    font-weight:800;text-decoration:none!important;
+    font-size:12px;white-space:nowrap;
+}
+.ws-open:hover{background:#1d4ed8}
+.ws-empty{text-align:center!important;padding:45px!important;color:#64748b!important}
+.ws-empty-icon{font-size:38px;margin-bottom:10px}
+.ws-footer{
+    color:#64748b;font-size:12px;text-align:right;
+    padding:12px 3px;
+}
+@media(max-width:900px){
+    .ws-filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:600px){
+    .ws-header{padding:18px}
+    .ws-header h2{font-size:21px}
+    .ws-actions{width:100%}
+    .ws-actions .ws-btn{flex:1}
+    .ws-filters{grid-template-columns:1fr}
+    .ws-panel{padding:14px}
+}
+</style>
+
+<div class="ws-wrap">
+
+    <!-- HEADER -->
+    <div class="ws-header">
+        <div>
+            <h2>☢ Radiology Work Sheet</h2>
+            <p>Patient Imaging · Examination Worklist · Workflow Tracking</p>
+        </div>
+
+        <div class="ws-actions">
+            <a href="{% url 'radiology:booking_add' %}" class="ws-btn ws-white">
+                + New Booking
+            </a>
+            <a href="{% url 'radiology:booking_list' %}" class="ws-btn ws-white">
+                All Bookings
+            </a>
+            <a href="{% url 'radiology:dashboard' %}" class="ws-btn ws-gray">
+                ← Dashboard
+            </a>
+        </div>
+    </div>
+
+    <!-- SUMMARY -->
+    <div class="ws-stats">
+        <div class="ws-stat">
+            <div class="ws-stat-icon">📋</div>
+            <small>Total Worklist</small>
+            <h2>{{ bookings|length }}</h2>
+        </div>
+
+        <div class="ws-stat">
+            <div class="ws-stat-icon">⏳</div>
+            <small>Pending / Requested</small>
+            <h2>{{ pending_count }}</h2>
+        </div>
+
+        <div class="ws-stat">
+            <div class="ws-stat-icon">🚨</div>
+            <small>Urgent / Emergency</small>
+            <h2>{{ priority_count }}</h2>
+        </div>
+
+        <div class="ws-stat">
+            <div class="ws-stat-icon">🩻</div>
+            <small>Imaging in Progress</small>
+            <h2>{{ progress_count }}</h2>
+        </div>
+    </div>
+
+    <!-- FILTERS -->
+    <div class="ws-panel">
+        <h3>🔎 Search & Filter Worklist</h3>
+
+        <form method="get">
+            <div class="ws-filters">
+
+                <div class="ws-field">
+                    <label>Search Patient / Test</label>
+                    <input type="text" name="q" value="{{ q }}"
+                           placeholder="Patient name, code or test...">
+                </div>
+
+                <div class="ws-field">
+                    <label>Booking Date</label>
+                    <input type="date" name="date" value="{{ date }}">
+                </div>
+
+                <div class="ws-field">
+                    <label>Booking Status</label>
+                    <select name="status">
+                        <option value="">All Status</option>
+                        {% for key,label in status_choices %}
+                        <option value="{{ key }}" {% if status == key %}selected{% endif %}>
+                            {{ label }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="ws-field">
+                    <label>Modality</label>
+                    <select name="modality">
+                        <option value="">All Modalities</option>
+                        {% for key,label in modalities %}
+                        <option value="{{ key }}" {% if modality == key %}selected{% endif %}>
+                            {{ label }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="ws-field">
+                    <label>Priority</label>
+                    <select name="priority">
+                        <option value="">All Priorities</option>
+                        {% for key,label in priority_choices %}
+                        <option value="{{ key }}" {% if priority == key %}selected{% endif %}>
+                            {{ label }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+            </div>
+
+            <div class="ws-filter-actions">
+                <button type="submit" class="ws-btn ws-blue">
+                    🔍 Apply Filters
+                </button>
+                <a href="{% url 'radiology:worklist' %}" class="ws-btn ws-gray">
+                    ↻ Reset
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- WORKLIST TABLE -->
+    <div class="ws-panel">
+        <h3>🩻 Patient Examination Worklist</h3>
+
+        <div class="ws-table-wrap">
+            <table class="ws-table">
+                <thead>
+                    <tr>
+                        <th>Patient Details</th>
+                        <th>Examination / Test</th>
+                        <th>Modality</th>
+                        <th>Booking Date</th>
+                        <th>Appointment</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                        <th>Technician / Room</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for b in bookings %}
+                    <tr>
+                        <td>
+                            <div class="ws-patient">
+                                {{ b.patient.patient_name }}
+                            </div>
+                            <div class="ws-code">
+                                Patient ID: {{ b.patient.patient_code|default:"—" }}
+                            </div>
+                        </td>
+
+                        <td>
+                            {% for item in b.booking_tests.all %}
+                                <div class="ws-test">{{ item.test.test_name }}</div>
+                                {% if not forloop.last %}<div class="ws-sub">Additional Test</div>{% endif %}
+                            {% empty %}
+                                <div class="ws-test">{{ b.test.test_name }}</div>
+                            {% endfor %}
+                        </td>
+
+                        <td>
+                            {% for item in b.booking_tests.all %}
+                                <div>{{ item.test.get_modality_display|default:item.test.modality }}</div>
+                            {% empty %}
+                                {{ b.test.get_modality_display|default:b.test.modality }}
+                            {% endfor %}
+                        </td>
+
+                        <td>{{ b.booking_date|date:"d M Y" }}</td>
+
+                        <td>{{ b.appointment_slot|default:"—" }}</td>
+
+                        <td>
+                            <span class="ws-badge ws-priority-{{ b.priority|lower }}">
+                                {{ b.get_priority_display|default:b.priority }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="ws-badge ws-{{ b.status }}">
+                                {{ b.get_status_display }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <div>{{ b.technician_name|default:"Not Assigned" }}</div>
+                            <div class="ws-sub">{{ b.room_equipment|default:"Room Not Assigned" }}</div>
+                        </td>
+
+                        <td>
+                            <a href="{% url 'radiology:booking_detail' b.pk %}"
+                               class="ws-open">
+                                Open →
+                            </a>
+                        </td>
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="9" class="ws-empty">
+                            <div class="ws-empty-icon">🩻</div>
+                            <strong>No Radiology Work Found</strong>
+                            <div style="margin-top:7px">
+                                Try changing your search or filter options.
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="ws-footer">
+            Showing {{ bookings|length }} booking(s)
+        </div>
+    </div>
+
+</div>
+{% endblock %}

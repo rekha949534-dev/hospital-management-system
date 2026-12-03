@@ -1,0 +1,385 @@
+
+{% extends "base.html" %}
+{% block title %}Radiology Booking Details{% endblock %}
+{% block content %}
+
+<style>
+.rad-panel{max-width:1400px;margin:22px auto;background:#fff;padding:24px;border-radius:14px;box-shadow:0 3px 16px #0001}
+.rad-top{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:center}
+.rad-top h2{color:#123b70;margin:0;font-size:25px}
+.rad-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.rad-btn{background:#123b70;color:white;padding:9px 13px;border:0;border-radius:6px;text-decoration:none;display:inline-block;cursor:pointer;font-size:13px}
+.rad-btn.green{background:#059669}.rad-btn.gray{background:#64748b}.rad-btn.orange{background:#c2410c}.rad-btn.red{background:#dc2626}
+.rad-section{border-top:1px solid #e2e8f0;margin-top:24px;padding-top:20px}
+.rad-section h3{color:#123b70;margin:0 0 16px;font-size:19px}
+.rad-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.info-box,.amount-box{background:#f8fafc;border:1px solid #e2e8f0;padding:13px;border-radius:8px}
+.info-box small,.amount-box small{display:block;color:#64748b;font-size:11px;margin-bottom:5px}
+.info-box strong{color:#1e293b}
+.rad-table{width:100%;border-collapse:collapse}
+.rad-table th,.rad-table td{padding:12px;border-bottom:1px solid #e2e8f0;text-align:left;font-size:13px;vertical-align:top}
+.rad-table th{background:#eff6ff;color:#123b70;white-space:nowrap}
+.rad-panel input,.rad-panel textarea,.rad-panel select{padding:9px;border:1px solid #cbd5e1;border-radius:6px;max-width:100%;font-size:13px}
+.muted{color:#64748b;font-size:12px}
+.amount-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.amount-box strong{font-size:19px;color:#123b70}
+.test-report{background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:12px;margin:10px 0}
+.assignment-box{background:#f8fafc;border:1px solid #cbd5e1;border-radius:9px;padding:13px;min-width:220px}
+.assignment-box label{display:block;font-size:12px;font-weight:700;margin:9px 0 5px}
+.assignment-box input,.assignment-box textarea,.assignment-box select{width:100%;box-sizing:border-box}
+.assignment-box textarea{min-height:65px}
+.assignment-box button{margin-top:12px;width:100%}
+.assignment-value{background:#fff;border:1px solid #e2e8f0;border-radius:6px;padding:9px;margin-bottom:7px;font-size:13px}
+.status-label{display:inline-block;padding:5px 9px;border-radius:20px;background:#eff6ff;color:#1d4ed8;font-size:12px;font-weight:700}
+.section-note{background:#eff6ff;border-left:4px solid #2563eb;padding:11px 13px;border-radius:5px;font-size:12px;color:#1e40af;margin-bottom:14px}
+.cancelled-box{background:#fef2f2;color:#991b1b;border:1px solid #fecaca;padding:13px;border-radius:8px;font-weight:700}
+@media(max-width:700px){.rad-panel{padding:14px;overflow-x:auto}.rad-table{min-width:950px}.rad-top h2{font-size:21px}}
+</style>
+
+<div class="rad-panel">
+
+    <!-- HEADER -->
+    <div class="rad-top">
+        <div>
+            <h2>Radiology Booking Details</h2>
+            <p class="muted">Booking #{{ booking.pk }} · {{ booking.booking_date|date:"d-m-Y" }}</p>
+        </div>
+
+        <div class="rad-actions">
+            <a class="rad-btn gray" href="{% url 'radiology:booking_list' %}">← All Bookings</a>
+            <a class="rad-btn" href="{% url 'radiology:booking_print' booking.pk %}">Print Booking</a>
+
+            {% if booking.status != "cancelled" %}
+                <a class="rad-btn" href="{% url 'radiology:booking_add' %}">+ New Booking</a>
+                <a class="rad-btn orange" href="{% url 'radiology:booking_edit' booking.pk %}">Edit Booking</a>
+
+                <form method="post" action="{% url 'radiology:booking_cancel' booking.pk %}"
+                      onsubmit="return confirm('Are you sure you want to cancel this booking?');">
+                    {% csrf_token %}
+                    <button class="rad-btn red" type="submit">Cancel Booking</button>
+                </form>
+            {% else %}
+                <div class="cancelled-box">
+                    BOOKING CANCELLED — VIEW DETAILS ONLY
+                    <div class="muted">Editing, reports, payments and all modifications are disabled.</div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- PATIENT INFORMATION -->
+    <div class="rad-section">
+        <h3>Patient & Booking Information</h3>
+        <div class="rad-grid">
+            <div class="info-box"><small>Patient</small><strong>{{ booking.patient.patient_name }}</strong></div>
+            <div class="info-box"><small>Patient Code</small><strong>{{ booking.patient.patient_code }}</strong></div>
+            <div class="info-box"><small>Priority</small><strong>{{ booking.get_priority_display }}</strong></div>
+            <div class="info-box"><small>Booking Status</small><strong>{{ booking.get_status_display }}</strong></div>
+            <div class="info-box"><small>Referring Doctor</small><strong>{{ booking.referring_doctor|default:"-" }}</strong></div>
+            <div class="info-box"><small>Appointment Slot</small><strong>{{ booking.appointment_slot|default:"-" }}</strong></div>
+            <div class="info-box"><small>Booking Technician</small><strong>{{ booking.technician_name|default:"-" }}</strong></div>
+            <div class="info-box"><small>Booking Room / Equipment</small><strong>{{ booking.room_equipment|default:"-" }}</strong></div>
+        </div>
+
+        {% if booking.clinical_indication %}
+            <p><b>Clinical Indication:</b> {{ booking.clinical_indication|linebreaksbr }}</p>
+        {% endif %}
+        {% if booking.safety_screening %}
+            <p><b>Safety Screening:</b> {{ booking.safety_screening|linebreaksbr }}</p>
+        {% endif %}
+    </div>
+
+    <!-- TEST WORKLIST -->
+    <div class="rad-section">
+        <h3>Selected Radiology Tests & Individual Worklist</h3>
+        <div class="section-note">Test details, technician assignment, room, operational notes and work status.</div>
+
+        {% if booking.status != "cancelled" %}
+        <div style="margin:15px 0;padding:14px;background:#fff7ed;border:1px solid #fed7aa;border-radius:8px">
+            <button type="button" class="rad-btn red" id="showReportDelete">Delete Reports</button>
+
+            <form method="post" id="deleteReportsForm"
+                  action="{% url 'radiology:report_delete_selected' booking.pk %}"
+                  style="display:none;margin-top:12px">
+                {% csrf_token %}
+                <label>Customer Password</label>
+                <input type="password" name="customer_password" required autocomplete="current-password">
+                <p class="muted">Select report versions using their checkboxes.</p>
+                <button class="rad-btn red" type="submit"
+                        onclick="return confirm('Delete selected reports?')">Confirm Delete Selected Reports</button>
+                <button type="button" class="rad-btn gray" id="cancelReportDelete">Cancel</button>
+            </form>
+        </div>
+        {% endif %}
+
+        <div style="overflow-x:auto">
+        <table class="rad-table">
+            <thead>
+                <tr>
+                    <th>Test Details</th>
+                    <th>Charge</th>
+                    <th>Technician / Room Assignment</th>
+                    <th>Work Status</th>
+                    <th>Report</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for item in booking_tests %}
+                <tr>
+                    <td>
+                        <strong>{{ item.test.test_name }}</strong><br>
+                        <span class="muted">Code: {{ item.test.test_code }}</span><br>
+                        <span class="muted">{{ item.test.get_modality_display }}</span><br>
+                        <span class="muted">Body Part: {{ item.test.body_part|default:"-" }}</span>
+                    </td>
+                    <td>₹{{ item.charge|floatformat:2 }}</td>
+                    <td>
+                        {% if booking.status != "cancelled" %}
+                        <form method="post" action="{% url 'radiology:booking_test_status' booking.pk item.pk %}">
+                            {% csrf_token %}
+                            <div class="assignment-box">
+                                <label>Technician Name</label>
+                                <input name="technician_name" maxlength="150" value="{{ item.technician_name }}">
+                                <label>Room / Equipment</label>
+                                <input name="room_equipment" maxlength="150" value="{{ item.room_equipment }}">
+                                <label>Operational Notes</label>
+                                <textarea name="operational_notes">{{ item.operational_notes }}</textarea>
+                                <label>Test Work Status</label>
+                                <select name="status">
+                                    {% for key,label in item.STATUS_CHOICES %}
+                                        <option value="{{ key }}" {% if item.status == key %}selected{% endif %}>{{ label }}</option>
+                                    {% endfor %}
+                                </select>
+                                <button class="rad-btn green" type="submit">Save Test Details</button>
+                            </div>
+                        </form>
+                        {% else %}
+                            <div class="assignment-value"><b>Technician:</b> {{ item.technician_name|default:"Not Assigned" }}</div>
+                            <div class="assignment-value"><b>Room / Equipment:</b> {{ item.room_equipment|default:"Not Assigned" }}</div>
+                            <div class="assignment-value"><b>Notes:</b> {{ item.operational_notes|default:"-"|linebreaksbr }}</div>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="status-label">{{ item.get_status_display }}</span>
+                        {% if item.scan_started_at %}<p class="muted">Started: {{ item.scan_started_at|date:"d-m-Y H:i" }}</p>{% endif %}
+                        {% if item.scan_completed_at %}<p class="muted">Completed: {{ item.scan_completed_at|date:"d-m-Y H:i" }}</p>{% endif %}
+                    </td>
+                    <td>
+                        {% if booking.status != "cancelled" %}
+                            <a class="rad-btn green" href="{% url 'radiology:report_edit_test' booking.pk item.pk %}">+ Report</a>
+                        {% endif %}
+
+                        {% for r in item.reports.all %}
+                        <div class="test-report">
+                            {% if booking.status != "cancelled" %}
+                            <label class="report-select" style="display:none">
+                                <input type="checkbox" name="report_ids" value="{{ r.pk }}" form="deleteReportsForm"> Select
+                            </label>
+                            {% endif %}
+
+                            <b>V{{ r.version }} · {{ r.get_status_display }}</b>
+
+                            {% if r.status == "final" %}
+                                <p><a href="{% url 'radiology:report_print' booking.pk r.pk %}">Print Report</a></p>
+                                {% if booking.status != "cancelled" %}
+                                    <a href="{% url 'radiology:report_amend_test' booking.pk item.pk %}">Create Amendment</a>
+                                {% endif %}
+                            {% elif booking.status != "cancelled" %}
+                                <form method="post" action="{% url 'radiology:report_finalize' booking.pk r.pk %}">
+                                    {% csrf_token %}
+                                    <button class="rad-btn orange" type="submit">Finalize Report</button>
+                                </form>
+                            {% else %}
+                                <p class="muted">Draft Report — Read Only</p>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td><strong>{{ booking.test.test_name }}</strong><br><span class="muted">Legacy Booking</span></td>
+                    <td>₹{{ booking.charge|floatformat:2 }}</td>
+                    <td>
+                        <div class="assignment-value"><b>Technician:</b> {{ booking.technician_name|default:"Not Assigned" }}</div>
+                        <div class="assignment-value"><b>Room / Equipment:</b> {{ booking.room_equipment|default:"Not Assigned" }}</div>
+                    </td>
+                    <td>{{ booking.get_status_display }}</td>
+                    <td>
+                        {% if booking.status != "cancelled" %}
+                            <a class="rad-btn green" href="{% url 'radiology:report_edit' booking.pk %}">+ Report</a>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        </div>
+    </div>
+
+    <!-- OVERALL STATUS -->
+    <div class="rad-section">
+        <h3>Booking Status (Overall)</h3>
+        {% if booking.status != "cancelled" %}
+        <form method="post" action="{% url 'radiology:booking_status' booking.pk %}" class="rad-actions">
+            {% csrf_token %}
+            <select name="status">
+                {% for key,label in booking.STATUS_CHOICES %}
+                    {% if key != "cancelled" %}
+                    <option value="{{ key }}" {% if booking.status == key %}selected{% endif %}>{{ label }}</option>
+                    {% endif %}
+                {% endfor %}
+            </select>
+            <button class="rad-btn" type="submit">Update Booking Status</button>
+        </form>
+        <p class="muted">Updating overall status also updates individual test statuses.</p>
+        {% else %}
+        <div class="cancelled-box">This booking is cancelled. Status cannot be changed.</div>
+        {% endif %}
+    </div>
+
+    <!-- BILLING -->
+    <div class="rad-section">
+        <h3>Billing & Payment Summary</h3>
+        <div class="amount-grid">
+            <div class="amount-box"><small>Total Amount</small><strong>₹{{ booking.charge|floatformat:2 }}</strong></div>
+            <div class="amount-box"><small>Discount</small><strong>₹{{ booking.discount|floatformat:2 }}</strong></div>
+            <div class="amount-box"><small>Net Amount</small><strong>₹{{ booking.net_amount|floatformat:2 }}</strong></div>
+            <div class="amount-box"><small>Paid Amount</small><strong>₹{{ booking.total_paid|floatformat:2 }}</strong></div>
+            <div class="amount-box"><small>Due Amount</small><strong>₹{{ booking.due_amount|floatformat:2 }}</strong></div>
+        </div>
+
+        {% if booking.status != "cancelled" and booking.due_amount > 0 %}
+            <h4>Receive Due Payment</h4>
+            <form method="post" action="{% url 'radiology:add_payment' booking.pk %}">
+                {% csrf_token %}
+                {{ payment_form.as_p }}
+                <button class="rad-btn green" type="submit">Receive Payment</button>
+            </form>
+        {% elif booking.status == "cancelled" %}
+            <div class="cancelled-box">Payment collection is disabled for cancelled bookings.</div>
+        {% else %}
+            <p><b>Payment Status:</b> Fully Paid</p>
+        {% endif %}
+
+        <h4>Payment History</h4>
+        <div style="overflow-x:auto">
+        <table class="rad-table">
+            <thead><tr><th>Receipt No.</th><th>Date</th><th>Amount</th><th>Method</th><th>Transaction ID</th><th>Received By</th><th>Receipt</th></tr></thead>
+            <tbody>
+            {% for p in payments %}
+                <tr>
+                    <td>{{ p.receipt_number }}</td>
+                    <td>{{ p.payment_date|date:"d-m-Y H:i" }}</td>
+                    <td>₹{{ p.amount|floatformat:2 }}</td>
+                    <td>{{ p.get_payment_method_display }}</td>
+                    <td>{{ p.transaction_id|default:"-" }}</td>
+                    <td>{{ p.received_by|default:"-" }}</td>
+                    <td><a href="{% url 'radiology:payment_receipt' booking.pk p.pk %}">Print Receipt</a></td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="7">No payment received.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        </div>
+    </div>
+
+    <!-- IMAGE / PACS -->
+    <div class="rad-section">
+        <h3>Image / DICOM / PACS References</h3>
+        {% for image_item in booking.image_references.all %}
+            <p>
+                {{ image_item.description|default:"Imaging reference" }} — {{ image_item.dicom_pacs_reference }}
+                {% if image_item.image_file %}
+                    <a href="{{ image_item.image_file.url }}" target="_blank" rel="noopener">Open File</a>
+                {% endif %}
+            </p>
+        {% empty %}
+            <p>No image references added.</p>
+        {% endfor %}
+
+        {% if booking.status != "cancelled" %}
+        <form method="post" enctype="multipart/form-data" action="{% url 'radiology:upload_image' booking.pk %}">
+            {% csrf_token %}
+            {{ image_form.as_p }}
+            <button class="rad-btn" type="submit">Save Image / PACS Reference</button>
+        </form>
+        {% endif %}
+    </div>
+
+    <!-- LEGACY REPORTS -->
+    <div class="rad-section">
+        <h3>Legacy Booking-Level Reports</h3>
+        {% for r in reports %}
+            {% if not r.booking_test_id %}
+                <p>
+                    {% if booking.status != "cancelled" %}
+                    <label class="report-select" style="display:none">
+                        <input type="checkbox" name="report_ids" value="{{ r.pk }}" form="deleteReportsForm"> Select
+                    </label>
+                    {% endif %}
+                    Version {{ r.version }} — {{ r.get_status_display }}
+
+                    {% if r.status == "final" %}
+                        <a href="{% url 'radiology:report_print' booking.pk r.pk %}">Print</a>
+                    {% elif booking.status != "cancelled" %}
+                        <form method="post" action="{% url 'radiology:report_finalize' booking.pk r.pk %}" style="display:inline">
+                            {% csrf_token %}
+                            <button class="rad-btn orange" type="submit">Finalize</button>
+                        </form>
+                    {% else %}
+                        <span class="muted">Draft — Read Only</span>
+                    {% endif %}
+                </p>
+            {% endif %}
+        {% empty %}
+            <p>No booking-level reports.</p>
+        {% endfor %}
+
+        {% if booking.status != "cancelled" %}
+            <a class="rad-btn" href="{% url 'radiology:report_edit' booking.pk %}">Create Legacy Booking Report</a>
+        {% endif %}
+    </div>
+
+    <!-- ACTIVITY HISTORY -->
+    <div class="rad-section">
+        <h3>Activity History</h3>
+        {% for log in audit_logs %}
+            <p>{{ log.created_at|date:"d-m-Y H:i" }} — <b>{{ log.action }}</b> — {{ log.details }}</p>
+        {% empty %}
+            <p>No activity recorded.</p>
+        {% endfor %}
+    </div>
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const showButton = document.getElementById("showReportDelete");
+    const cancelButton = document.getElementById("cancelReportDelete");
+    const deleteForm = document.getElementById("deleteReportsForm");
+    const checkboxes = document.querySelectorAll(".report-select");
+
+    if (!showButton || !cancelButton || !deleteForm) return;
+
+    showButton.addEventListener("click", function () {
+        checkboxes.forEach(item => item.style.display = "block");
+        deleteForm.style.display = "block";
+        showButton.style.display = "none";
+    });
+
+    cancelButton.addEventListener("click", function () {
+        checkboxes.forEach(item => {
+            item.style.display = "none";
+            const checkbox = item.querySelector('input[type="checkbox"]');
+            if (checkbox) checkbox.checked = false;
+        });
+        deleteForm.reset();
+        deleteForm.style.display = "none";
+        showButton.style.display = "inline-block";
+    });
+});
+</script>
+
+{% endblock %}

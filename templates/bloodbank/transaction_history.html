@@ -1,0 +1,429 @@
+
+{% extends "base.html" %}
+
+{% block title %}Blood Transaction History{% endblock %}
+
+{% block content %}
+<style>
+.tx-page {
+    padding: 22px;
+    background: #f3f6fa;
+    min-height: 85vh;
+    color: #26364a;
+}
+
+.tx-header {
+    background: linear-gradient(135deg, #71313c, #bd3548);
+    color: white;
+    padding: 25px 28px;
+    border-radius: 15px;
+    margin-bottom: 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    box-shadow: 0 5px 15px rgba(120, 25, 40, .15);
+}
+
+.tx-header h2 {
+    font-size: 25px;
+    font-weight: 800;
+    margin: 0 0 7px;
+}
+
+.tx-header p {
+    margin: 0;
+    opacity: .9;
+}
+
+.tx-header-icon {
+    font-size: 45px;
+}
+
+.tx-card {
+    background: white;
+    border: 1px solid #e3e9f0;
+    border-radius: 14px;
+    padding: 22px;
+    margin-bottom: 20px;
+    box-shadow: 0 3px 12px rgba(0,0,0,.045);
+}
+
+.tx-section-title {
+    color: #81313e;
+    font-size: 18px;
+    font-weight: 800;
+    margin: 0 0 20px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #edf0f4;
+}
+
+.tx-filter-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(160px, 1fr));
+    gap: 18px;
+}
+
+.tx-field label {
+    display: block;
+    font-weight: 700;
+    font-size: 14px;
+    color: #394b60;
+    margin-bottom: 7px;
+}
+
+.tx-field input,
+.tx-field select {
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 44px;
+    padding: 9px 12px;
+    border: 1px solid #cfd8e3;
+    border-radius: 8px;
+    background: white;
+    color: #26364a;
+}
+
+.tx-field input:focus,
+.tx-field select:focus {
+    outline: none;
+    border-color: #bd3548;
+    box-shadow: 0 0 0 3px rgba(189,53,72,.1);
+}
+
+.tx-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.tx-btn {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 7px;
+    padding: 11px 17px;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.tx-btn:hover {
+    opacity: .9;
+    transform: translateY(-2px);
+}
+
+.tx-search { background: #a92d43; color: white; }
+.tx-reset { background: #64748b; color: white; }
+.tx-print { background: #16834a; color: white; }
+.tx-dashboard { background: #263b50; color: white; }
+
+.tx-summary {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: linear-gradient(135deg, #fff0f1, #fff8f8);
+    border: 1px solid #f4d4d8;
+    border-radius: 12px;
+    padding: 17px 20px;
+    margin-bottom: 20px;
+}
+
+.tx-summary-icon {
+    width: 52px;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    background: #ffe0e4;
+    font-size: 27px;
+}
+
+.tx-summary-label {
+    color: #78515a;
+    font-size: 13px;
+    margin-bottom: 4px;
+}
+
+.tx-summary-number {
+    color: #9c263c;
+    font-size: 25px;
+    font-weight: 800;
+}
+
+.tx-table-wrap {
+    overflow-x: auto;
+    width: 100%;
+}
+
+.tx-table {
+    width: 100%;
+    min-width: 1050px;
+    border-collapse: collapse;
+}
+
+.tx-table th {
+    background: #fff0f1;
+    color: #792c3b;
+    padding: 14px 11px;
+    text-align: left;
+    font-size: 13px;
+    white-space: nowrap;
+    border-bottom: 2px solid #f0d9dd;
+}
+
+.tx-table td {
+    padding: 13px 11px;
+    border-bottom: 1px solid #edf0f4;
+    font-size: 13px;
+    color: #34465b;
+    vertical-align: middle;
+}
+
+.tx-table tbody tr:hover {
+    background: #fffafa;
+}
+
+.tx-badge {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 800;
+    white-space: nowrap;
+    background: #edf0f3;
+    color: #475569;
+}
+
+.badge-collection { background: #dbeafe; color: #1d4ed8; }
+.badge-screening { background: #dcfce7; color: #166534; }
+.badge-issue { background: #fce7f3; color: #9d174d; }
+.badge-discard { background: #fee2e2; color: #b91c1c; }
+.badge-adjustment { background: #fef3c7; color: #92400e; }
+
+.tx-empty {
+    text-align: center;
+    padding: 38px 15px !important;
+    color: #7b8795 !important;
+    font-size: 15px !important;
+}
+
+.tx-empty-icon {
+    display: block;
+    font-size: 38px;
+    margin-bottom: 9px;
+}
+
+.tx-pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 22px;
+}
+
+.tx-pagination a,
+.tx-page-number {
+    padding: 8px 13px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.tx-pagination a {
+    background: #fff0f1;
+    color: #9c263c;
+    border: 1px solid #f0d1d7;
+}
+
+.tx-page-number {
+    background: #81313e;
+    color: white;
+}
+
+@media(max-width: 750px) {
+    .tx-page { padding: 10px; }
+    .tx-filter-grid { grid-template-columns: 1fr; }
+    .tx-header { padding: 20px; }
+    .tx-buttons .tx-btn { flex: 1 1 100%; }
+}
+
+@media print {
+    body { background: white !important; }
+    .no-print { display: none !important; }
+    .tx-page { padding: 0; background: white; }
+    .tx-card { box-shadow: none; border: none; padding: 5px; }
+    .tx-header {
+        background: white !important;
+        color: black !important;
+        box-shadow: none;
+        border: 1px solid #999;
+    }
+    .tx-table { min-width: 0; }
+    .tx-table th { background: #eee !important; }
+}
+</style>
+
+<div class="tx-page">
+
+    <!-- Header -->
+    <div class="tx-header">
+        <div>
+            <h2>📑 Blood Transaction History</h2>
+            <p>Track blood collection, screening approval, issue and stock transactions</p>
+        </div>
+        <div class="tx-header-icon">🩸</div>
+    </div>
+
+    <!-- Filter Form -->
+    <div class="tx-card no-print">
+        <h3 class="tx-section-title">🔎 Transaction Filters</h3>
+
+        <form method="get">
+            {{ form.non_field_errors }}
+
+            <div class="tx-filter-grid">
+                <div class="tx-field">
+                    <label>📋 Transaction Type</label>
+                    {{ form.transaction_type }}
+                    {{ form.transaction_type.errors }}
+                </div>
+
+                <div class="tx-field">
+                    <label>📅 From Date</label>
+                    {{ form.from_date }}
+                    {{ form.from_date.errors }}
+                </div>
+
+                <div class="tx-field">
+                    <label>📅 To Date</label>
+                    {{ form.to_date }}
+                    {{ form.to_date.errors }}
+                </div>
+            </div>
+
+            <div class="tx-buttons">
+                <button type="submit" class="tx-btn tx-search">
+                    🔍 Search Transactions
+                </button>
+
+                <a href="{% url 'bloodbank:transaction_history' %}" class="tx-btn tx-reset">
+                    ↻ Reset
+                </a>
+
+                <button type="button" onclick="window.print()" class="tx-btn tx-print">
+                    🖨️ Print Report
+                </button>
+
+                <a href="/hospital/bloodbank/" class="tx-btn tx-dashboard">
+                    🏠 Dashboard
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Transaction Records -->
+    <div class="tx-card">
+        <h3 class="tx-section-title">📊 Transaction Records</h3>
+
+        <div class="tx-summary">
+            <div class="tx-summary-icon">📚</div>
+            <div>
+                <div class="tx-summary-label">Records on This Page</div>
+                <div class="tx-summary-number">{{ records|length }}</div>
+            </div>
+        </div>
+
+        <div class="tx-table-wrap">
+            <table class="tx-table">
+                <thead>
+                    <tr>
+                        <th>📅 Date & Time</th>
+                        <th>Transaction Type</th>
+                        <th>Collection No.</th>
+                        <th>Bag No.</th>
+                        <th>Donor</th>
+                        <th>Quantity (ML)</th>
+                        <th>Details</th>
+                        <th>Created By</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for item in records %}
+                    <tr>
+                        <td>{{ item.transaction_date|date:"d-m-Y H:i" }}</td>
+
+                        <td>
+                            <span class="tx-badge
+                                {% if item.transaction_type == 'Collection' %}badge-collection
+                                {% elif item.transaction_type == 'Screening Approval' %}badge-screening
+                                {% elif item.transaction_type == 'Blood Issue' %}badge-issue
+                                {% elif item.transaction_type == 'Discard' %}badge-discard
+                                {% elif item.transaction_type == 'Adjustment' %}badge-adjustment
+                                {% endif %}">
+                                {{ item.get_transaction_type_display }}
+                            </span>
+                        </td>
+
+                        <td><strong>{{ item.collection.collection_no }}</strong></td>
+                        <td>{{ item.collection.bag_no }}</td>
+                        <td>{{ item.collection.donor.donor_name }}</td>
+                        <td>{{ item.quantity_ml|default:"-" }}</td>
+                        <td>{{ item.details|default:"-" }}</td>
+                        <td>{{ item.created_by|default:"-" }}</td>
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" class="tx-empty">
+                            <span class="tx-empty-icon">📭</span>
+                            No transaction records found for selected filters.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        {% if page_obj.has_other_pages %}
+        <div class="tx-pagination no-print">
+
+            {% if page_obj.has_previous %}
+                <a href="?{% if request.GET.transaction_type %}transaction_type={{ request.GET.transaction_type|urlencode }}&{% endif %}{% if request.GET.from_date %}from_date={{ request.GET.from_date|urlencode }}&{% endif %}{% if request.GET.to_date %}to_date={{ request.GET.to_date|urlencode }}&{% endif %}page=1">« First</a>
+
+                <a href="?{% if request.GET.transaction_type %}transaction_type={{ request.GET.transaction_type|urlencode }}&{% endif %}{% if request.GET.from_date %}from_date={{ request.GET.from_date|urlencode }}&{% endif %}{% if request.GET.to_date %}to_date={{ request.GET.to_date|urlencode }}&{% endif %}page={{ page_obj.previous_page_number }}">‹ Previous</a>
+            {% endif %}
+
+            <span class="tx-page-number">
+                Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+            </span>
+
+            {% if page_obj.has_next %}
+                <a href="?{% if request.GET.transaction_type %}transaction_type={{ request.GET.transaction_type|urlencode }}&{% endif %}{% if request.GET.from_date %}from_date={{ request.GET.from_date|urlencode }}&{% endif %}{% if request.GET.to_date %}to_date={{ request.GET.to_date|urlencode }}&{% endif %}page={{ page_obj.next_page_number }}">Next ›</a>
+
+                <a href="?{% if request.GET.transaction_type %}transaction_type={{ request.GET.transaction_type|urlencode }}&{% endif %}{% if request.GET.from_date %}from_date={{ request.GET.from_date|urlencode }}&{% endif %}{% if request.GET.to_date %}to_date={{ request.GET.to_date|urlencode }}&{% endif %}page={{ page_obj.paginator.num_pages }}">Last »</a>
+            {% endif %}
+
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="tx-buttons no-print">
+        <a href="/hospital/bloodbank/" class="tx-btn tx-dashboard">
+            ← Back to Dashboard
+        </a>
+    </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,278 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IPD Admission Details</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+    margin:0;
+    font-family:Arial,sans-serif;
+    background:#f1f5f9;
+    color:#263449;
+}
+.topbar{
+    background:white;
+    padding:17px 30px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    box-shadow:0 2px 8px #0001;
+}
+.brand{font-size:20px;font-weight:bold;color:#1e3a8a}
+.btn{
+    display:inline-block;
+    padding:10px 16px;
+    background:#2563eb;
+    color:white;
+    text-decoration:none;
+    border-radius:7px;
+    font-size:14px;
+    font-weight:bold;
+    border:0;
+    cursor:pointer;
+}
+.gray{background:#475569}
+.edit{background:#f59e0b}
+.delete{background:#dc2626}
+.container{max-width:1050px;margin:30px auto;padding:0 18px}
+.heading{
+    background:linear-gradient(120deg,#1e40af,#2563eb,#0ea5e9);
+    color:white;
+    padding:25px;
+    border-radius:12px;
+    margin-bottom:22px;
+}
+.heading h1{margin:0 0 8px;font-size:25px}
+.heading p{margin:0;color:#dbeafe}
+.card{
+    background:white;
+    border-radius:12px;
+    margin-bottom:22px;
+    box-shadow:0 2px 12px #00000009;
+    overflow:hidden;
+}
+.card-title{
+    background:#f8fafc;
+    padding:17px 22px;
+    border-bottom:1px solid #e2e8f0;
+    color:#1e3a8a;
+    font-size:18px;
+    font-weight:bold;
+}
+.details{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:0;
+    padding:10px 22px;
+}
+.item{
+    padding:15px 10px;
+    border-bottom:1px solid #e2e8f0;
+}
+.label{
+    color:#64748b;
+    font-size:13px;
+    margin-bottom:7px;
+}
+.value{
+    font-size:15px;
+    font-weight:bold;
+    color:#263449;
+    overflow-wrap:anywhere;
+}
+.status{
+    display:inline-block;
+    padding:6px 12px;
+    border-radius:20px;
+    background:#dcfce7;
+    color:#166534;
+    font-size:12px;
+}
+.discharged{
+    background:#dbeafe;
+    color:#1e40af;
+}
+.notes{
+    padding:20px 25px;
+    line-height:1.7;
+    white-space:pre-wrap;
+}
+.actions{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    padding:20px 22px;
+}
+.footer{text-align:center;color:#94a3b8;padding:25px;font-size:12px}
+
+@media(max-width:600px){
+    .details{grid-template-columns:1fr}
+    .topbar{padding:14px;gap:10px;flex-wrap:wrap}
+    .brand{font-size:15px}
+    .container{padding:0 12px}
+}
+</style>
+</head>
+
+<body>
+
+<div class="topbar">
+    <div class="brand">🏥 Hospital Management System</div>
+    <a href="{% url 'ipd_admission_list' %}" class="btn gray">
+        ← Back to Admissions
+    </a>
+</div>
+
+<div class="container">
+
+    <div class="heading">
+        <h1>🏥 IPD Admission Details</h1>
+        <p>Complete inpatient admission information</p>
+    </div>
+
+    <!-- EDIT AND DELETE BUTTONS -->
+    <div class="card">
+        <div class="actions">
+
+            <a href="{% url 'edit_ipd_admission' admission.id %}" class="btn edit">
+                ✏️ Edit Admission
+            </a>
+            
+            <a href="{% url 'discharge_ipd_admission' admission.id %}"
+                 class="btn"
+                 style="background:#16a34a;color:white;">
+                🏥 Discharge Patient
+            </a>
+
+            <a href="{% url 'delete_ipd_admission' admission.id %}" class="btn delete">
+                🗑 Delete Admission
+            </a>
+
+            <a href="{% url 'ipd_admission_list' %}" class="btn gray">
+                ← Back to Admissions
+            </a>
+
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-title">📋 Admission Information</div>
+
+        <div class="details">
+
+            <div class="item">
+                <div class="label">Admission Number</div>
+                <div class="value">{{ admission.admission_number }}</div>
+            </div>
+
+            <div class="item">
+                <div class="label">Admission Date</div>
+                <div class="value">{{ admission.admission_date|date:"d-m-Y h:i A" }}</div>
+            </div>
+
+            <div class="item">
+                <div class="label">Admission Status</div>
+                <div class="value">
+                    {% if admission.status == "Admitted" %}
+                        <span class="status">Admitted</span>
+                    {% else %}
+                        <span class="status discharged">Discharged</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="item">
+                <div class="label">Discharge Date</div>
+                <div class="value">
+                    {{ admission.discharge_date|date:"d-m-Y"|default:"Not Discharged" }}
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-title">👤 Patient Information</div>
+
+        <div class="details">
+
+            <div class="item">
+                <div class="label">Patient Name</div>
+                <div class="value">{{ admission.patient.patient_name }}</div>
+            </div>
+
+            <div class="item">
+                <div class="label">Patient Code</div>
+                <div class="value">{{ admission.patient.patient_code }}</div>
+            </div>
+
+            <div class="item">
+                <div class="label">Doctor</div>
+                <div class="value">
+                    {{ admission.doctor.doctor_name|default:"Not Assigned" }}
+                </div>
+            </div>
+
+            <div class="item">
+                <div class="label">Room Number</div>
+                <div class="value">{{ admission.bed.room.room_number }}</div>
+            </div>
+
+            <div class="item">
+                <div class="label">Bed Number</div>
+                <div class="value">{{ admission.bed.bed_number }}</div>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-title">🩺 Medical Information</div>
+
+        <div class="details">
+
+            <div class="item">
+                <div class="label">Admission Reason</div>
+                <div class="value">
+                    {{ admission.admission_reason|default:"-" }}
+                </div>
+            </div>
+
+            <div class="item">
+                <div class="label">Diagnosis</div>
+                <div class="value">
+                    {{ admission.diagnosis|default:"-" }}
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-title">📝 Additional Notes</div>
+        <div class="notes">
+            {{ admission.notes|default:"No additional notes." }}
+        </div>
+    </div>
+
+    {% if admission.status == "Discharged" %}
+    <div class="card">
+        <div class="card-title">🏥 Discharge Summary</div>
+        <div class="notes">
+            {{ admission.discharge_summary|default:"No discharge summary available." }}
+        </div>
+    </div>
+    {% endif %}
+
+</div>
+
+<div class="footer">
+    Hospital Management System · IPD Admission Details
+</div>
+
+</body>
+</html>

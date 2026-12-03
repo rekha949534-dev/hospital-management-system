@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Radiology Payment Receipt{% endblock %}
+{% block content %}
+<style>
+.receipt{max-width:760px;margin:25px auto;background:#fff;padding:32px;border:1px solid #dbe3ec;border-radius:10px;color:#172033}
+.receipt-head{text-align:center;border-bottom:2px solid #123b70;padding-bottom:15px}
+.receipt h2{color:#123b70;margin:0 0 8px}
+.receipt-table{width:100%;border-collapse:collapse;margin-top:20px}
+.receipt-table td{padding:11px;border-bottom:1px solid #e2e8f0}
+.receipt-table td:first-child{font-weight:700;width:38%;color:#475569}
+.receipt-actions{text-align:center;margin:15px}
+.receipt-btn{background:#123b70;color:#fff;border:0;border-radius:6px;padding:10px 16px;cursor:pointer;text-decoration:none}
+@media print{header,footer,.no-print{display:none!important}.receipt{border:0;margin:0 auto;box-shadow:none}}
+</style>
+<div class="receipt-actions no-print">
+    <button class="receipt-btn" onclick="window.print()">🖨 Print Receipt</button>
+    <a class="receipt-btn" href="{% url 'radiology:booking_detail' booking.pk %}">Back to Booking</a>
+</div>
+<div class="receipt">
+    <div class="receipt-head">
+        {% if profile and profile.logo %}<img src="{{ profile.logo.url }}" alt="Logo" style="max-height:75px;max-width:160px">{% endif %}
+        <h2>{{ profile.hospital_name|default:"Hospital" }}</h2>
+        <p>{{ profile.address }}</p>
+        <p>{{ profile.phone }} | {{ profile.email }}</p>
+        <h3>RADIOLOGY PAYMENT RECEIPT</h3>
+    </div>
+    <table class="receipt-table">
+        <tr><td>Receipt Number</td><td>{{ payment.receipt_number }}</td></tr>
+        <tr><td>Payment Date</td><td>{{ payment.payment_date|date:"d-m-Y H:i" }}</td></tr>
+        <tr><td>Patient</td><td>{{ booking.patient.patient_name }}</td></tr>
+        <tr><td>Patient Code</td><td>{{ booking.patient.patient_code }}</td></tr>
+        <tr><td>Booking Number</td><td>{{ booking.pk }}</td></tr>
+        <tr><td>Tests</td><td>
+            {% for item in booking.booking_tests.all %}
+                {{ item.test.test_name }}{% if not forloop.last %}, {% endif %}
+            {% empty %}
+                {{ booking.test.test_name }}
+            {% endfor %}
+        </td></tr>
+        <tr><td>Payment Amount</td><td><strong>₹{{ payment.amount|floatformat:2 }}</strong></td></tr>
+        <tr><td>Payment Method</td><td>{{ payment.get_payment_method_display }}</td></tr>
+        <tr><td>Transaction ID</td><td>{{ payment.transaction_id|default:"-" }}</td></tr>
+        <tr><td>Remarks</td><td>{{ payment.remarks|default:"-" }}</td></tr>
+        <tr><td>Received By</td><td>{{ payment.received_by|default:"-" }}</td></tr>
+        <tr><td>Booking Total</td><td>₹{{ booking.charge|floatformat:2 }}</td></tr>
+        <tr><td>Discount</td><td>₹{{ booking.discount|floatformat:2 }}</td></tr>
+        <tr><td>Total Paid</td><td>₹{{ booking.total_paid|floatformat:2 }}</td></tr>
+        <tr><td>Balance Due</td><td>₹{{ booking.due_amount|floatformat:2 }}</td></tr>
+    </table>
+    <p style="text-align:center;margin-top:35px">Thank you.</p>
+</div>
+{% endblock %}

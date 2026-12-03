@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Radiology Booking Slip{% endblock %}
+{% block content %}
+<style>
+.slip{max-width:850px;margin:20px auto;background:#fff;padding:30px;color:#111}
+.slip-head{text-align:center;border-bottom:2px solid #123b70;padding-bottom:15px}
+.slip table{width:100%;border-collapse:collapse;margin-top:18px}
+.slip th,.slip td{padding:10px;border:1px solid #cbd5e1;text-align:left;font-size:13px}
+.slip th{background:#eff6ff}
+.slip-actions{text-align:center;margin:15px}
+.slip-btn{background:#123b70;color:#fff;border:0;padding:10px 16px;border-radius:6px;text-decoration:none;cursor:pointer}
+@media print{header,footer,.no-print{display:none!important}.slip{margin:0 auto;padding:10px}}
+</style>
+<div class="slip-actions no-print">
+    <button class="slip-btn" onclick="window.print()">🖨 Print Booking Slip</button>
+    <a class="slip-btn" href="{% url 'radiology:booking_detail' booking.pk %}">Back to Booking</a>
+</div>
+<div class="slip">
+    <div class="slip-head">
+        {% if profile and profile.logo %}<img src="{{ profile.logo.url }}" alt="Logo" style="max-height:80px;max-width:170px">{% endif %}
+        <h2>{{ profile.hospital_name|default:"Hospital" }}</h2>
+        <p>{{ profile.address }}</p><p>{{ profile.phone }} | {{ profile.email }}</p>
+        <h3>RADIOLOGY BOOKING SLIP</h3>
+    </div>
+    <p><b>Booking No.:</b> {{ booking.pk }} &nbsp; <b>Date:</b> {{ booking.booking_date|date:"d-m-Y" }}</p>
+    <p><b>Patient:</b> {{ booking.patient.patient_name }} &nbsp; <b>Patient Code:</b> {{ booking.patient.patient_code }}</p>
+    <p><b>Priority:</b> {{ booking.get_priority_display }} &nbsp; <b>Status:</b> {{ booking.get_status_display }}</p>
+    <p><b>Referring Doctor:</b> {{ booking.referring_doctor|default:"-" }}</p>
+    <table>
+        <thead><tr><th>Sr.</th><th>Test Name</th><th>Code</th><th>Modality</th><th>Body Part</th><th>Charge (₹)</th></tr></thead>
+        <tbody>
+        {% for item in booking.booking_tests.all %}
+            <tr><td>{{ forloop.counter }}</td><td>{{ item.test.test_name }}</td><td>{{ item.test.test_code }}</td><td>{{ item.test.get_modality_display }}</td><td>{{ item.test.body_part|default:"-" }}</td><td>{{ item.charge|floatformat:2 }}</td></tr>
+        {% empty %}
+            <tr><td>1</td><td>{{ booking.test.test_name }}</td><td>{{ booking.test.test_code }}</td><td>{{ booking.test.get_modality_display }}</td><td>{{ booking.test.body_part|default:"-" }}</td><td>{{ booking.charge|floatformat:2 }}</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    <table>
+        <tr><th>Total Amount</th><td>₹{{ booking.charge|floatformat:2 }}</td><th>Discount</th><td>₹{{ booking.discount|floatformat:2 }}</td></tr>
+        <tr><th>Net Amount</th><td>₹{{ booking.net_amount|floatformat:2 }}</td><th>Paid</th><td>₹{{ booking.total_paid|floatformat:2 }}</td></tr>
+        <tr><th>Due Amount</th><td colspan="3">₹{{ booking.due_amount|floatformat:2 }}</td></tr>
+    </table>
+    {% if booking.clinical_indication %}<p><b>Clinical Indication:</b> {{ booking.clinical_indication }}</p>{% endif %}
+    {% if booking.safety_screening %}<p><b>Safety Screening:</b> {{ booking.safety_screening }}</p>{% endif %}
+    <p style="margin-top:55px;text-align:right">Authorized Signature __________________</p>
+</div>
+{% endblock %}

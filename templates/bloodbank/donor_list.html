@@ -1,0 +1,324 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+.donor-list-page {
+    max-width: 1450px;
+    margin: 25px auto;
+    padding: 15px;
+}
+
+.donor-list-heading {
+    background: #8b0000;
+    color: white;
+    padding: 20px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+}
+
+.filter-box {
+    background: white;
+    padding: 18px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px #00000015;
+    margin-bottom: 20px;
+}
+
+.filter-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 12px;
+}
+
+.filter-grid input,
+.filter-grid select {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+}
+
+.btn-blood {
+    background: #8b0000;
+    color: white;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 6px;
+    text-decoration: none;
+    display: inline-block;
+    cursor: pointer;
+}
+
+.btn-light {
+    background: #555;
+    color: white;
+    padding: 10px 16px;
+    border-radius: 6px;
+    text-decoration: none;
+}
+
+.table-box {
+    background: white;
+    padding: 15px;
+    border-radius: 10px;
+    overflow-x: auto;
+    box-shadow: 0 2px 8px #00000015;
+}
+
+.donor-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 950px;
+}
+
+.donor-table th {
+    background: #8b0000;
+    color: white;
+    padding: 12px;
+    text-align: left;
+}
+
+.donor-table td {
+    padding: 11px;
+    border-bottom: 1px solid #ddd;
+}
+
+.status-active {
+    color: green;
+    font-weight: bold;
+}
+
+.status-inactive {
+    color: red;
+    font-weight: bold;
+}
+
+.action-link {
+    color: #8b0000;
+    font-weight: bold;
+    text-decoration: none;
+    margin-right: 8px;
+}
+
+.pagination {
+    margin-top: 20px;
+    text-align: center;
+}
+
+.pagination a,
+.pagination span {
+    display: inline-block;
+    padding: 8px 12px;
+    border: 1px solid #ddd;
+    margin: 3px;
+    text-decoration: none;
+    border-radius: 5px;
+}
+</style>
+
+<div class="donor-list-page">
+
+    <div class="donor-list-heading">
+        <h2>Blood Bank - Donor List</h2>
+        <p>Registered Blood Donors Management</p>
+    </div>
+
+    <div style="margin-bottom:15px;">
+        <a href="{% url 'bloodbank:dashboard' %}" class="btn-light">
+            Back to Dashboard
+        </a>
+
+        <a href="{% url 'bloodbank:donor_registration' %}" class="btn-blood">
+            + Register New Donor
+        </a>
+    </div>
+
+    <div class="filter-box">
+
+        <form method="GET">
+
+            <div class="filter-grid">
+
+                <input
+                    type="text"
+                    name="search"
+                    placeholder="Search Code / Name / Mobile"
+                    value="{{ search }}"
+                >
+
+                <select name="blood_group">
+                    <option value="">All Blood Groups</option>
+
+                    {% for group in blood_groups %}
+    <option value="{{ group }}"
+        {% if blood_group == group %}selected{% endif %}>
+        {{ group }}
+    </option>
+{% endfor %}
+                        
+                </select>
+
+                <input
+                    type="date"
+                    name="from_date"
+                    value="{{ from_date }}"
+                    title="From Registration Date"
+                >
+
+                <input
+                    type="date"
+                    name="to_date"
+                    value="{{ to_date }}"
+                    title="To Registration Date"
+                >
+
+                <select name="status">
+                    <option value="">All Status</option>
+                    <option value="active" {% if status == "active" %}selected{% endif %}>
+                        Active
+                    </option>
+                    <option value="inactive" {% if status == "inactive" %}selected{% endif %}>
+                        Inactive
+                    </option>
+                </select>
+
+                <button type="submit" class="btn-blood">
+                    Search / Filter
+                </button>
+
+                <a href="{% url 'bloodbank:donor_list' %}" class="btn-light">
+                    Reset
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+    <div class="table-box">
+
+        <h3>Total Donors: {{ total_donors }}</h3>
+
+        <table class="donor-table">
+
+            <thead>
+                <tr>
+                    <th>Sr. No.</th>
+                    <th>Donor Code</th>
+                    <th>Donor Name</th>
+                    <th>Blood Group</th>
+                    <th>Mobile</th>
+                    <th>Registration Date</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for donor in donors %}
+
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{ donor.donor_code }}</td>
+                    <td>{{ donor.title }} {{ donor.donor_name }}</td>
+                    <td><strong>{{ donor.blood_group }}</strong></td>
+                    <td>{{ donor.phone }}</td>
+                    <td>{{ donor.registration_date|date:"d-m-Y" }}</td>
+
+                    <td>
+                        {% if donor.is_active %}
+                            <span class="status-active">Active</span>
+                        {% else %}
+                            <span class="status-inactive">Inactive</span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        <a class="action-link"
+                           href="{% url 'bloodbank:donor_detail' donor.id %}">
+                            View
+                        </a>
+
+                        <a class="action-link"
+                           href="{% url 'bloodbank:donor_update' donor.id %}">
+                            Edit
+                        </a>
+
+                        <a class="action-link"
+                           href="{% url 'bloodbank:donor_application_print' donor.id %}"
+                           target="_blank">
+                            Print
+                        </a>
+
+
+<form method="POST"
+      action="{% url 'bloodbank:donor_delete' donor.id %}"
+      onsubmit="return confirm('Enter Admin Password to delete this donor:') ? (function(){var p=prompt('Enter Customer Admin Password:'); if(p){document.getElementById('admin_password_{{ donor.id }}').value=p; return true;} return false;})() : false;"
+      style="display:inline;">
+
+    {% csrf_token %}
+
+    <input type="hidden"
+           name="password"
+           id="admin_password_{{ donor.id }}">
+
+    <button type="submit"
+            style="background:#dc3545;color:white;border:0;padding:7px 10px;border-radius:5px;cursor:pointer;">
+        Delete
+    </button>
+</form>
+
+                    </td>
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="8" style="text-align:center;">
+                        No donor records found.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+        <div class="pagination">
+
+            {% if page_obj.has_previous %}
+                <a href="?page=1&search={{ search|urlencode }}&blood_group={{ blood_group|urlencode }}&from_date={{ from_date }}&to_date={{ to_date }}&status={{ status }}">
+                    First
+                </a>
+
+                <a href="?page={{ page_obj.previous_page_number }}&search={{ search|urlencode }}&blood_group={{ blood_group|urlencode }}&from_date={{ from_date }}&to_date={{ to_date }}&status={{ status }}">
+                    Previous
+                </a>
+            {% endif %}
+
+            <span>
+                Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+            </span>
+
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}&search={{ search|urlencode }}&blood_group={{ blood_group|urlencode }}&from_date={{ from_date }}&to_date={{ to_date }}&status={{ status }}">
+                    Next
+                </a>
+
+                <a href="?page={{ page_obj.paginator.num_pages }}&search={{ search|urlencode }}&blood_group={{ blood_group|urlencode }}&from_date={{ from_date }}&to_date={{ to_date }}&status={{ status }}">
+                    Last
+                </a>
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

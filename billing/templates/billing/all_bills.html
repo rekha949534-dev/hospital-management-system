@@ -1,0 +1,490 @@
+
+{% extends "base.html" %}
+
+{% block title %}All Bills | Central Billing{% endblock %}
+
+{% block content %}
+
+<style>
+.all-bills-page {
+    background: #f3f7fc;
+    min-height: 90vh;
+    padding: 25px;
+    color: #26384e;
+}
+
+.all-bills-container {
+    max-width: 1500px;
+    margin: auto;
+}
+
+.bills-header {
+    background: linear-gradient(120deg, #123c69, #1676bd);
+    color: white;
+    padding: 25px;
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.bills-header h2 {
+    margin: 0;
+    font-size: 25px;
+    font-weight: 800;
+}
+
+.bills-header p {
+    margin: 7px 0 0;
+    color: #dcecff;
+}
+
+/* BACK BUTTON */
+.bills-back {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    text-decoration: none;
+    background: #ffffff;
+    color: #14558c;
+    border: 1px solid #d7e8f8;
+    padding: 11px 19px;
+    border-radius: 9px;
+    font-weight: 800;
+    font-size: 14px;
+    white-space: nowrap;
+    box-shadow: 0 3px 10px rgba(0,0,0,.12);
+    transition: all .2s ease;
+}
+
+.bills-back:hover {
+    background: #eaf4ff;
+    color: #103f70;
+    transform: translateY(-2px);
+    text-decoration: none;
+}
+
+.bills-filter {
+    background: white;
+    padding: 20px;
+    border-radius: 13px;
+    border: 1px solid #e3eaf3;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 14px rgba(30,60,90,.04);
+}
+
+.bills-filter form {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr auto auto;
+    gap: 12px;
+    align-items: end;
+}
+
+.filter-group label {
+    display: block;
+    font-size: 12px;
+    font-weight: 800;
+    color: #52677f;
+    margin-bottom: 7px;
+}
+
+.filter-group input,
+.filter-group select {
+    width: 100%;
+    box-sizing: border-box;
+    height: 43px;
+    padding: 9px 11px;
+    border: 1px solid #d8e2ed;
+    border-radius: 8px;
+    outline: none;
+    background: #fbfdff;
+    color: #26384e;
+}
+
+.filter-group input:focus,
+.filter-group select:focus {
+    border-color: #2681c6;
+    box-shadow: 0 0 0 3px rgba(38,129,198,.10);
+}
+
+.filter-btn {
+    height: 43px;
+    border: 0;
+    border-radius: 8px;
+    padding: 0 20px;
+    background: #1767a8;
+    color: white;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.filter-btn:hover {
+    background: #104d80;
+}
+
+.reset-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 43px;
+    padding: 0 16px;
+    background: #eef3f8;
+    color: #425a72;
+    text-decoration: none;
+    border-radius: 8px;
+    font-weight: 700;
+}
+
+.reset-btn:hover {
+    background: #dce8f5;
+    color: #174e7c;
+}
+
+.bills-table-card {
+    background: white;
+    border: 1px solid #e3eaf3;
+    border-radius: 13px;
+    padding: 20px;
+    box-shadow: 0 4px 14px rgba(30,60,90,.04);
+}
+
+.table-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 17px;
+}
+
+.table-heading h3 {
+    margin: 0;
+    font-size: 19px;
+    color: #203b59;
+}
+
+.result-count {
+    background: #eaf3fd;
+    color: #1767a8;
+    border-radius: 20px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.table-responsive {
+    overflow-x: auto;
+}
+
+.bills-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 1000px;
+}
+
+.bills-table th {
+    background: #edf4fc;
+    color: #355574;
+    padding: 14px 12px;
+    text-align: left;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.bills-table td {
+    padding: 13px 12px;
+    border-bottom: 1px solid #edf1f6;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.bills-table tbody tr:hover {
+    background: #f8fbff;
+}
+
+.department-tag {
+    display: inline-block;
+    background: #e8f2ff;
+    color: #1767a8;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.status {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.status.PAID {
+    background: #e5f8ee;
+    color: #13804a;
+}
+
+.status.PARTIAL {
+    background: #fff3d9;
+    color: #a56800;
+}
+
+.status.DUE {
+    background: #fdecea;
+    color: #c0392b;
+}
+
+.amount {
+    font-weight: 700;
+    color: #26384e;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 45px 15px !important;
+    color: #8290a3;
+}
+
+@media(max-width: 900px) {
+    .bills-filter form {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+@media(max-width: 550px) {
+    .all-bills-page {
+        padding: 12px;
+    }
+
+    .bills-filter form {
+        grid-template-columns: 1fr;
+    }
+
+    .bills-header h2 {
+        font-size: 21px;
+    }
+
+    .bills-header {
+        padding: 20px;
+    }
+
+    .bills-back {
+        width: 100%;
+        box-sizing: border-box;
+    }
+}
+</style>
+
+<div class="all-bills-page">
+<div class="all-bills-container">
+
+    <!-- HEADER -->
+    <div class="bills-header">
+
+        <div>
+            <h2>📋 All Department Bills</h2>
+            <p>Hospital, Pathology, Radiology and Pharmacy Billing Records</p>
+        </div>
+
+        <!-- BACK BUTTON -->
+        <a
+            href="{% url 'billing:dashboard' %}"
+            class="bills-back"
+            onclick="
+                if (
+                    document.referrer &&
+                    new URL(document.referrer).origin === window.location.origin
+                ) {
+                    event.preventDefault();
+                    window.history.back();
+                }
+            "
+        >
+            <span style="font-size:19px;">←</span>
+            Back
+        </a>
+
+    </div>
+
+    <!-- FILTER SECTION -->
+    <div class="bills-filter">
+
+        <form method="get">
+
+            <div class="filter-group">
+                <label>Search Bill / Patient</label>
+                <input
+                    type="text"
+                    name="q"
+                    value="{{ search }}"
+                    placeholder="Bill number, patient name or patient code"
+                >
+            </div>
+
+            <div class="filter-group">
+                <label>Department</label>
+                <select name="department">
+
+                    <option value="">All Departments</option>
+
+                    <option value="hospital"
+                        {% if selected_department == "hospital" %}selected{% endif %}>
+                        Hospital
+                    </option>
+
+                    <option value="pathology"
+                        {% if selected_department == "pathology" %}selected{% endif %}>
+                        Pathology
+                    </option>
+
+                    <option value="radiology"
+                        {% if selected_department == "radiology" %}selected{% endif %}>
+                        Radiology
+                    </option>
+
+                    <option value="pharmacy"
+                        {% if selected_department == "pharmacy" %}selected{% endif %}>
+                        Pharmacy
+                    </option>
+
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label>Payment Status</label>
+                <select name="status">
+
+                    <option value="">All Status</option>
+
+                    <option value="PAID"
+                        {% if selected_status == "PAID" %}selected{% endif %}>
+                        Paid
+                    </option>
+
+                    <option value="PARTIAL"
+                        {% if selected_status == "PARTIAL" %}selected{% endif %}>
+                        Partial
+                    </option>
+
+                    <option value="DUE"
+                        {% if selected_status == "DUE" %}selected{% endif %}>
+                        Due
+                    </option>
+
+                </select>
+            </div>
+
+            <button type="submit" class="filter-btn">
+                🔍 Search
+            </button>
+
+            <a href="{% url 'billing:all_bills' %}" class="reset-btn">
+                Reset
+            </a>
+
+        </form>
+
+    </div>
+
+    <!-- BILLS TABLE -->
+    <div class="bills-table-card">
+
+        <div class="table-heading">
+
+            <h3>All Billing Records</h3>
+
+            <span class="result-count">
+                {{ bills|length }} Records
+            </span>
+
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="bills-table">
+
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Bill Number</th>
+                        <th>Department</th>
+                        <th>Patient Name</th>
+                        <th>Patient Code</th>
+                        <th>Total Amount</th>
+                        <th>Paid Amount</th>
+                        <th>Due Amount</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for bill in bills %}
+
+                    <tr>
+
+                        <td>{{ bill.bill_date|date:"d-m-Y" }}</td>
+
+                        <td>
+                            <strong>{{ bill.bill_number }}</strong>
+                        </td>
+
+                        <td>
+                            <span class="department-tag">
+                                {{ bill.department }}
+                            </span>
+                        </td>
+
+                        <td>{{ bill.patient_name }}</td>
+
+                        <td>{{ bill.patient_code|default:"—" }}</td>
+
+                        <td class="amount">
+                            ₹{{ bill.total_amount|floatformat:2 }}
+                        </td>
+
+                        <td>
+                            ₹{{ bill.paid_amount|floatformat:2 }}
+                        </td>
+
+                        <td>
+                            <strong>₹{{ bill.due_amount|floatformat:2 }}</strong>
+                        </td>
+
+                        <td>
+                            <span class="status {{ bill.status }}">
+                                {{ bill.status }}
+                            </span>
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="9" class="empty-state">
+                            <div style="font-size:35px;">📂</div>
+                            <strong>No Billing Records Found</strong>
+                            <p>Try changing your search or filters.</p>
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+</div>
+
+{% endblock %}

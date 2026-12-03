@@ -1,0 +1,22 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Account Inactive</title>
+</head>
+<body style="font-family:Arial;text-align:center;padding:60px;">
+
+    <h2>Account Not Assigned / License Inactive</h2>
+
+    <p>Your account is not active or your license has expired.</p>
+
+    <p>Please contact your Software Owner.</p>
+
+    <form method="post" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button type="submit">Logout</button>
+    </form>
+
+</body>
+</html>

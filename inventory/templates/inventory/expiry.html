@@ -1,0 +1,250 @@
+
+{% extends "inventory/base.html" %}
+
+{% block inventory_content %}
+
+<style>
+.expiry-page {
+    padding: 22px;
+    background: #f3f7fc;
+    min-height: 85vh;
+}
+
+.expiry-header {
+    background: linear-gradient(135deg, #123f75, #2878c7);
+    color: white;
+    padding: 25px 28px;
+    border-radius: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+    box-shadow: 0 6px 18px rgba(20, 65, 115, .16);
+}
+
+.expiry-header h2 {
+    margin: 0 0 7px;
+    font-size: 25px;
+    font-weight: 700;
+}
+
+.expiry-header p {
+    margin: 0;
+    color: #e2efff;
+    font-size: 14px;
+}
+
+.expiry-back {
+    background: white;
+    color: #15518b;
+    padding: 11px 18px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.expiry-back:hover {
+    background: #eaf2fb;
+}
+
+.expiry-info {
+    background: white;
+    border: 1px solid #e0e9f3;
+    border-left: 5px solid #2878c7;
+    border-radius: 11px;
+    padding: 17px 20px;
+    margin-bottom: 22px;
+    color: #42566d;
+    box-shadow: 0 3px 12px rgba(20, 50, 80, .04);
+}
+
+.expiry-info strong {
+    color: #174d82;
+}
+
+.expiry-table-card {
+    background: white;
+    border-radius: 14px;
+    padding: 22px;
+    box-shadow: 0 4px 18px rgba(20, 50, 80, .07);
+    border: 1px solid #e6edf5;
+}
+
+.expiry-table-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+}
+
+.expiry-table-heading h3 {
+    margin: 0;
+    color: #183b60;
+    font-size: 19px;
+}
+
+.expiry-count {
+    background: #eaf2fc;
+    color: #205b94;
+    padding: 7px 13px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.expiry-table-wrap {
+    overflow-x: auto;
+}
+
+.expiry-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 700px;
+}
+
+.expiry-table th {
+    background: #edf4fc;
+    color: #244c75;
+    padding: 14px 13px;
+    text-align: left;
+    font-size: 13px;
+    font-weight: 700;
+    border-bottom: 2px solid #d8e5f3;
+}
+
+.expiry-table td {
+    padding: 14px 13px;
+    border-bottom: 1px solid #edf1f6;
+    color: #40536a;
+    font-size: 14px;
+}
+
+.expiry-table tbody tr:hover {
+    background: #f7faff;
+}
+
+.expiry-date {
+    color: #bd3542;
+    font-weight: 700;
+}
+
+.expiry-quantity {
+    font-weight: 700;
+    color: #263f5d;
+}
+
+.expiry-empty {
+    text-align: center;
+    padding: 45px 20px !important;
+    color: #647991 !important;
+}
+
+.expiry-empty-icon {
+    font-size: 38px;
+    margin-bottom: 10px;
+}
+
+.expiry-empty strong {
+    display: block;
+    color: #245b8d;
+    font-size: 17px;
+    margin-bottom: 6px;
+}
+
+.expiry-empty span {
+    font-size: 13px;
+}
+
+@media(max-width: 600px) {
+    .expiry-page {
+        padding: 12px;
+    }
+
+    .expiry-header {
+        padding: 20px;
+    }
+
+    .expiry-header h2 {
+        font-size: 21px;
+    }
+
+    .expiry-table-card {
+        padding: 14px;
+    }
+}
+</style>
+
+<div class="expiry-page">
+
+    <div class="expiry-header">
+        <div>
+            <h2>⏳ Expiry Report</h2>
+            <p>Review expired inventory batches and quantities</p>
+        </div>
+
+        <a href="/hospital/inventory/" class="expiry-back">
+            ← Back
+        </a>
+    </div>
+
+    <div class="expiry-info">
+        <strong>Report Information</strong><br>
+        This report displays stock transactions with expiry dates
+        on or before today's date.
+    </div>
+
+    <div class="expiry-table-card">
+
+        <div class="expiry-table-heading">
+            <h3>Expired Stock Batches</h3>
+            <span class="expiry-count">Inventory Report</span>
+        </div>
+
+        <div class="expiry-table-wrap">
+            <table class="expiry-table">
+                <thead>
+                    <tr>
+                        <th>Item</th>
+                        <th>Batch Number</th>
+                        <th>Expiry Date</th>
+                        <th>Quantity Recorded</th>
+                        <th>Transaction</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for x in rows %}
+                    <tr>
+                        <td><strong>{{ x.item.name }}</strong></td>
+                        <td>{{ x.batch_no|default:"—" }}</td>
+                        <td class="expiry-date">
+                            {{ x.expiry_date|date:"d M Y" }}
+                        </td>
+                        <td class="expiry-quantity">
+                            {{ x.quantity }}
+                        </td>
+                        <td>{{ x.get_transaction_type_display|default:x.transaction_type }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="expiry-empty">
+                            <div class="expiry-empty-icon">✓</div>
+                            <strong>No Expired Batches Found</strong>
+                            <span>There are currently no expired stock records to display.</span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

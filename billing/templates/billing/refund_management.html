@@ -1,0 +1,984 @@
+
+{% extends "base.html" %}
+
+{% block title %}Refund Management | Central Billing{% endblock %}
+
+{% block content %}
+
+<style>
+.refund-page {
+    background: #f3f7fc;
+    min-height: 90vh;
+    padding: 25px;
+    color: #26384e;
+}
+
+.refund-container {
+    max-width: 1500px;
+    margin: auto;
+}
+
+/* HEADER */
+.refund-header {
+    background: linear-gradient(120deg, #123c69, #1676bd);
+    color: white;
+    padding: 27px 30px;
+    border-radius: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 23px;
+    box-shadow: 0 5px 16px rgba(18,60,105,.13);
+}
+
+.refund-header h2 {
+    margin: 0;
+    font-size: 25px;
+    font-weight: 800;
+}
+
+.refund-header p {
+    margin: 7px 0 0;
+    color: #dcecff;
+    font-size: 13px;
+}
+
+/* BACK BUTTON */
+.refund-back {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    color: #14558c;
+    background: #ffffff;
+    text-decoration: none;
+    padding: 11px 19px;
+    border: 1px solid #d7e8f8;
+    border-radius: 9px;
+    font-weight: 800;
+    font-size: 14px;
+    white-space: nowrap;
+    box-shadow: 0 3px 10px rgba(0,0,0,.12);
+    transition: all .2s ease;
+}
+
+.refund-back:hover {
+    background: #eaf4ff;
+    color: #103f70;
+    transform: translateY(-2px);
+    text-decoration: none;
+}
+
+/* MESSAGES */
+.refund-message {
+    padding: 13px 16px;
+    margin-bottom: 12px;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.refund-message.success {
+    background: #e5f8ee;
+    color: #13804a;
+    border: 1px solid #b9ebcf;
+}
+
+.refund-message.error {
+    background: #fdecea;
+    color: #b83227;
+    border: 1px solid #f5c5c0;
+}
+
+.refund-message.warning {
+    background: #fff7df;
+    color: #946200;
+    border: 1px solid #f2dfaa;
+}
+
+/* CARDS */
+.refund-card {
+    background: white;
+    border: 1px solid #e3eaf3;
+    border-radius: 14px;
+    padding: 24px;
+    margin-bottom: 22px;
+    box-shadow: 0 4px 14px rgba(30,60,90,.045);
+}
+
+.refund-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 19px;
+}
+
+.refund-card h3 {
+    margin: 0;
+    color: #203b59;
+    font-size: 19px;
+    font-weight: 800;
+}
+
+.refund-subtitle {
+    color: #718198;
+    font-size: 13px;
+    margin: 7px 0 0;
+}
+
+/* SUMMARY */
+.refund-summary {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    background: #fff7e9;
+    border: 1px solid #f3dfb8;
+    color: #8a5a13;
+    border-radius: 10px;
+    padding: 15px 17px;
+    margin-bottom: 22px;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.refund-summary-icon {
+    font-size: 20px;
+    flex-shrink: 0;
+}
+
+/* FORM */
+.refund-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+}
+
+.refund-field label {
+    display: block;
+    color: #52677f;
+    font-size: 12px;
+    font-weight: 800;
+    margin-bottom: 8px;
+}
+
+.refund-field input,
+.refund-field select,
+.refund-field textarea {
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px solid #d8e2ed;
+    border-radius: 8px;
+    padding: 12px;
+    background: #fbfdff;
+    color: #26384e;
+    font-size: 14px;
+    transition: .2s;
+}
+
+.refund-field input,
+.refund-field select {
+    height: 45px;
+}
+
+.refund-field textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+.refund-field input:focus,
+.refund-field select:focus,
+.refund-field textarea:focus {
+    outline: none;
+    border-color: #2878d0;
+    box-shadow: 0 0 0 3px rgba(40,120,208,.10);
+}
+
+.refund-field input::placeholder,
+.refund-field textarea::placeholder {
+    color: #9aa9ba;
+}
+
+.full-width {
+    grid-column: 1 / -1;
+}
+
+.refund-submit {
+    background: #1767a8;
+    color: white;
+    border: 0;
+    padding: 13px 24px;
+    border-radius: 8px;
+    font-weight: 800;
+    cursor: pointer;
+    font-size: 14px;
+    transition: .2s;
+}
+
+.refund-submit:hover {
+    background: #104d80;
+    transform: translateY(-1px);
+}
+
+/* FILTERS */
+.filter-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 20px;
+    align-items: center;
+}
+
+.filter-form select {
+    min-width: 175px;
+    height: 43px;
+    padding: 8px 12px;
+    border: 1px solid #d8e2ed;
+    border-radius: 8px;
+    background: #fbfdff;
+    color: #26384e;
+    font-size: 13px;
+}
+
+.filter-form select:focus {
+    outline: none;
+    border-color: #2878d0;
+}
+
+.filter-btn,
+.reset-btn,
+.print-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 17px;
+    height: 43px;
+    border: 0;
+    border-radius: 8px;
+    font-weight: 800;
+    font-size: 13px;
+    text-decoration: none;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.filter-btn {
+    background: #1767a8;
+    color: white;
+}
+
+.filter-btn:hover {
+    background: #104d80;
+}
+
+.reset-btn {
+    background: #eef3f8;
+    color: #425a72;
+}
+
+.reset-btn:hover {
+    background: #dfe9f3;
+}
+
+.print-btn {
+    background: #edf4fc;
+    color: #1767a8;
+}
+
+.print-btn:hover {
+    background: #dceafa;
+}
+
+/* REFUND TOTAL */
+.refund-total {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    background: #f1f7ff;
+    border: 1px solid #dceafa;
+    border-radius: 10px;
+    padding: 15px 18px;
+    margin-bottom: 18px;
+}
+
+.refund-total span {
+    color: #52677f;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.refund-total strong {
+    color: #1767a8;
+    font-size: 20px;
+    font-weight: 800;
+}
+
+/* TABLE */
+.refund-table-wrap {
+    overflow-x: auto;
+    border: 1px solid #edf1f6;
+    border-radius: 10px;
+}
+
+.refund-table {
+    width: 100%;
+    min-width: 1250px;
+    border-collapse: collapse;
+}
+
+.refund-table th {
+    background: #edf4fc;
+    color: #355574;
+    padding: 14px 13px;
+    text-align: left;
+    font-size: 12px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.refund-table td {
+    padding: 14px 13px;
+    border-bottom: 1px solid #edf1f6;
+    font-size: 13px;
+    vertical-align: middle;
+}
+
+.refund-table tbody tr:hover {
+    background: #f8fbff;
+}
+
+.refund-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.refund-number {
+    color: #1767a8;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.refund-amount {
+    color: #203b59;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.refund-reason {
+    max-width: 200px;
+    white-space: normal;
+    line-height: 1.5;
+    color: #52677f;
+}
+
+/* STATUS */
+.refund-status {
+    display: inline-block;
+    padding: 6px 11px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.refund-status.PENDING {
+    background: #fff3d9;
+    color: #a56800;
+}
+
+.refund-status.APPROVED {
+    background: #e8f2ff;
+    color: #1767a8;
+}
+
+.refund-status.COMPLETED {
+    background: #e5f8ee;
+    color: #13804a;
+}
+
+.refund-status.REJECTED {
+    background: #fdecea;
+    color: #c0392b;
+}
+
+/* ACTIONS */
+.action-form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 165px;
+}
+
+.action-form input {
+    width: 100%;
+    box-sizing: border-box;
+    height: 37px;
+    padding: 8px 10px;
+    border: 1px solid #d8e2ed;
+    border-radius: 7px;
+    font-size: 12px;
+}
+
+.action-btn {
+    border: 0;
+    padding: 9px 11px;
+    border-radius: 7px;
+    color: white;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.approve-btn {
+    background: #13804a;
+}
+
+.approve-btn:hover {
+    background: #0c6639;
+}
+
+.reject-btn {
+    background: #c0392b;
+}
+
+.reject-btn:hover {
+    background: #a52b20;
+}
+
+.complete-btn {
+    background: #1767a8;
+}
+
+.complete-btn:hover {
+    background: #104d80;
+}
+
+.no-action {
+    color: #8290a3;
+    font-size: 12px;
+}
+
+/* EMPTY */
+.empty-state {
+    text-align: center;
+    padding: 45px 20px !important;
+    color: #8290a3;
+}
+
+.empty-icon {
+    font-size: 38px;
+    margin-bottom: 10px;
+}
+
+.empty-state strong {
+    display: block;
+    color: #43566d;
+    font-size: 16px;
+}
+
+.empty-state p {
+    margin: 7px 0 0;
+    font-size: 13px;
+}
+
+/* RESPONSIVE */
+@media(max-width: 750px) {
+    .refund-page {
+        padding: 12px;
+    }
+
+    .refund-header {
+        padding: 21px;
+    }
+
+    .refund-header h2 {
+        font-size: 21px;
+    }
+
+    .refund-card {
+        padding: 17px;
+    }
+
+    .refund-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .full-width {
+        grid-column: auto;
+    }
+
+    .filter-form {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .filter-form select,
+    .filter-btn,
+    .reset-btn {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .refund-back {
+        width: 100%;
+        box-sizing: border-box;
+    }
+}
+
+/* PRINT */
+@media print {
+    .refund-page {
+        background: white;
+        padding: 0;
+    }
+
+    .no-print,
+    .refund-form-card,
+    .action-form,
+    .refund-back {
+        display: none !important;
+    }
+
+    .refund-card {
+        box-shadow: none;
+        border: 1px solid #ddd;
+        break-inside: avoid;
+    }
+
+    .refund-table {
+        min-width: 100%;
+    }
+
+    .refund-table th,
+    .refund-table td {
+        font-size: 10px;
+        padding: 8px 5px;
+    }
+}
+</style>
+
+<div class="refund-page">
+<div class="refund-container">
+
+    <!-- HEADER -->
+    <div class="refund-header">
+
+        <div>
+            <h2>↩️ Refund Management</h2>
+            <p>Create refund requests and manage approval status</p>
+        </div>
+
+        <!-- BACK BUTTON -->
+        <a
+            href="{% url 'billing:dashboard' %}"
+            class="refund-back no-print"
+            onclick="
+                if (
+                    document.referrer &&
+                    new URL(document.referrer).origin === window.location.origin
+                ) {
+                    event.preventDefault();
+                    window.history.back();
+                }
+            "
+        >
+            <span style="font-size:19px;">←</span>
+            Back
+        </a>
+
+    </div>
+
+    <!-- MESSAGES -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="refund-message
+                {% if 'success' in message.tags %}
+                    success
+                {% elif 'warning' in message.tags %}
+                    warning
+                {% else %}
+                    error
+                {% endif %}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- CREATE REFUND -->
+    <div class="refund-card refund-form-card">
+
+        <div class="refund-card-header">
+            <div>
+                <h3>➕ Create New Refund Request</h3>
+                <p class="refund-subtitle">
+                    Submit a refund request against an existing department bill.
+                </p>
+            </div>
+        </div>
+
+        <div class="refund-summary">
+            <span class="refund-summary-icon">ℹ️</span>
+            <div>
+                Refund amount cannot exceed the amount already collected against
+                the selected bill. Every new request will first be saved as Pending.
+            </div>
+        </div>
+
+        <form method="post">
+            {% csrf_token %}
+
+            <input type="hidden" name="action" value="create_refund">
+
+            <div class="refund-form-grid">
+
+                <div class="refund-field full-width">
+                    <label>Select Department Bill *</label>
+
+                    <select name="source_bill" required>
+                        <option value="">Select a paid bill</option>
+
+                        {% for bill in source_bills %}
+                            <option value="{{ bill.source_module }}:{{ bill.source_id }}">
+                                {{ bill.department }} |
+                                {{ bill.bill_number }} |
+                                {{ bill.patient_name }} |
+                                Paid: ₹{{ bill.paid_amount|floatformat:2 }}
+                            </option>
+                        {% endfor %}
+
+                    </select>
+                </div>
+
+                <div class="refund-field">
+                    <label>Refund Amount (₹) *</label>
+
+                    <input
+                        type="number"
+                        name="amount"
+                        min="0.01"
+                        step="0.01"
+                        required
+                        placeholder="Enter refund amount"
+                    >
+                </div>
+
+                <div class="refund-field">
+                    <label>Refund Method *</label>
+
+                    <select name="refund_method" required>
+                        <option value="">Select Refund Method</option>
+
+                        {% for value, label in refund_methods %}
+                            <option value="{{ value }}">
+                                {{ label }}
+                            </option>
+                        {% endfor %}
+
+                    </select>
+                </div>
+
+                <div class="refund-field full-width">
+                    <label>Reason for Refund *</label>
+
+                    <textarea
+                        name="reason"
+                        required
+                        placeholder="Enter detailed reason for refund"
+                    ></textarea>
+                </div>
+
+                <div class="full-width">
+                    <button type="submit" class="refund-submit">
+                        ✓ Submit Refund Request
+                    </button>
+                </div>
+
+            </div>
+        </form>
+
+    </div>
+
+    <!-- REFUND RECORDS -->
+    <div class="refund-card">
+
+        <div class="refund-card-header">
+
+            <div>
+                <h3>📋 Refund Records</h3>
+                <p class="refund-subtitle">
+                    View refund requests and manage their current status.
+                </p>
+            </div>
+
+            <button type="button"
+                    class="print-btn no-print"
+                    onclick="window.print()">
+                🖨 Print Records
+            </button>
+
+        </div>
+
+        <!-- FILTER -->
+        <form method="get" class="filter-form">
+
+            <select name="department">
+                <option value="">All Departments</option>
+
+                <option value="hospital"
+                    {% if selected_department == "hospital" %}selected{% endif %}>
+                    Hospital
+                </option>
+
+                <option value="pathology"
+                    {% if selected_department == "pathology" %}selected{% endif %}>
+                    Pathology
+                </option>
+
+                <option value="radiology"
+                    {% if selected_department == "radiology" %}selected{% endif %}>
+                    Radiology
+                </option>
+
+                <option value="pharmacy"
+                    {% if selected_department == "pharmacy" %}selected{% endif %}>
+                    Pharmacy
+                </option>
+
+            </select>
+
+            <select name="status">
+                <option value="">All Status</option>
+
+                <option value="PENDING"
+                    {% if selected_status == "PENDING" %}selected{% endif %}>
+                    Pending
+                </option>
+
+                <option value="APPROVED"
+                    {% if selected_status == "APPROVED" %}selected{% endif %}>
+                    Approved
+                </option>
+
+                <option value="COMPLETED"
+                    {% if selected_status == "COMPLETED" %}selected{% endif %}>
+                    Completed
+                </option>
+
+                <option value="REJECTED"
+                    {% if selected_status == "REJECTED" %}selected{% endif %}>
+                    Rejected
+                </option>
+
+            </select>
+
+            <button type="submit" class="filter-btn">
+                🔍 Apply Filter
+            </button>
+
+            <a href="{% url 'billing:refund_management' %}"
+               class="reset-btn">
+                ↻ Reset
+            </a>
+
+        </form>
+
+        <!-- TOTAL -->
+        <div class="refund-total">
+            <span>Total non-rejected refund requests</span>
+            <strong>₹{{ total_refunds|floatformat:2 }}</strong>
+        </div>
+
+        <!-- TABLE -->
+        <div class="refund-table-wrap">
+
+            <table class="refund-table">
+
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Refund Number</th>
+                        <th>Department</th>
+                        <th>Source Bill ID</th>
+                        <th>Patient</th>
+                        <th>Amount</th>
+                        <th>Method</th>
+                        <th>Reason</th>
+                        <th>Status</th>
+                        <th class="no-print">Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for refund in refunds %}
+
+                    <tr>
+
+                        <td>
+                            {{ refund.refund_date|date:"d-m-Y" }}
+                        </td>
+
+                        <td>
+                            <span class="refund-number">
+                                {{ refund.refund_number }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {{ refund.source_module|title }}
+                        </td>
+
+                        <td>
+                            {{ refund.source_bill_id }}
+                        </td>
+
+                        <td>
+                            {% if refund.patient %}
+                                {{ refund.patient.patient_name }}
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <span class="refund-amount">
+                                ₹{{ refund.amount|floatformat:2 }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {{ refund.get_refund_method_display }}
+                        </td>
+
+                        <td>
+                            <div class="refund-reason">
+                                {{ refund.reason|default:"—" }}
+                            </div>
+                        </td>
+
+                        <td>
+                            <span class="refund-status {{ refund.status }}">
+                                {{ refund.get_status_display }}
+                            </span>
+                        </td>
+
+                        <td class="no-print">
+
+                            {% if can_manage and refund.status == "PENDING" %}
+
+                                <form method="post" class="action-form">
+                                    {% csrf_token %}
+
+                                    <input type="hidden"
+                                           name="action"
+                                           value="update_status">
+
+                                    <input type="hidden"
+                                           name="refund_id"
+                                           value="{{ refund.pk }}">
+
+                                    <button
+                                        type="submit"
+                                        name="new_status"
+                                        value="APPROVED"
+                                        class="action-btn approve-btn"
+                                    >
+                                        ✓ Approve
+                                    </button>
+
+                                    <button
+                                        type="submit"
+                                        name="new_status"
+                                        value="REJECTED"
+                                        class="action-btn reject-btn"
+                                    >
+                                        ✕ Reject
+                                    </button>
+
+                                </form>
+
+                            {% elif can_manage and refund.status == "APPROVED" %}
+
+                                <form method="post" class="action-form">
+                                    {% csrf_token %}
+
+                                    <input type="hidden"
+                                           name="action"
+                                           value="update_status">
+
+                                    <input type="hidden"
+                                           name="refund_id"
+                                           value="{{ refund.pk }}">
+
+                                    <input
+                                        type="text"
+                                        name="transaction_id"
+                                        maxlength="100"
+                                        placeholder="Refund reference number"
+                                        required
+                                    >
+
+                                    <button
+                                        type="submit"
+                                        name="new_status"
+                                        value="COMPLETED"
+                                        class="action-btn complete-btn"
+                                    >
+                                        ✓ Mark Completed
+                                    </button>
+
+                                </form>
+
+                            {% elif refund.status == "COMPLETED" %}
+
+                                <small>
+                                    Ref: {{ refund.transaction_id|default:"—" }}
+                                </small>
+
+                            {% else %}
+
+                                <span class="no-action">
+                                    No action available
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="10" class="empty-state">
+
+                            <div class="empty-icon">📂</div>
+
+                            <strong>No Refund Records Found</strong>
+
+                            <p>
+                                Refund requests will appear here.
+                            </p>
+
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+</div>
+
+{% endblock %}

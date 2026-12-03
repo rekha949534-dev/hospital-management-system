@@ -1,0 +1,50 @@
+
+{% extends "base.html" %}
+{% block title %}Blood Screening{% endblock %}
+{% block content %}
+<style>
+.bb-container{max-width:1000px;margin:25px auto;padding:0 15px}
+.bb-panel{background:white;border:1px solid #e5e7eb;border-radius:12px;padding:25px;box-shadow:0 4px 15px #00000008}
+.bb-title{font-weight:800;color:#991b1b}
+.bb-info{background:#fff7ed;border:1px solid #fed7aa;border-radius:8px;padding:13px;margin:15px 0;font-size:13px}
+.bb-panel label{font-weight:600}
+.bb-panel input,.bb-panel select,.bb-panel textarea{width:100%;padding:9px;border:1px solid #d1d5db;border-radius:6px;margin:5px 0 14px}
+</style>
+<div class="bb-container">
+    <div class="bb-panel">
+        <h3 class="bb-title">🧪 Blood Screening & Approval</h3>
+        <p class="text-muted">Enter screening results for the selected blood unit.</p>
+
+        <div class="bb-info">
+            <strong>Collection No:</strong> {{ collection.collection_no }}<br>
+            <strong>Bag No:</strong> {{ collection.bag_no }}<br>
+            <strong>Donor:</strong> {{ collection.donor.donor_name }}<br>
+            <strong>Collection Date:</strong> {{ collection.collection_date|date:"d-m-Y" }}<br>
+            <strong>Current Status:</strong> {{ collection.status }}
+        </div>
+
+        <form method="post">
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+            {{ form.as_p }}
+
+            <div class="alert alert-warning">
+                Approval must only be performed by an authorized qualified staff member after verifying all required screening results.
+            </div>
+
+            <button type="submit" name="action" value="save" class="btn btn-primary">
+                Save Screening Results
+            </button>
+
+            {% if can_approve %}
+                <button type="submit" name="action" value="approve" class="btn btn-success"
+                    onclick="return confirm('Confirm that screening has been verified and this unit is approved for available stock?');">
+                    Approve & Release to Stock
+                </button>
+            {% endif %}
+
+            <a href="{% url 'bloodbank:blood_stock' %}" class="btn btn-outline-secondary">Cancel</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

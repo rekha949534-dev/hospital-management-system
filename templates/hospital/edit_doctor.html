@@ -1,0 +1,102 @@
+
+{% extends "base.html" %}
+
+{% block title %}Edit Doctor{% endblock %}
+
+{% block content %}
+
+<style>
+.edit-container {
+    max-width: 850px;
+    margin: 30px auto;
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.08);
+}
+.edit-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+}
+.edit-field label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 7px;
+}
+.edit-field input,
+.edit-field select,
+.edit-field textarea {
+    width: 100%;
+    padding: 11px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+}
+.actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 25px;
+}
+.actions button,
+.actions a {
+    padding: 11px 22px;
+    border-radius: 7px;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    font-weight: 600;
+}
+.save-btn {
+    background: #2563eb;
+    color: white;
+}
+.cancel-btn {
+    background: #e2e8f0;
+    color: #1e293b;
+}
+.errorlist {
+    color: #dc2626;
+}
+@media(max-width:600px) {
+    .edit-grid { grid-template-columns: 1fr; }
+}
+</style>
+
+<div class="edit-container">
+
+    <h2>Edit Doctor</h2>
+    <p>Update doctor information and professional details.</p>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        {{ form.non_field_errors }}
+
+        <div class="edit-grid">
+            {% for field in form %}
+                <div class="edit-field">
+                    <label for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                    </label>
+
+                    {{ field }}
+                    {{ field.errors }}
+                </div>
+            {% endfor %}
+        </div>
+
+        <div class="actions">
+            <button type="submit" class="save-btn">
+                Update Doctor
+            </button>
+
+            <a href="{% url 'doctor_list' %}" class="cancel-btn">
+                Cancel
+            </a>
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

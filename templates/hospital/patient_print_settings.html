@@ -1,0 +1,148 @@
+
+{% extends "base.html" %}
+{% block content %}
+
+<style>
+.print-settings-container {
+    max-width: 950px;
+    margin: 25px auto;
+    padding: 25px;
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 3px 15px rgba(0,0,0,.08);
+}
+.print-settings-container h2 {
+    margin-bottom: 8px;
+    color: #1e293b;
+}
+.subtitle {
+    color: #64748b;
+    margin-bottom: 25px;
+}
+.image-section {
+    border: 1px solid #e2e8f0;
+    padding: 20px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+}
+.image-section h3 {
+    margin-top: 0;
+    color: #334155;
+}
+.form-control {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    box-sizing: border-box;
+}
+.preview-image {
+    display: block;
+    max-width: 100%;
+    max-height: 160px;
+    object-fit: contain;
+    margin-top: 15px;
+    border: 1px solid #ddd;
+    padding: 5px;
+}
+.remove-option {
+    display: block;
+    margin-top: 12px;
+    color: #dc2626;
+}
+.save-btn {
+    background: #2563eb;
+    color: white;
+    border: 0;
+    padding: 11px 25px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+.back-btn {
+    display: inline-block;
+    margin-left: 10px;
+    padding: 11px 20px;
+    background: #64748b;
+    color: white;
+    text-decoration: none;
+    border-radius: 6px;
+}
+</style>
+
+<div class="print-settings-container">
+
+    <h2>Patient Parchi Print Settings</h2>
+    <p class="subtitle">
+        Upload hospital header and footer images for patient parchi printing.
+    </p>
+
+    {% if messages %}
+        {% for message in messages %}
+            <p>{{ message }}</p>
+        {% endfor %}
+    {% endif %}
+
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <div class="image-section">
+            <h3>Header Image</h3>
+            <p>Upload hospital letterhead or header image.</p>
+
+            {{ form.header_image }}
+
+            {% if print_settings.header_image %}
+                <img
+                    src="{{ print_settings.header_image.url }}"
+                    class="preview-image"
+                    alt="Current Header Image"
+                >
+
+                <label class="remove-option">
+                    <input type="checkbox" name="remove_header" value="yes">
+                    Remove Header Image
+                </label>
+            {% endif %}
+
+            {% for error in form.header_image.errors %}
+                <p style="color:red;">{{ error }}</p>
+            {% endfor %}
+        </div>
+
+        <div class="image-section">
+            <h3>Footer Image</h3>
+            <p>Upload hospital footer image.</p>
+
+            {{ form.footer_image }}
+
+            {% if print_settings.footer_image %}
+                <img
+                    src="{{ print_settings.footer_image.url }}"
+                    class="preview-image"
+                    alt="Current Footer Image"
+                >
+
+                <label class="remove-option">
+                    <input type="checkbox" name="remove_footer" value="yes">
+                    Remove Footer Image
+                </label>
+            {% endif %}
+
+            {% for error in form.footer_image.errors %}
+                <p style="color:red;">{{ error }}</p>
+            {% endfor %}
+        </div>
+
+        <button type="submit" class="save-btn">
+            Save Print Settings
+        </button>
+
+        <a href="{% url 'hospital_dashboard' %}" class="back-btn">
+            Back to Dashboard
+        </a>
+
+    </form>
+
+</div>
+
+{% endblock %}

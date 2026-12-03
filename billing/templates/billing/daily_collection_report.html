@@ -1,0 +1,468 @@
+
+{% extends "base.html" %}
+
+{% block title %}Daily Collection Report | Central Billing{% endblock %}
+
+{% block content %}
+
+<style>
+.collection-page {
+    background: #f3f7fc;
+    min-height: 90vh;
+    padding: 25px;
+    color: #24364b;
+}
+.collection-container {
+    max-width: 1450px;
+    margin: auto;
+}
+.collection-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 22px;
+}
+.collection-header h2 {
+    margin: 0;
+    color: #173b68;
+    font-weight: 800;
+}
+.collection-header p {
+    color: #718096;
+    margin: 6px 0 0;
+}
+.collection-btn {
+    display: inline-block;
+    padding: 10px 17px;
+    border-radius: 9px;
+    text-decoration: none;
+    font-weight: 700;
+    border: 0;
+    cursor: pointer;
+}
+.btn-back {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    color: #14558c;
+    background: #ffffff;
+    text-decoration: none;
+    padding: 11px 19px;
+    border: 1px solid #d7e8f8;
+    border-radius: 9px;
+    font-weight: 800;
+    font-size: 14px;
+    white-space: nowrap;
+    box-shadow: 0 3px 10px rgba(0,0,0,.12);
+    transition: all .2s ease;
+}
+
+.btn-back:hover {
+    background: #eaf4ff;
+    color: #103f70;
+    transform: translateY(-2px);
+    text-decoration: none;
+}
+.btn-print {
+    background: #1769aa;
+    color: white;
+}
+.collection-card {
+    background: white;
+    border: 1px solid #e2eaf4;
+    border-radius: 15px;
+    padding: 22px;
+    margin-bottom: 22px;
+    box-shadow: 0 5px 18px rgba(30, 64, 100, .05);
+}
+.collection-filter {
+    display: flex;
+    align-items: end;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+.collection-filter label {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    color: #52647a;
+    margin-bottom: 7px;
+}
+.collection-filter input {
+    padding: 11px 13px;
+    border: 1px solid #d5e0ed;
+    border-radius: 8px;
+    min-width: 220px;
+}
+.filter-submit {
+    background: #1769aa;
+    color: white;
+    padding: 11px 20px;
+    border: 0;
+    border-radius: 8px;
+    font-weight: 700;
+    cursor: pointer;
+}
+.collection-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 17px;
+    margin-bottom: 22px;
+}
+.collection-stat {
+    background: white;
+    border: 1px solid #e1eaf4;
+    border-radius: 14px;
+    padding: 20px;
+    box-shadow: 0 5px 18px rgba(30, 64, 100, .04);
+}
+.collection-stat small {
+    color: #728198;
+    font-weight: 700;
+}
+.collection-stat h3 {
+    margin: 10px 0 0;
+    color: #174a82;
+    font-size: 25px;
+    font-weight: 800;
+}
+.collection-stat .stat-label {
+    font-size: 12px;
+    color: #8795a8;
+    margin-top: 5px;
+}
+.collection-table-wrap {
+    overflow-x: auto;
+}
+.collection-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 750px;
+}
+.collection-table th {
+    background: #edf4fc;
+    color: #315579;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: .4px;
+    padding: 14px;
+    text-align: left;
+}
+.collection-table td {
+    padding: 14px;
+    border-bottom: 1px solid #edf1f6;
+    font-size: 14px;
+}
+.collection-table tr:hover td {
+    background: #f8fbff;
+}
+.department-tag {
+    display: inline-block;
+    background: #e7f1ff;
+    color: #1762a1;
+    border-radius: 20px;
+    padding: 5px 11px;
+    font-size: 12px;
+    font-weight: 700;
+}
+.amount {
+    font-weight: 800;
+    color: #14734b;
+}
+.empty-row {
+    text-align: center;
+    padding: 35px !important;
+    color: #8290a3;
+}
+.summary-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+.summary-table td {
+    padding: 13px;
+    border-bottom: 1px solid #edf1f6;
+}
+.summary-table td:last-child {
+    text-align: right;
+    font-weight: 800;
+    color: #174a82;
+}
+.method-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 15px;
+}
+.method-card {
+    background: #f8fbff;
+    border: 1px solid #e1eaf4;
+    border-radius: 12px;
+    padding: 17px;
+}
+.method-card small {
+    color: #718198;
+    font-weight: 700;
+}
+.method-card h3 {
+    color: #174a82;
+    font-size: 22px;
+    margin: 9px 0 0;
+    font-weight: 800;
+}
+.method-card .method-label {
+    color: #8795a8;
+    font-size: 12px;
+    margin-top: 5px;
+}
+@media (max-width: 600px) {
+    .collection-page {
+        padding: 12px;
+    }
+    .collection-card {
+        padding: 15px;
+    }
+    .collection-filter input {
+        min-width: 100%;
+    }
+}
+@media print {
+    .no-print {
+        display: none !important;
+    }
+    .collection-page {
+        background: white;
+        padding: 0;
+    }
+    .collection-card, .collection-stat, .method-card {
+        box-shadow: none;
+        break-inside: avoid;
+    }
+}
+</style>
+
+<div class="collection-page">
+<div class="collection-container">
+
+    <div class="collection-header">
+        <div>
+            <h2>Daily Collection Report</h2>
+            <p>Department-wise and payment method-wise daily collection summary</p>
+        </div>
+        <div class="no-print">
+            <a href="{% url 'billing:dashboard' %}"
+   class="collection-btn btn-back"
+   onclick="
+       if (
+           document.referrer &&
+           new URL(document.referrer).origin === window.location.origin
+       ) {
+           event.preventDefault();
+           window.history.back();
+       }
+   ">
+    <span style="font-size:19px;">←</span>
+    Back
+</a>
+            <button onclick="window.print()" class="collection-btn btn-print">
+                Print Report
+            </button>
+        </div>
+    </div>
+
+    <div class="collection-card no-print">
+        <form method="get" class="collection-filter">
+            <div>
+                <label for="report-date">Select Collection Date</label>
+                <input
+                    type="date"
+                    id="report-date"
+                    name="date"
+                    value="{{ report_date|date:'Y-m-d' }}"
+                >
+            </div>
+            <button type="submit" class="filter-submit">
+                Generate Report
+            </button>
+        </form>
+    </div>
+
+    <div class="collection-stats">
+        <div class="collection-stat">
+            <small>Total Collection</small>
+            <h3>₹{{ total_collection|floatformat:2 }}</h3>
+            <div class="stat-label">Selected date collection</div>
+        </div>
+
+        <div class="collection-stat">
+            <small>Total Transactions</small>
+            <h3>{{ total_transactions }}</h3>
+            <div class="stat-label">Payments received</div>
+        </div>
+
+        <div class="collection-stat">
+            <small>Report Date</small>
+            <h3 style="font-size:21px;">
+                {{ report_date|date:"d M Y" }}
+            </h3>
+            <div class="stat-label">Collection date</div>
+        </div>
+    </div>
+
+    <!-- PAYMENT METHOD-WISE COLLECTION -->
+    <div class="collection-card">
+        <h3 style="margin-top:0;color:#173b68;">
+            Payment Method-wise Collection
+        </h3>
+
+        <div class="method-grid">
+            {% for method, amount in method_totals.items %}
+                <div class="method-card">
+                    <small>{{ method }}</small>
+                    <h3>₹{{ amount|floatformat:2 }}</h3>
+                    <div class="method-label">Total received</div>
+                </div>
+            {% empty %}
+                <div class="empty-row">
+                    No payment method collection found.
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+     
+   
+    <!-- DEPARTMENT + PAYMENT METHOD-WISE COLLECTION -->
+    <div class="collection-card">
+        <h3 style="margin-top:0;color:#173b68;">
+            Department + Payment Method-wise Collection
+        </h3>
+
+        <p style="color:#718096;margin-top:-5px;">
+            Department-wise Cash, UPI, Card and other payment collections.
+        </p>
+
+        <div class="collection-table-wrap">
+            <table class="collection-table">
+                <thead>
+                    <tr>
+                        <th>Department</th>
+                        <th>Cash</th>
+                        <th>UPI</th>
+                        <th>Card</th>
+                        <th>Bank Transfer</th>
+                        <th>Cheque</th>
+                        <th>Other</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                {% for department, methods in department_method_totals.items %}
+                    <tr>
+                        <td>
+                            <span class="department-tag">
+                                {{ department }}
+                            </span>
+                        </td>
+
+                        <td>₹{{ methods.Cash|floatformat:2 }}</td>
+                        <td>₹{{ methods.UPI|floatformat:2 }}</td>
+                        <td>₹{{ methods.Card|floatformat:2 }}</td>
+                        <td>₹{{ methods.Bank_Transfer|floatformat:2 }}</td>
+                        <td>₹{{ methods.Cheque|floatformat:2 }}</td>
+                        <td>₹{{ methods.Other|floatformat:2 }}</td>
+
+                        <td class="amount">
+                            ₹{{ methods.total|floatformat:2 }}
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="8" class="empty-row">
+                            No department-wise payment collection found.
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+
+    <!-- DEPARTMENT-WISE COLLECTION -->
+    <div class="collection-card">
+        <h3 style="margin-top:0;color:#173b68;">
+            Department-wise Collection
+        </h3>
+
+        <div class="collection-table-wrap">
+            <table class="summary-table">
+                <tbody>
+                {% for department, amount in department_totals.items %}
+                    <tr>
+                        <td>{{ department }}</td>
+                        <td>₹{{ amount|floatformat:2 }}</td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="2" class="empty-row">
+                            No collection found for this date.
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- PAYMENT TRANSACTION DETAILS -->
+    <div class="collection-card">
+        <h3 style="margin-top:0;color:#173b68;">
+            Payment Transaction Details
+        </h3>
+
+        <div class="collection-table-wrap">
+            <table class="collection-table">
+                <thead>
+                    <tr>
+                        <th>S.No.</th>
+                        <th>Department</th>
+                        <th>Payment Date</th>
+                        <th>Payment Method</th>
+                        <th>Transaction / Receipt</th>
+                        <th>Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for item in payment_records %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td>
+                            <span class="department-tag">
+                                {{ item.department }}
+                            </span>
+                        </td>
+                        <td>{{ item.date|date:"d M Y" }}</td>
+                        <td>{{ item.method|default:"—"|title }}</td>
+                        <td>{{ item.reference|default:"—" }}</td>
+                        <td class="amount">
+                            ₹{{ item.amount|floatformat:2 }}
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="6" class="empty-row">
+                            No payment transactions found for the selected date.
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+</div>
+
+{% endblock %}

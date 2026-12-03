@@ -1,0 +1,408 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+.opd-page {
+    background: #f4f7fb;
+    min-height: 85vh;
+    padding: 25px 15px;
+}
+.opd-container {
+    max-width: 1450px;
+    margin: auto;
+}
+.opd-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 22px;
+}
+.opd-header h2 {
+    color: #1e293b;
+    margin: 0 0 7px;
+    font-size: 25px;
+}
+.opd-header p {
+    color: #64748b;
+    margin: 0;
+    font-size: 14px;
+}
+.btn {
+    display: inline-block;
+    padding: 11px 17px;
+    border-radius: 7px;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+}
+.btn-primary { background: #2563eb; color: white; }
+.btn-primary:hover { background: #1d4ed8; color: white; }
+.btn-secondary { background: #64748b; color: white; }
+.btn-secondary:hover { background: #475569; color: white; }
+
+.opd-stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 22px;
+}
+.stat-card {
+    background: white;
+    border: 1px solid #e7edf5;
+    border-radius: 11px;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    box-shadow: 0 3px 12px rgba(30,50,80,.04);
+}
+.stat-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 11px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 23px;
+}
+.stat-blue { background: #e8f0ff; }
+.stat-green { background: #e3f8ef; }
+.stat-card p {
+    margin: 0 0 5px;
+    color: #64748b;
+    font-size: 13px;
+}
+.stat-card h3 {
+    margin: 0;
+    color: #1e293b;
+    font-size: 25px;
+}
+
+.opd-panel {
+    background: white;
+    border: 1px solid #e7edf5;
+    border-radius: 12px;
+    padding: 22px;
+    margin-bottom: 22px;
+    box-shadow: 0 3px 12px rgba(30,50,80,.035);
+}
+.panel-title {
+    font-size: 17px;
+    color: #1e293b;
+    font-weight: 700;
+    margin: 0 0 18px;
+}
+.filter-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1.3fr;
+    gap: 13px;
+    align-items: end;
+}
+.form-group label {
+    display: block;
+    color: #475569;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 7px;
+}
+.form-control {
+    width: 100%;
+    height: 43px;
+    border: 1px solid #d8e0eb;
+    border-radius: 7px;
+    padding: 9px 11px;
+    background: white;
+    color: #334155;
+    outline: none;
+}
+.form-control:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px #2563eb18;
+}
+.filter-actions {
+    display: flex;
+    gap: 9px;
+    margin-top: 17px;
+    flex-wrap: wrap;
+}
+.table-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+.table-heading h3 {
+    margin: 0;
+    color: #1e293b;
+    font-size: 17px;
+}
+.table-count {
+    color: #64748b;
+    font-size: 12px;
+}
+.table-wrap {
+    overflow-x: auto;
+}
+table {
+    width: 100%;
+    min-width: 1050px;
+    border-collapse: collapse;
+}
+th {
+    background: #f1f5f9;
+    color: #475569;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    white-space: nowrap;
+    padding: 14px 12px;
+    text-align: left;
+}
+td {
+    padding: 14px 12px;
+    border-bottom: 1px solid #edf1f6;
+    color: #475569;
+    font-size: 13px;
+    white-space: nowrap;
+}
+tbody tr:hover {
+    background: #f8fbff;
+}
+.opd-number {
+    color: #2563eb;
+    font-weight: 700;
+}
+.patient-name {
+    color: #1e293b;
+    font-weight: 600;
+}
+.view-btn {
+    display: inline-block;
+    background: #eaf2ff;
+    color: #2563eb;
+    padding: 7px 12px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 700;
+}
+.view-btn:hover {
+    background: #d8e7ff;
+}
+.empty {
+    text-align: center;
+    padding: 40px !important;
+    color: #94a3b8;
+}
+@media(max-width:900px) {
+    .filter-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+@media(max-width:600px) {
+    .opd-page { padding: 15px 10px; }
+    .opd-panel { padding: 15px; }
+    .opd-stats { gap: 10px; }
+    .stat-card { padding: 13px; gap: 10px; }
+    .stat-icon { width: 38px; height: 38px; font-size: 18px; }
+    .stat-card h3 { font-size: 21px; }
+    .filter-grid { grid-template-columns: 1fr; }
+    .opd-header .header-actions { width: 100%; }
+    .opd-header .header-actions .btn { margin-bottom: 5px; }
+}
+</style>
+
+<div class="opd-page">
+<div class="opd-container">
+
+    <!-- PAGE HEADER -->
+    <div class="opd-header">
+        <div>
+            <h2>OPD Management</h2>
+            <p>View and manage outpatient department visits.</p>
+        </div>
+
+        <div class="header-actions">
+            <a href="{% url 'hospital_dashboard' %}" class="btn btn-secondary">
+                ← Dashboard
+            </a>
+            <a href="{% url 'add_opd_visit' %}" class="btn btn-primary">
+                + New OPD Registration
+            </a>
+        </div>
+    </div>
+
+    <!-- SUMMARY -->
+    <div class="opd-stats">
+        <div class="stat-card">
+            <div class="stat-icon stat-blue">🏥</div>
+            <div>
+                <p>Total OPD Visits</p>
+                <h3>{{ total_opd }}</h3>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon stat-green">📅</div>
+            <div>
+                <p>Today's OPD</p>
+                <h3>{{ today_opd }}</h3>
+            </div>
+        </div>
+    </div>
+
+    <!-- FILTERS -->
+    <div class="opd-panel">
+        <h3 class="panel-title">Search & Filter OPD Records</h3>
+
+        <form method="GET">
+            <div class="filter-grid">
+
+                <div class="form-group">
+                    <label>Search Patient / OPD</label>
+                    <input
+                        type="text"
+                        name="search"
+                        class="form-control"
+                        placeholder="OPD Number, Patient ID, Name or Mobile"
+                        value="{{ search }}"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label>From Date</label>
+                    <input
+                        type="date"
+                        name="from_date"
+                        class="form-control"
+                        value="{{ from_date }}"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label>To Date</label>
+                    <input
+                        type="date"
+                        name="to_date"
+                        class="form-control"
+                        value="{{ to_date }}"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label>Referred Doctor</label>
+                    <select name="doctor" class="form-control">
+                        <option value="">All Doctors</option>
+                        {% for doctor in doctors %}
+                            <option value="{{ doctor.id }}"
+                                {% if doctor_id == doctor.id|stringformat:"s" %}selected{% endif %}>
+                                {{ doctor.doctor_name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+            </div>
+
+            <div class="filter-actions">
+                <button type="submit" class="btn btn-primary">
+                    🔍 Apply Filters
+                </button>
+                <a href="{% url 'opd_list' %}" class="btn btn-secondary">
+                    Reset Filters
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- OPD TABLE -->
+    <div class="opd-panel">
+        <div class="table-heading">
+            <h3>OPD Patient Register</h3>
+            <span class="table-count">
+                Showing {{ opd_visits|length }} record(s)
+            </span>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>OPD Number</th>
+                        <th>Visit Date</th>
+                        <th>Patient ID</th>
+                        <th>Patient Name</th>
+                        <th>Age</th>
+                        <th>Gender</th>
+                        <th>Mobile Number</th>
+                        <th>Referred Doctor</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for opd in opd_visits %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+
+                        <td class="opd-number">
+                            {{ opd.opd_number }}
+                        </td>
+
+                        <td>{{ opd.visit_date|date:"d-m-Y" }}</td>
+
+                        <td>{{ opd.patient.patient_code }}</td>
+
+                        <td class="patient-name">
+                            {{ opd.patient.title }} {{ opd.patient.patient_name }}
+                        </td>
+
+                        <td>
+                            {% if opd.patient.age %}
+                                {{ opd.patient.age }} Years
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+
+                        <td>{{ opd.patient.get_gender_display|default:"—" }}</td>
+
+                        <td>{{ opd.patient.phone|default:"—" }}</td>
+
+                        <td>
+                            {% if opd.patient.referred_doctor %}
+                                {{ opd.patient.referred_doctor.name }}
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <a href="{% url 'opd_detail' opd.id %}" class="btn-view">View Details</a>
+                        </td>
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="10" class="empty">
+                            No OPD visits found.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+</div>
+
+{% endblock %}

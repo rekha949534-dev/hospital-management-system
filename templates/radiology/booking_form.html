@@ -1,0 +1,862 @@
+
+{% extends "base.html" %}
+{% block title %}{{ heading }}{% endblock %}
+
+{% block content %}
+<style>
+.radiology-booking{max-width:1150px;margin:25px auto;padding:0 15px 35px}
+.booking-banner{background:linear-gradient(120deg,#123c69,#1976d2);color:white;padding:27px 30px;border-radius:15px;margin-bottom:22px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:15px}
+.booking-banner h2{margin:0 0 7px;font-size:25px}
+.booking-banner p{margin:0;opacity:.9;font-size:14px}
+.banner-actions{display:flex;gap:9px;flex-wrap:wrap}
+.banner-btn{display:inline-flex;padding:10px 15px;border-radius:8px;text-decoration:none;font-size:13px;font-weight:650;background:white;color:#123c69}
+.banner-btn.green{background:#059669;color:white}
+.booking-card{background:white;border:1px solid #e5ebf2;border-radius:14px;padding:24px;margin-bottom:19px;box-shadow:0 4px 17px rgba(30,50,80,.05)}
+.section-title{display:flex;align-items:center;gap:11px;color:#173e68;font-size:17px;font-weight:750;padding-bottom:15px;margin-bottom:20px;border-bottom:1px solid #e8edf4}
+.section-icon{width:36px;height:36px;border-radius:9px;background:#eaf3ff;display:inline-flex;align-items:center;justify-content:center;font-size:18px}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:19px 23px}
+.form-field{min-width:0}
+.form-field label{display:block;margin-bottom:7px;color:#34465a;font-size:13px;font-weight:700}
+.form-field input,.form-field select,.form-field textarea{width:100%;box-sizing:border-box;min-height:44px;padding:10px 12px;border:1px solid #d8e1eb;border-radius:8px;background:#fbfcfe;color:#26384b;font-size:14px}
+.form-field textarea{min-height:90px;resize:vertical}
+.form-field select[multiple]{min-height:190px}
+.form-field input:focus,.form-field select:focus,.form-field textarea:focus{border-color:#2684df;outline:none;box-shadow:0 0 0 3px rgba(38,132,223,.10)}
+.patient-info{display:none;margin-top:20px;padding:20px;border:1px solid #bfdbfe;background:#f0f7ff;border-radius:11px}
+.patient-info-heading{color:#123c69;font-weight:750;margin:0 0 17px;font-size:16px}
+.patient-info-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}
+.info-item{min-width:0;overflow-wrap:anywhere}
+.info-item small{display:block;color:#64748b;margin-bottom:5px;font-size:11px;font-weight:650;text-transform:uppercase}
+.info-item strong{color:#1e293b;font-size:13px}
+.patient-code-field input{background:#eff6ff;font-weight:700;color:#125da7}
+.required-note{color:#7b8795;font-size:12px;margin-bottom:18px}
+.help-text{font-size:12px;color:#64748b;margin-top:6px}
+.errorlist{color:#dc2626;font-size:12px;padding-left:18px}
+.form-errors{background:#fff1f2;border:1px solid #fecdd3;color:#be123c;padding:13px 16px;border-radius:9px;margin-bottom:18px}
+.test-table{width:100%;border-collapse:collapse;margin-top:18px;font-size:13px}
+.test-table th,.test-table td{padding:11px 9px;border-bottom:1px solid #e8edf4;text-align:left}
+.test-table th{background:#f1f6fc;color:#284765}
+.test-table td:last-child,.test-table th:last-child{text-align:right}
+.remove-test{border:0;background:#fee2e2;color:#b91c1c;padding:6px 10px;border-radius:6px;cursor:pointer;font-weight:700}
+.empty-tests{text-align:center;color:#64748b;padding:20px;background:#f8fafc;border-radius:8px;margin-top:15px}
+.amount-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:20px}
+.amount-box{background:#f5f8fc;border:1px solid #e2e8f0;padding:16px;border-radius:10px}
+.amount-box span{display:block;font-size:12px;color:#64748b;font-weight:650;margin-bottom:7px}
+.amount-box strong{font-size:21px;color:#173e68}
+.amount-box.net{background:#eaf3ff;border-color:#bfdbfe}
+.amount-box.due{background:#fff7ed;border-color:#fed7aa}
+.amount-box.due strong{color:#c2410c}
+.payment-input{margin-top:20px}
+.form-actions{display:flex;justify-content:flex-end;gap:12px;flex-wrap:wrap;margin-top:25px;padding-top:22px;border-top:1px solid #e8edf4}
+.action-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 23px;border-radius:8px;border:0;font-size:14px;font-weight:700;cursor:pointer;text-decoration:none}
+.save-btn{background:linear-gradient(120deg,#1267bd,#2188e5);color:white}
+.cancel-btn{background:#edf1f5;color:#43546a}
+@media(max-width:700px){
+.form-grid,.patient-info-grid,.amount-grid{grid-template-columns:1fr}
+.booking-card{padding:17px}
+.booking-banner{padding:21px}
+.booking-banner h2{font-size:21px}
+.form-actions{flex-direction:column}
+.action-btn{width:100%;box-sizing:border-box}
+.test-table{font-size:11px}
+.test-table th,.test-table td{padding:8px 5px}
+}
+/* TEST SEARCH AND ADD */
+#id_tests {
+    display: none !important;
+}
+
+.test-search-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 10px;
+    align-items: center;
+}
+
+.test-search-row input,
+.test-search-row select {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 12px;
+    border: 1px solid #d8e1eb;
+    border-radius: 8px;
+    background: #fbfcfe;
+    box-sizing: border-box;
+    font-size: 14px;
+}
+
+.test-search-row input:focus,
+.test-search-row select:focus {
+    border-color: #2684df;
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(38,132,223,.10);
+}
+
+.add-test-btn {
+    min-height: 44px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 8px;
+    background: #059669;
+    color: white;
+    font-size: 14px;
+    font-weight: 750;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.add-test-btn:hover {
+    background: #047857;
+}
+
+.test-search-results {
+    margin-top: 10px;
+}
+
+.test-search-results select {
+    width: 100%;
+    min-height: 115px;
+    padding: 8px;
+    border: 1px solid #d8e1eb;
+    border-radius: 8px;
+    background: white;
+}
+
+@media(max-width:500px) {
+    .test-search-row {
+        grid-template-columns: 1fr;
+    }
+
+    .add-test-btn {
+        width: 100%;
+    }
+}
+</style>
+
+<div class="radiology-booking">
+
+    <div class="booking-banner">
+        <div>
+            <h2>🩻 {{ heading|default:"New Radiology Booking" }}</h2>
+            <p>Patient registration, multiple imaging tests and payment management</p>
+        </div>
+        <div class="banner-actions">
+            <a href="{% url 'radiology:dashboard' %}" class="banner-btn">← Dashboard</a>
+            <a href="{% url 'add_patient' %}?next={% url 'radiology:booking_add' %}" class="banner-btn green">+ New Patient</a>
+        </div>
+    </div>
+
+    <form method="post" id="bookingForm">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+        <div class="form-errors">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        <!-- PATIENT -->
+        <div class="booking-card">
+            <div class="section-title"><span class="section-icon">👤</span>Patient Registration Details</div>
+            <p class="required-note">Select a registered patient to load patient details automatically.</p>
+
+            <div class="form-grid">
+                <div class="form-field">
+                    {{ form.patient.label_tag }}
+                    {{ form.patient }}
+                    {{ form.patient.errors }}
+                </div>
+                <div class="form-field patient-code-field">
+                    <label>Patient Code</label>
+                    <input type="text" id="patient_code" readonly placeholder="Auto-filled">
+                </div>
+            </div>
+
+            <div class="patient-info" id="patientInfo">
+                <h3 class="patient-info-heading">Patient Information</h3>
+                <div class="patient-info-grid">
+                    <div class="info-item"><small>Patient Name</small><strong id="p_name">-</strong></div>
+                    <div class="info-item"><small>Age</small><strong id="p_age">-</strong></div>
+                    <div class="info-item"><small>Date of Birth</small><strong id="p_dob">-</strong></div>
+                    <div class="info-item"><small>Gender</small><strong id="p_gender">-</strong></div>
+                    <div class="info-item"><small>Phone</small><strong id="p_phone">-</strong></div>
+                    <div class="info-item"><small>Email</small><strong id="p_email">-</strong></div>
+                    <div class="info-item"><small>Address</small><strong id="p_address">-</strong></div>
+                    <div class="info-item"><small>Blood Group</small><strong id="p_blood">-</strong></div>
+                    <div class="info-item"><small>Emergency Contact</small><strong id="p_emergency">-</strong></div>
+                    <div class="info-item"><small>Allergies</small><strong id="p_allergies">-</strong></div>
+                    <div class="info-item"><small>Medical History</small><strong id="p_history">-</strong></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MULTIPLE TESTS -->
+        <div class="booking-card">
+            <div class="section-title"><span class="section-icon">🩻</span>Radiology Test Details</div>
+
+            <div class="form-grid">
+                <div class="form-field">
+
+    <label for="testSearch">Search Radiology Test</label>
+
+    {{ form.tests }}
+    {{ form.tests.errors }}
+
+    <div class="test-search-row">
+        <input
+            type="search"
+            id="testSearch"
+            placeholder="Type test name or code..."
+            autocomplete="off"
+        >
+
+        <button type="button" id="addTestButton" class="add-test-btn">
+            <span style="font-size:18px">＋</span> Add Test
+        </button>
+    </div>
+
+    <div class="test-search-results">
+        <select id="testSearchResults" size="5" aria-label="Matching radiology tests">
+            <option value="">Type something to search tests...</option>
+        </select>
+    </div>
+
+    <div class="help-text">
+        Test name, test code, modality या body part से Search करें।
+        Test चुनकर Add Test बटन दबाएं।
+    </div>
+
+</div>
+                <div class="form-field">
+                    {{ form.priority.label_tag }}
+                    {{ form.priority }}
+                    {{ form.priority.errors }}
+
+                    <div style="margin-top:17px">
+                        {{ form.booking_date.label_tag }}
+                        {{ form.booking_date }}
+                        {{ form.booking_date.errors }}
+                    </div>
+                    <div style="margin-top:17px">
+                        {{ form.appointment_slot.label_tag }}
+                        {{ form.appointment_slot }}
+                        {{ form.appointment_slot.errors }}
+                    </div>
+                </div>
+            </div>
+
+            <h4 style="color:#173e68;margin:22px 0 8px">Selected Tests & Charges</h4>
+            <div id="emptyTests" class="empty-tests">No test selected yet.</div>
+
+            <div style="overflow-x:auto">
+                <table class="test-table" id="selectedTestsTable" style="display:none">
+                    <thead>
+                        <tr>
+                            <th>Test Name</th>
+                            <th>Code</th>
+                            <th>Modality</th>
+                            <th>Body Part</th>
+                            <th>Charge</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="selectedTestsBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- OPD IPD -->
+        <div class="booking-card">
+            <div class="section-title"><span class="section-icon">🏥</span>OPD / IPD Details</div>
+            <div class="form-grid">
+                <div class="form-field">{{ form.opd_visit.label_tag }}{{ form.opd_visit }}{{ form.opd_visit.errors }}</div>
+                <div class="form-field">{{ form.ipd_admission.label_tag }}{{ form.ipd_admission }}{{ form.ipd_admission.errors }}</div>
+                <div class="form-field">{{ form.referring_doctor.label_tag }}{{ form.referring_doctor }}{{ form.referring_doctor.errors }}</div>
+                <div class="form-field">{{ form.technician_name.label_tag }}{{ form.technician_name }}{{ form.technician_name.errors }}</div>
+                <div class="form-field">{{ form.room_equipment.label_tag }}{{ form.room_equipment }}{{ form.room_equipment.errors }}</div>
+                <div class="form-field">{{ form.clinical_indication.label_tag }}{{ form.clinical_indication }}{{ form.clinical_indication.errors }}</div>
+            </div>
+        </div>
+
+        <!-- SAFETY -->
+        <div class="booking-card">
+            <div class="section-title"><span class="section-icon">🛡️</span>Safety Screening</div>
+            <div class="form-field">
+                {{ form.safety_screening.label_tag }}
+                {{ form.safety_screening }}
+                {{ form.safety_screening.errors }}
+            </div>
+        </div>
+
+        <!-- PAYMENT -->
+        <div class="booking-card">
+            <div class="section-title"><span class="section-icon">💳</span>Payment & Amount Details</div>
+
+            <div class="form-grid">
+                <div class="form-field">
+                    <label>Total Amount (₹)</label>
+                    <input type="number" id="total_amount" value="0.00" readonly>
+                </div>
+                <div class="form-field">
+                    <label>Discount Amount (₹)</label>
+                    {{ form.discount }}
+                    {{ form.discount.errors }}
+                </div>
+                <div class="form-field">
+                    <label>Paid Amount (₹)</label>
+                    <input type="number" name="paid_amount" id="paid_amount" min="0" step="0.01" value="{{ request.POST.paid_amount|default:'0.00' }}">
+                </div>
+                <div class="form-field">
+                    <label>Payment Method</label>
+                    <select name="payment_method" id="payment_method">
+                        <option value="cash">Cash</option>
+                        <option value="upi">UPI</option>
+                        <option value="card">Card</option>
+                        <option value="bank">Bank Transfer</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                <div class="form-field">
+                    <label>Transaction ID</label>
+                    <input type="text" name="transaction_id" placeholder="Transaction / UPI reference number">
+                </div>
+                <div class="form-field">
+                    <label>Payment Remarks</label>
+                    <input type="text" name="payment_remarks" placeholder="Payment remarks">
+                </div>
+            </div>
+
+            <div class="amount-grid">
+                <div class="amount-box">
+                    <span>Total Amount</span>
+                    <strong id="summaryTotal">₹0.00</strong>
+                </div>
+                <div class="amount-box">
+                    <span>Discount Amount</span>
+                    <strong id="summaryDiscount">₹0.00</strong>
+                </div>
+                <div class="amount-box net">
+                    <span>Net Amount</span>
+                    <strong id="summaryNet">₹0.00</strong>
+                </div>
+                <div class="amount-box">
+                    <span>Paid Amount</span>
+                    <strong id="summaryPaid">₹0.00</strong>
+                </div>
+                <div class="amount-box due">
+                    <span>Due Amount</span>
+                    <strong id="summaryDue">₹0.00</strong>
+                </div>
+            </div>
+            <p class="help-text">Amount summary automatically updates when Tests, Discount or Paid Amount change.</p>
+            <div id="amountError" style="color:#dc2626;font-size:13px;margin-top:12px"></div>
+        </div>
+
+        <!-- REPEAT -->
+        <div class="booking-card">
+            <div class="section-title"><span class="section-icon">🔁</span>Repeat Scan Details</div>
+            <div class="form-grid">
+                <div class="form-field">{{ form.repeat_of.label_tag }}{{ form.repeat_of }}{{ form.repeat_of.errors }}</div>
+                <div class="form-field">{{ form.repeat_reason.label_tag }}{{ form.repeat_reason }}{{ form.repeat_reason.errors }}</div>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <a href="{% url 'radiology:booking_list' %}" class="action-btn cancel-btn">✖ Cancel</a>
+            <button type="submit" class="action-btn save-btn" id="saveBooking">💾 Save Booking</button>
+        </div>
+    </form>
+</div>
+
+{{ test_catalogue|json_script:"radiology-test-catalogue" }}
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    // MULTIPLE TEST SEARCH, ADD AND AMOUNT CALCULATION
+
+const testSelect = document.getElementById("id_tests");
+const testDataElement = document.getElementById("radiology-test-catalogue");
+
+const testData = testDataElement
+    ? JSON.parse(testDataElement.textContent)
+    : [];
+
+const testMap = {};
+
+testData.forEach(test => {
+    testMap[String(test.id)] = test;
+});
+
+const searchInput = document.getElementById("testSearch");
+const searchResults = document.getElementById("testSearchResults");
+const addTestButton = document.getElementById("addTestButton");
+
+const tbody = document.getElementById("selectedTestsBody");
+const table = document.getElementById("selectedTestsTable");
+const emptyTests = document.getElementById("emptyTests");
+
+const discountInput = document.getElementById("id_discount");
+const paidInput = document.getElementById("paid_amount");
+
+
+function money(value) {
+    return "₹" + Number(value || 0).toFixed(2);
+}
+
+
+function selectedTestIds() {
+    return Array.from(testSelect.selectedOptions)
+        .map(option => option.value);
+}
+
+
+// SEARCH TEST BY NAME, CODE, MODALITY OR BODY PART
+function searchRadiologyTests() {
+
+    const query = searchInput.value.trim().toLowerCase();
+
+    searchResults.innerHTML = "";
+
+    if (!query) {
+        const option = document.createElement("option");
+        option.value = "";
+        option.textContent = "Type something to search tests...";
+        searchResults.appendChild(option);
+        return;
+    }
+
+    const alreadySelected = selectedTestIds();
+
+    const matches = testData.filter(test => {
+
+        const searchableText = [
+            test.test_name,
+            test.test_code,
+            test.modality,
+            test.body_part
+        ].join(" ").toLowerCase();
+
+        return searchableText.includes(query) &&
+            !alreadySelected.includes(String(test.id));
+    });
+
+    if (!matches.length) {
+        const option = document.createElement("option");
+        option.value = "";
+        option.textContent = "No matching test found";
+        searchResults.appendChild(option);
+        return;
+    }
+
+    matches.forEach(test => {
+
+        const option = document.createElement("option");
+
+        option.value = String(test.id);
+
+        option.textContent =
+            test.test_name +
+            " (" + test.test_code + ") - " +
+            test.modality +
+            " - ₹" + Number(test.charge || 0).toFixed(2);
+
+        searchResults.appendChild(option);
+    });
+
+    searchResults.selectedIndex = 0;
+}
+
+
+// ADD SELECTED TEST
+function addSelectedTest() {
+
+    const testId = searchResults.value;
+
+    if (!testId || !testMap[testId]) {
+        alert("Please search and select a Radiology Test first.");
+        return;
+    }
+
+    const existingIds = selectedTestIds();
+
+    if (existingIds.includes(testId)) {
+        alert("This test is already added.");
+        return;
+    }
+
+    const option = Array.from(testSelect.options).find(
+        item => item.value === testId
+    );
+
+    if (!option) {
+        alert("Selected test is not available.");
+        return;
+    }
+
+    option.selected = true;
+
+    renderSelectedTests();
+
+    // Clear search after adding
+    searchInput.value = "";
+    searchRadiologyTests();
+    searchInput.focus();
+}
+
+
+// REMOVE TEST AND REFRESH SEARCH
+function removeSelectedTest(testId) {
+
+    const option = Array.from(testSelect.options).find(
+        item => item.value === testId
+    );
+
+    if (option) {
+        option.selected = false;
+    }
+
+    renderSelectedTests();
+    searchRadiologyTests();
+}
+
+
+// CALCULATE TOTAL, DISCOUNT, PAID AND DUE
+function calculateAmounts() {
+
+    let total = 0;
+
+    selectedTestIds().forEach(id => {
+
+        if (testMap[id]) {
+            total += Number(testMap[id].charge || 0);
+        }
+
+    });
+
+    const discount = Math.max(
+        0,
+        Number(discountInput.value || 0)
+    );
+
+    const paid = Math.max(
+        0,
+        Number(paidInput.value || 0)
+    );
+
+    const net = Math.max(0, total - discount);
+    const due = Math.max(0, net - paid);
+
+    document.getElementById("total_amount").value =
+        total.toFixed(2);
+
+    document.getElementById("summaryTotal").textContent =
+        money(total);
+
+    document.getElementById("summaryDiscount").textContent =
+        money(discount);
+
+    document.getElementById("summaryNet").textContent =
+        money(net);
+
+    document.getElementById("summaryPaid").textContent =
+        money(paid);
+
+    document.getElementById("summaryDue").textContent =
+        money(due);
+
+    const error = document.getElementById("amountError");
+
+    error.textContent = "";
+
+    if (discount > total) {
+        error.textContent =
+            "Discount cannot exceed Total Amount.";
+    }
+    else if (paid > net) {
+        error.textContent =
+            "Paid Amount cannot exceed Net Amount.";
+    }
+}
+
+
+// SHOW SELECTED TESTS IN TABLE
+function renderSelectedTests() {
+
+    tbody.innerHTML = "";
+
+    const ids = selectedTestIds();
+
+    if (!ids.length) {
+
+        table.style.display = "none";
+        emptyTests.style.display = "block";
+
+        calculateAmounts();
+        return;
+    }
+
+    table.style.display = "table";
+    emptyTests.style.display = "none";
+
+    ids.forEach(id => {
+
+        const test = testMap[id];
+
+        if (!test) return;
+
+        const tr = document.createElement("tr");
+
+        const values = [
+            test.test_name,
+            test.test_code,
+            test.modality,
+            test.body_part || "-",
+            money(test.charge)
+        ];
+
+        values.forEach(value => {
+
+            const td = document.createElement("td");
+            td.textContent = value;
+            tr.appendChild(td);
+
+        });
+
+        const actionCell = document.createElement("td");
+
+        const removeButton = document.createElement("button");
+
+        removeButton.type = "button";
+        removeButton.className = "remove-test";
+        removeButton.textContent = "Remove";
+
+        removeButton.addEventListener("click", function () {
+            removeSelectedTest(id);
+        });
+
+        actionCell.appendChild(removeButton);
+        tr.appendChild(actionCell);
+
+        tbody.appendChild(tr);
+
+    });
+
+    calculateAmounts();
+}
+
+
+// EVENT LISTENERS
+if (testSelect) {
+
+    searchInput.addEventListener("input", searchRadiologyTests);
+
+    addTestButton.addEventListener("click", addSelectedTest);
+
+    searchResults.addEventListener("dblclick", addSelectedTest);
+
+    searchResults.addEventListener("keydown", function(event) {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            addSelectedTest();
+        }
+    });
+
+    testSelect.addEventListener("change", function() {
+        renderSelectedTests();
+        searchRadiologyTests();
+    });
+
+    // Restore selected tests if form has validation errors
+    renderSelectedTests();
+    searchRadiologyTests();
+}
+
+if (discountInput) {
+    discountInput.addEventListener("input", calculateAmounts);
+}
+
+if (paidInput) {
+    paidInput.addEventListener("input", calculateAmounts);
+}
+
+    // PATIENT AUTO-FILL AND OPD/IPD
+    const patientSelect = document.getElementById("id_patient");
+    const opdSelect = document.getElementById("id_opd_visit");
+    const ipdSelect = document.getElementById("id_ipd_admission");
+    const doctorSelect = document.getElementById("id_referring_doctor");
+    const indicationField = document.getElementById("id_clinical_indication");
+    const patientInfo = document.getElementById("patientInfo");
+
+    if (patientSelect && opdSelect && ipdSelect && doctorSelect &&
+        indicationField && patientInfo) {
+
+        const apiTemplate = "{% url 'radiology:patient_details' 0 %}";
+
+        function setText(id, value) {
+            const element = document.getElementById(id);
+            if (element) element.textContent = value || "-";
+        }
+
+        function resetSelect(select, label, selectedValue) {
+            select.innerHTML = "";
+            const option = document.createElement("option");
+            option.value = "";
+            option.textContent = label;
+            select.appendChild(option);
+            if (selectedValue) select.dataset.restoreValue = selectedValue;
+        }
+
+        function addOption(select, value, label) {
+            const option = document.createElement("option");
+            option.value = value;
+            option.textContent = label;
+            select.appendChild(option);
+        }
+
+        function setDoctor(doctorId) {
+            if (doctorId && doctorSelect.querySelector('option[value="' + doctorId + '"]')) {
+                doctorSelect.value = String(doctorId);
+            }
+        }
+
+        function getApiUrl(patientId) {
+            return apiTemplate.replace("/0/details/", "/" + patientId + "/details/");
+        }
+
+        async function loadPatientDetails(patientId) {
+            const previousOpd = opdSelect.value || opdSelect.dataset.restoreValue || "";
+            const previousIpd = ipdSelect.value || ipdSelect.dataset.restoreValue || "";
+
+            patientInfo.style.display = "none";
+            document.getElementById("patient_code").value = "";
+
+            resetSelect(opdSelect, "Select OPD Visit", previousOpd);
+            resetSelect(ipdSelect, "Select IPD Admission", previousIpd);
+
+            if (!patientId) return;
+
+            try {
+                const response = await fetch(getApiUrl(patientId), {
+                    headers: {"X-Requested-With": "XMLHttpRequest"}
+                });
+
+                if (!response.ok) throw new Error("Patient details could not be loaded.");
+
+                const data = await response.json();
+                if (!data.success) throw new Error("Invalid patient response.");
+
+                const p = data.patient;
+
+                document.getElementById("patient_code").value = p.patient_code || "";
+                setText("p_name", (p.title || "") + " " + (p.name || ""));
+                setText("p_age", p.age ? p.age + " years" : "");
+                setText("p_dob", p.date_of_birth);
+                setText("p_gender", p.gender);
+                setText("p_phone", p.phone);
+                setText("p_email", p.email);
+                setText("p_address", p.address);
+                setText("p_blood", p.blood_group);
+                setText("p_emergency", p.emergency_contact);
+                setText("p_allergies", p.allergies);
+                setText("p_history", p.medical_history);
+
+                patientInfo.style.display = "block";
+
+                data.opd_visits.forEach(visit => {
+                    addOption(opdSelect, visit.id, visit.number + " - " + visit.date);
+                });
+
+                data.ipd_admissions.forEach(admission => {
+                    addOption(ipdSelect, admission.id, admission.number + " - " + admission.date);
+                });
+
+                opdSelect.value = previousOpd;
+                ipdSelect.value = previousIpd;
+
+                opdSelect.dataset.restoreValue = "";
+                ipdSelect.dataset.restoreValue = "";
+
+                setDoctor(p.doctor_id);
+
+            } catch (error) {
+                console.error(error);
+                alert(error.message);
+            }
+        }
+
+        patientSelect.addEventListener("change", function () {
+            opdSelect.dataset.restoreValue = "";
+            ipdSelect.dataset.restoreValue = "";
+            loadPatientDetails(this.value);
+        });
+
+        opdSelect.addEventListener("change", async function () {
+            if (!patientSelect.value || !this.value) return;
+
+            try {
+                const response = await fetch(getApiUrl(patientSelect.value));
+                const data = await response.json();
+
+                const visit = data.opd_visits.find(
+                    item => String(item.id) === this.value
+                );
+
+                if (visit && visit.indication) {
+                    indicationField.value = visit.indication;
+                }
+            } catch (error) {
+                console.error(error);
+            }
+        });
+
+        ipdSelect.addEventListener("change", async function () {
+            if (!patientSelect.value || !this.value) return;
+
+            try {
+                const response = await fetch(getApiUrl(patientSelect.value));
+                const data = await response.json();
+
+                const admission = data.ipd_admissions.find(
+                    item => String(item.id) === this.value
+                );
+
+                if (admission) {
+                    if (admission.indication) indicationField.value = admission.indication;
+                    if (admission.doctor_id) setDoctor(admission.doctor_id);
+                }
+            } catch (error) {
+                console.error(error);
+            }
+        });
+
+        if (patientSelect.value) {
+            loadPatientDetails(patientSelect.value);
+        }
+    }
+
+    // FINAL CLIENT-SIDE VALIDATION
+    document.getElementById("bookingForm").addEventListener("submit", function (event) {
+        const ids = testSelect ? selectedTestIds() : [];
+        const total = Number(document.getElementById("total_amount").value || 0);
+        const discount = Number(discountInput.value || 0);
+        const paid = Number(paidInput.value || 0);
+
+        if (!ids.length) {
+            event.preventDefault();
+            alert("Please select at least one Radiology Test.");
+            return;
+        }
+
+        if (discount < 0 || discount > total) {
+            event.preventDefault();
+            alert("Please enter a valid Discount Amount.");
+            return;
+        }
+
+        if (paid < 0 || paid > total - discount) {
+            event.preventDefault();
+            alert("Please enter a valid Paid Amount.");
+        }
+    });
+
+});
+</script>
+{% endblock %}

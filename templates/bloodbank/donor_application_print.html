@@ -1,0 +1,1029 @@
+{% extends "base.html" %}
+
+{% block title %}Blood Donation Application Form{% endblock %}
+
+{% block content %}
+
+<style>
+.application-wrapper {
+    max-width: 900px;
+    margin: 20px auto;
+}
+
+.print-toolbar {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 15px;
+}
+
+.application-page {
+    background: white;
+    padding: 25px 30px;
+    margin-bottom: 20px;
+    border: 1px solid #ccc;
+    min-height: 1050px;
+    color: #222;
+    font-family: Arial, sans-serif;
+    font-size: 12px;
+}
+
+.form-header {
+    text-align: center;
+    border-bottom: 2px solid #991b1b;
+    padding-bottom: 12px;
+    margin-bottom: 15px;
+}
+
+.form-header h2 {
+    color: #991b1b;
+    font-size: 21px;
+    font-weight: bold;
+    margin: 5px 0;
+}
+
+.form-header h3 {
+    font-size: 16px;
+    margin: 5px 0;
+}
+
+.form-header p {
+    margin: 3px 0;
+}
+
+.form-section {
+    background: #f3f4f6;
+    padding: 7px;
+    font-size: 13px;
+    font-weight: bold;
+    color: #991b1b;
+    border-left: 4px solid #991b1b;
+    margin: 15px 0 9px;
+}
+
+.info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 18px;
+}
+
+.info-item {
+    border-bottom: 1px dotted #999;
+    padding: 5px 0;
+    min-height: 25px;
+}
+
+.info-item strong {
+    display: inline-block;
+    min-width: 125px;
+}
+
+.question-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    border-bottom: 1px solid #ddd;
+    padding: 7px 4px;
+    min-height: 30px;
+    align-items: center;
+}
+
+.question-text {
+    flex: 1;
+}
+
+.answer-box {
+    min-width: 105px;
+    text-align: right;
+    white-space: nowrap;
+}
+
+.answer-box span {
+    display: inline-block;
+    margin-left: 10px;
+}
+
+.empty-box {
+    display: inline-flex;
+    width: 13px;
+    height: 13px;
+    border: 1px solid #333;
+    margin-right: 4px;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.signature-area {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 35px;
+    margin-top: 35px;
+}
+
+.signature-line {
+    border-top: 1px solid #222;
+    padding-top: 7px;
+    margin-top: 55px;
+    text-align: center;
+    font-weight: bold;
+}
+
+.screening-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+}
+
+.screening-field {
+    border-bottom: 1px solid #777;
+    padding: 12px 5px;
+}
+
+.declaration {
+    border: 1px solid #aaa;
+    padding: 12px;
+    margin-top: 15px;
+    line-height: 1.7;
+}
+
+.page-footer {
+    border-top: 1px solid #aaa;
+    margin-top: 25px;
+    padding-top: 7px;
+    text-align: center;
+    font-size: 10px;
+}
+
+@media print {
+    @page {
+        size: A4;
+        margin: 10mm;
+    }
+
+    body {
+        background: white !important;
+    }
+
+    .application-wrapper {
+        max-width: none;
+        margin: 0;
+    }
+
+    .print-toolbar,
+    nav,
+    header,
+    footer {
+        display: none !important;
+    }
+
+    .application-page {
+        border: none;
+        margin: 0;
+        padding: 0;
+        min-height: 0;
+        width: 100%;
+        page-break-after: always;
+        break-after: page;
+    }
+
+    .application-page:last-child {
+        page-break-after: auto;
+        break-after: auto;
+    }
+
+    .form-section {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+}
+</style>
+
+
+<div class="application-wrapper">
+
+    <div class="print-toolbar">
+        <button type="button"
+                class="btn btn-secondary"
+                onclick="window.location.href='{% url 'bloodbank:dashboard' %}'">
+            ← Back
+        </button>
+
+        <button type="button"
+                class="btn btn-danger"
+                onclick="window.print()">
+            Print Application
+        </button>
+    </div>
+
+
+    <!-- PAGE 1: DONOR APPLICATION -->
+
+    <div class="application-page">
+
+        <div class="form-header">
+            <h2>BLOOD BANK</h2>
+            <h3>BLOOD DONATION APPLICATION FORM</h3>
+            <p>Donor Registration & Personal Information</p>
+            <p><strong>Donor Code:</strong> {{ donor.donor_code }}</p>
+        </div>
+
+        <div class="form-section">
+            1. DONOR PERSONAL INFORMATION
+        </div>
+
+        <div class="info-grid">
+
+            <div class="info-item">
+                <strong>Donor Name:</strong>
+                {{ donor.title }} {{ donor.donor_name }}
+            </div>
+
+            <div class="info-item">
+                <strong>Guardian Name:</strong>
+                {{ donor.guardian_name|default:"-" }}
+            </div>
+
+            <div class="info-item">
+                <strong>Date of Birth:</strong>
+                {{ donor.date_of_birth|date:"d-m-Y"|default:"-" }}
+            </div>
+
+            <div class="info-item">
+                <strong>Age:</strong>
+                {{ age|default:"-" }} Years
+            </div>
+
+            <div class="info-item">
+                <strong>Gender:</strong>
+                {{ donor.gender }}
+            </div>
+
+            <div class="info-item">
+                <strong>Blood Group:</strong>
+                {{ donor.blood_group }}
+            </div>
+
+            <div class="info-item">
+                <strong>Phone:</strong>
+                {{ donor.phone }}
+            </div>
+
+            <div class="info-item">
+                <strong>Email:</strong>
+                {{ donor.email|default:"-" }}
+            </div>
+
+            <div class="info-item">
+                <strong>Aadhaar:</strong>
+                XXXX-XXXX-{{ donor.aadhaar_last4|default:"----" }}
+            </div>
+
+            <div class="info-item">
+                <strong>Registration Date:</strong>
+                {{ donor.registration_date|date:"d-m-Y" }}
+            </div>
+
+        </div>
+
+
+        <div class="form-section">
+            2. ADDRESS DETAILS
+        </div>
+
+        <div class="info-grid">
+
+            <div class="info-item">
+                <strong>Address:</strong>
+                {{ donor.address|default:"-" }}
+            </div>
+
+            <div class="info-item">
+                <strong>City:</strong>
+                {{ donor.city|default:"-" }}
+            </div>
+
+            <div class="info-item">
+                <strong>State:</strong>
+                {{ donor.state|default:"-" }}
+            </div>
+
+            <div class="info-item">
+                <strong>PIN Code:</strong>
+                {{ donor.pincode|default:"-" }}
+            </div>
+
+        </div>
+
+
+        <div class="form-section">
+            3. EMERGENCY CONTACT
+        </div>
+
+        <div class="info-grid">
+
+            <div class="info-item">
+                <strong>Contact Name:</strong>
+                {{ donor.emergency_contact_name|default:"-" }}
+            </div>
+
+            <div class="info-item">
+                <strong>Contact Phone:</strong>
+                {{ donor.emergency_contact_phone|default:"-" }}
+            </div>
+
+        </div>
+
+
+        <div class="form-section">
+            4. PREVIOUS DONATION DETAILS
+        </div>
+
+        <div class="question-row">
+
+            <div class="question-text">
+                Have you donated blood before?
+            </div>
+
+            <div class="answer-box">
+
+                {% if donor.previous_donation == True %}
+
+                    <span><i class="empty-box">✓</i> Yes</span>
+                    <span><i class="empty-box"></i> No</span>
+
+                {% elif donor.previous_donation == False %}
+
+                    <span><i class="empty-box"></i> Yes</span>
+                    <span><i class="empty-box">✓</i> No</span>
+
+                {% else %}
+
+                    <span><i class="empty-box"></i> Yes</span>
+                    <span><i class="empty-box"></i> No</span>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        <div class="question-row">
+            <div class="question-text">
+                Date of last donation:
+            </div>
+
+            <div class="answer-box">
+                {{ donor.last_donation_date|date:"d-m-Y"|default:"-" }}
+            </div>
+        </div>
+
+        <div class="question-row">
+            <div class="question-text">
+                Place / Hospital of last donation:
+            </div>
+
+            <div class="answer-box">
+                {{ donor.last_donation_place|default:"-" }}
+            </div>
+        </div>
+
+
+        <div class="form-section">
+            5. DONOR DECLARATION
+        </div>
+
+        <div class="declaration">
+            I hereby declare that the information provided by me is true and
+            correct to the best of my knowledge. I agree to answer the health
+            questionnaire honestly and understand that final eligibility for
+            blood donation will be decided by authorized medical staff.
+        </div>
+
+
+        <div class="signature-area">
+
+            <div>
+                <div class="signature-line">
+                    Donor Signature / Thumb Impression
+                </div>
+                <p>Date: __________________</p>
+            </div>
+
+            <div>
+                <div class="signature-line">
+                    Donor Name
+                </div>
+            </div>
+
+        </div>
+
+        <div class="page-footer">
+            Blood Donation Application Form - Page 1 of 3
+        </div>
+
+    </div>
+
+
+    <!-- PAGE 2: HEALTH QUESTIONNAIRE -->
+
+    <div class="application-page">
+
+        <div class="form-header">
+            <h2>BLOOD DONATION FORM</h2>
+            <h3>DONOR HEALTH QUESTIONNAIRE</h3>
+            <p>Donor Code: {{ donor.donor_code }}</p>
+            <p>Please answer all questions honestly. Staff will review your answers.</p>
+        </div>
+
+        {% with answers=donor.health_questionnaire %}
+
+        <div class="form-section">A. GENERAL HEALTH</div>
+
+        {% for number in "0123456789" %}
+        {% endfor %}
+
+        <div class="question-row">
+            <div class="question-text">1. Are you feeling well today?</div>
+            <div class="answer-box">
+                {% if answers.q01 %}
+                    <span><i class="empty-box">✓</i> Yes</span><span><i class="empty-box"></i> No</span>
+                {% elif answers.q01 == False %}
+                    <span><i class="empty-box"></i> Yes</span><span><i class="empty-box">✓</i> No</span>
+                {% else %}
+                    <span><i class="empty-box"></i> Yes</span><span><i class="empty-box"></i> No</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="question-row">
+            <div class="question-text">2. Do you have fever or infection currently?</div>
+            <div class="answer-box">
+                {% if answers.q02 %}
+                    <span><i class="empty-box">✓</i> Yes</span><span><i class="empty-box"></i> No</span>
+                {% elif answers.q02 == False %}
+                    <span><i class="empty-box"></i> Yes</span><span><i class="empty-box">✓</i> No</span>
+                {% else %}
+                    <span><i class="empty-box"></i> Yes</span><span><i class="empty-box"></i> No</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="question-row">
+            <div class="question-text">3. Have you experienced unusual weakness recently?</div>
+            <div class="answer-box">
+                {% if answers.q03 %}
+                    <span><i class="empty-box">✓</i> Yes</span><span><i class="empty-box"></i> No</span>
+                {% elif answers.q03 == False %}
+                    <span><i class="empty-box"></i> Yes</span><span><i class="empty-box">✓</i> No</span>
+                {% else %}
+                    <span><i class="empty-box"></i> Yes</span><span><i class="empty-box"></i> No</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="question-row">
+            <div class="question-text">4. Have you had unexplained weight loss recently?</div>
+            <div class="answer-box">
+                {% if answers.q04 %}
+                    <span><i class="empty-box">✓</i> Yes</span><span><i class="empty-box"></i> No</span>
+                {% elif answers.q04 == False %}
+                    <span><i class="empty-box"></i> Yes</span><span><i class="empty-box">✓</i> No</span>
+                {% else %}
+                    <span><i class="empty-box"></i> Yes</span><span><i class="empty-box"></i> No</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="question-row">
+            <div class="question-text">5. Have you been advised not to donate blood by a doctor?</div>
+            <div class="answer-box">
+                {% if answers.q05 %}
+                    <span><i class="empty-box">✓</i> Yes</span><span><i class="empty-box"></i> No</span>
+                {% elif answers.q05 == False %}
+                    <span><i class="empty-box"></i> Yes</span><span><i class="empty-box">✓</i> No</span>
+                {% else %}
+                    <span><i class="empty-box"></i> Yes</span><span><i class="empty-box"></i> No</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="question-row">
+            <div class="question-text">6. Are you currently under medical treatment?</div>
+            <div class="answer-box">
+                {% if answers.q06 %}
+                    <span><i class="empty-box">✓</i> Yes</span><span><i class="empty-box"></i> No</span>
+                {% elif answers.q06 == False %}
+                    <span><i class="empty-box"></i> Yes</span><span><i class="empty-box">✓</i> No</span>
+                {% else %}
+                    <span><i class="empty-box"></i> Yes</span><span><i class="empty-box"></i> No</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="question-row">
+            <div class="question-text">7. Have you had any recent hospitalization?</div>
+            <div class="answer-box">
+                {% if answers.q07 %}
+                    <span><i class="empty-box">✓</i> Yes</span><span><i class="empty-box"></i> No</span>
+                {% elif answers.q07 == False %}
+                    <span><i class="empty-box"></i> Yes</span><span><i class="empty-box">✓</i> No</span>
+                {% else %}
+                    <span><i class="empty-box"></i> Yes</span><span><i class="empty-box"></i> No</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="question-row">
+            <div class="question-text">8. Do you have any chronic medical condition?</div>
+            <div class="answer-box">
+                {% if answers.q08 %}
+                    <span><i class="empty-box">✓</i> Yes</span><span><i class="empty-box"></i> No</span>
+                {% elif answers.q08 == False %}
+                    <span><i class="empty-box"></i> Yes</span><span><i class="empty-box">✓</i> No</span>
+                {% else %}
+                    <span><i class="empty-box"></i> Yes</span><span><i class="empty-box"></i> No</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="question-row">
+            <div class="question-text">9. Do you have any allergies?</div>
+            <div class="answer-box">
+                {% if answers.q09 %}
+                    <span><i class="empty-box">✓</i> Yes</span><span><i class="empty-box"></i> No</span>
+                {% elif answers.q09 == False %}
+                    <span><i class="empty-box"></i> Yes</span><span><i class="empty-box">✓</i> No</span>
+                {% else %}
+                    <span><i class="empty-box"></i> Yes</span><span><i class="empty-box"></i> No</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="question-row">
+            <div class="question-text">10. Are you taking any regular medicines?</div>
+            <div class="answer-box">
+                {% if answers.q10 %}
+                    <span><i class="empty-box">✓</i> Yes</span><span><i class="empty-box"></i> No</span>
+                {% elif answers.q10 == False %}
+                    <span><i class="empty-box"></i> Yes</span><span><i class="empty-box">✓</i> No</span>
+                {% else %}
+                    <span><i class="empty-box"></i> Yes</span><span><i class="empty-box"></i> No</span>
+                {% endif %}
+            </div>
+        </div>
+
+
+        <div class="form-section">B. MEDICAL HISTORY</div>
+
+        <div class="question-row">
+            <div class="question-text">11. Have you ever had heart disease or heart surgery?</div>
+            <div class="answer-box">
+                {% if answers.q11 %}<span><i class="empty-box">✓</i> Yes</span><span><i class="empty-box"></i> No</span>
+                {% elif answers.q11 == False %}<span><i class="empty-box"></i> Yes</span><span><i class="empty-box">✓</i> No</span>
+                {% else %}<span><i class="empty-box"></i> Yes</span><span><i class="empty-box"></i> No</span>{% endif %}
+            </div>
+        </div>
+
+        <div class="question-row">
+            <div class="question-text">12. Do you have high or low blood pressure?</div>
+            <div class="answer-box">
+                {% if answers.q12 %}<span><i class="empty-box">✓</i> Yes</span><span><i class="empty-box"></i> No</span>
+                {% elif answers.q12 == False %}<span><i class="empty-box"></i> Yes</span><span><i class="empty-box">✓</i> No</span>
+                {% else %}<span><i class="empty-box"></i> Yes</span><span><i class="empty-box"></i> No</span>{% endif %}
+            </div>
+        </div>
+
+        <div class="question-row">
+            <div class="question-text">13. Have you ever had diabetes?</div>
+            <div class="answer-box">
+                {% if answers.q13 %}<span><i class="empty-box">✓</i> Yes</span><span><i class="empty-box"></i> No</span>
+                {% elif answers.q13 == False %}<span><i class="empty-box"></i> Yes</span><span><i class="empty-box">✓</i> No</span>
+                {% else %}<span><i class="empty-box"></i> Yes</span><span><i class="empty-box"></i> No</span>{% endif %}
+            </div>
+        </div>
+
+        <div class="question-row">
+            <div class="question-text">14. Have you ever had seizures or epilepsy?</div>
+            <div class="answer-box">
+                {% if answers.q14 %}<span><i class="empty-box">✓</i> Yes</span><span><i class="empty-box"></i> No</span>
+                {% elif answers.q14 == False %}<span><i class="empty-box"></i> Yes</span><span><i class="empty-box">✓</i> No</span>
+                {% else %}<span><i class="empty-box"></i> Yes</span><span><i class="empty-box"></i> No</span>{% endif %}
+            </div>
+        </div>
+
+        <div class="question-row">
+            <div class="question-text">15. Have you had kidney or liver disease?</div>
+            <div class="answer-box">
+                {% if answers.q15 %}<span><i class="empty-box">✓</i> Yes</span><span><i class="empty-box"></i> No</span>
+                {% elif answers.q15 == False %}<span><i class="empty-box"></i> Yes</span><span><i class="empty-box">✓</i> No</span>
+                {% else %}<span><i class="empty-box"></i> Yes</span><span><i class="empty-box"></i> No</span>{% endif %}
+            </div>
+        </div>
+
+        <div class="question-row">
+            <div class="question-text">16. Have you had a bleeding or clotting disorder?</div>
+            <div class="answer-box">
+                {% if answers.q16 %}<span><i class="empty-box">✓</i> Yes</span><span><i class="empty-box"></i> No</span>
+                {% elif answers.q16 == False %}<span><i class="empty-box"></i> Yes</span><span><i class="empty-box">✓</i> No</span>
+                {% else %}<span><i class="empty-box"></i> Yes</span><span><i class="empty-box"></i> No</span>{% endif %}
+            </div>
+        </div>
+
+        <div class="question-row">
+            <div class="question-text">17. Have you ever had cancer or a blood disorder?</div>
+            <div class="answer-box">
+                {% if answers.q17 %}<span><i class="empty-box">✓</i> Yes</span><span><i class="empty-box"></i> No</span>
+                {% elif answers.q17 == False %}<span><i class="empty-box"></i> Yes</span><span><i class="empty-box">✓</i> No</span>
+                {% else %}<span><i class="empty-box"></i> Yes</span><span><i class="empty-box"></i> No</span>{% endif %}
+            </div>
+        </div>
+
+        <div class="question-row">
+            <div class="question-text">18. Have you ever had tuberculosis or another serious infection?</div>
+            <div class="answer-box">
+                {% if answers.q18 %}<span><i class="empty-box">✓</i> Yes</span><span><i class="empty-box"></i> No</span>
+                {% elif answers.q18 == False %}<span><i class="empty-box"></i> Yes</span><span><i class="empty-box">✓</i> No</span>
+                {% else %}<span><i class="empty-box"></i> Yes</span><span><i class="empty-box"></i> No</span>{% endif %}
+            </div>
+        </div>
+
+        <div class="question-row">
+            <div class="question-text">19. Have you received a blood transfusion before?</div>
+            <div class="answer-box">
+                {% if answers.q19 %}<span><i class="empty-box">✓</i> Yes</span><span><i class="empty-box"></i> No</span>
+                {% elif answers.q19 == False %}<span><i class="empty-box"></i> Yes</span><span><i class="empty-box">✓</i> No</span>
+                {% else %}<span><i class="empty-box"></i> Yes</span><span><i class="empty-box"></i> No</span>{% endif %}
+            </div>
+        </div>
+
+        <div class="question-row">
+            <div class="question-text">20. Have you undergone surgery recently?</div>
+            <div class="answer-box">
+                {% if answers.q20 %}<span><i class="empty-box">✓</i> Yes</span><span><i class="empty-box"></i> No</span>
+                {% elif answers.q20 == False %}<span><i class="empty-box"></i> Yes</span><span><i class="empty-box">✓</i> No</span>
+                {% else %}<span><i class="empty-box"></i> Yes</span><span><i class="empty-box"></i> No</span>{% endif %}
+            </div>
+        </div>
+
+
+        <div class="form-section">
+            C. INFECTION, MEDICATION & OTHER HISTORY
+        </div>
+
+        <div class="question-row">
+            <div class="question-text">21. Have you had jaundice or hepatitis?</div>
+            <div class="answer-box">
+                {% if answers.q21 %}<span><i class="empty-box">✓</i> Yes</span><span><i class="empty-box"></i> No</span>
+                {% elif answers.q21 == False %}<span><i class="empty-box"></i> Yes</span><span><i class="empty-box">✓</i> No</span>
+                {% else %}<span><i class="empty-box"></i> Yes</span><span><i class="empty-box"></i> No</span>{% endif %}
+            </div>
+        </div>
+
+        <div class="question-row">
+            <div class="question-text">22. Have you had malaria recently?</div>
+            <div class="answer-box">
+                {% if answers.q22 %}<span><i class="empty-box">✓</i> Yes</span><span><i class="empty-box"></i> No</span>
+                {% elif answers.q22 == False %}<span><i class="empty-box"></i> Yes</span><span><i class="empty-box">✓</i> No</span>
+                {% else %}<span><i class="empty-box"></i> Yes</span><span><i class="empty-box"></i> No</span>{% endif %}
+            </div>
+        </div>
+
+        <div class="question-row">
+            <div class="question-text">23. Have you had any serious infection recently?</div>
+            <div class="answer-box">
+                {% if answers.q23 %}<span><i class="empty-box">✓</i> Yes</span><span><i class="empty-box"></i> No</span>
+                {% elif answers.q23 == False %}<span><i class="empty-box"></i> Yes</span><span><i class="empty-box">✓</i> No</span>
+                {% else %}<span><i class="empty-box"></i> Yes</span><span><i class="empty-box"></i> No</span>{% endif %}
+            </div>
+        </div>
+
+        <div class="question-row">
+            <div class="question-text">24. Have you received any vaccination recently?</div>
+            <div class="answer-box">
+                {% if answers.q24 %}<span><i class="empty-box">✓</i> Yes</span><span><i class="empty-box"></i> No</span>
+                {% elif answers.q24 == False %}<span><i class="empty-box"></i> Yes</span><span><i class="empty-box">✓</i> No</span>
+                {% else %}<span><i class="empty-box"></i> Yes</span><span><i class="empty-box"></i> No</span>{% endif %}
+            </div>
+        </div>
+
+        <div class="question-row">
+            <div class="question-text">25. Have you taken antibiotics recently?</div>
+            <div class="answer-box">
+                {% if answers.q25 %}<span><i class="empty-box">✓</i> Yes</span><span><i class="empty-box"></i> No</span>
+                {% elif answers.q25 == False %}<span><i class="empty-box"></i> Yes</span><span><i class="empty-box">✓</i> No</span>
+                {% else %}<span><i class="empty-box"></i> Yes</span><span><i class="empty-box"></i> No</span>{% endif %}
+            </div>
+        </div>
+
+        <div class="question-row">
+            <div class="question-text">26. Have you taken any new medication recently?</div>
+            <div class="answer-box">
+                {% if answers.q26 %}<span><i class="empty-box">✓</i> Yes</span><span><i class="empty-box"></i> No</span>
+                {% elif answers.q26 == False %}<span><i class="empty-box"></i> Yes</span><span><i class="empty-box">✓</i> No</span>
+                {% else %}<span><i class="empty-box"></i> Yes</span><span><i class="empty-box"></i> No</span>{% endif %}
+            </div>
+        </div>
+
+        <div class="question-row">
+            <div class="question-text">27. Have you had a dental procedure recently?</div>
+            <div class="answer-box">
+                {% if answers.q27 %}<span><i class="empty-box">✓</i> Yes</span><span><i class="empty-box"></i> No</span>
+                {% elif answers.q27 == False %}<span><i class="empty-box"></i> Yes</span><span><i class="empty-box">✓</i> No</span>
+                {% else %}<span><i class="empty-box"></i> Yes</span><span><i class="empty-box"></i> No</span>{% endif %}
+            </div>
+        </div>
+
+        <div class="question-row">
+            <div class="question-text">28. Have you had a tattoo, piercing or acupuncture recently?</div>
+            <div class="answer-box">
+                {% if answers.q28 %}<span><i class="empty-box">✓</i> Yes</span><span><i class="empty-box"></i> No</span>
+                {% elif answers.q28 == False %}<span><i class="empty-box"></i> Yes</span><span><i class="empty-box">✓</i> No</span>
+                {% else %}<span><i class="empty-box"></i> Yes</span><span><i class="empty-box"></i> No</span>{% endif %}
+            </div>
+        </div>
+
+        <div class="question-row">
+            <div class="question-text">29. Have you travelled to a malaria-risk area recently?</div>
+            <div class="answer-box">
+                {% if answers.q29 %}<span><i class="empty-box">✓</i> Yes</span><span><i class="empty-box"></i> No</span>
+                {% elif answers.q29 == False %}<span><i class="empty-box"></i> Yes</span><span><i class="empty-box">✓</i> No</span>
+                {% else %}<span><i class="empty-box"></i> Yes</span><span><i class="empty-box"></i> No</span>{% endif %}
+            </div>
+        </div>
+
+        <div class="question-row">
+            <div class="question-text">30. Have you had any recent skin infection or wound?</div>
+            <div class="answer-box">
+                {% if answers.q30 %}<span><i class="empty-box">✓</i> Yes</span><span><i class="empty-box"></i> No</span>
+                {% elif answers.q30 == False %}<span><i class="empty-box"></i> Yes</span><span><i class="empty-box">✓</i> No</span>
+                {% else %}<span><i class="empty-box"></i> Yes</span><span><i class="empty-box"></i> No</span>{% endif %}
+            </div>
+        </div>
+
+
+        <div class="form-section">D. ADDITIONAL QUESTIONS</div>
+
+        <div class="question-row">
+            <div class="question-text">31. Have you donated blood within the last 3 months?</div>
+            <div class="answer-box">
+                {% if answers.q31 %}<span><i class="empty-box">✓</i> Yes</span><span><i class="empty-box"></i> No</span>
+                {% elif answers.q31 == False %}<span><i class="empty-box"></i> Yes</span><span><i class="empty-box">✓</i> No</span>
+                {% else %}<span><i class="empty-box"></i> Yes</span><span><i class="empty-box"></i> No</span>{% endif %}
+            </div>
+        </div>
+
+        <div class="question-row">
+            <div class="question-text">32. Have you experienced fainting during blood donation before?</div>
+            <div class="answer-box">
+                {% if answers.q32 %}<span><i class="empty-box">✓</i> Yes</span><span><i class="empty-box"></i> No</span>
+                {% elif answers.q32 == False %}<span><i class="empty-box"></i> Yes</span><span><i class="empty-box">✓</i> No</span>
+                {% else %}<span><i class="empty-box"></i> Yes</span><span><i class="empty-box"></i> No</span>{% endif %}
+            </div>
+        </div>
+
+        <div class="question-row">
+            <div class="question-text">33. Have you ever had a reaction after blood donation?</div>
+            <div class="answer-box">
+                {% if answers.q33 %}<span><i class="empty-box">✓</i> Yes</span><span><i class="empty-box"></i> No</span>
+                {% elif answers.q33 == False %}<span><i class="empty-box"></i> Yes</span><span><i class="empty-box">✓</i> No</span>
+                {% else %}<span><i class="empty-box"></i> Yes</span><span><i class="empty-box"></i> No</span>{% endif %}
+            </div>
+        </div>
+
+        <div class="question-row">
+            <div class="question-text">34. Have you had any recent medical procedure?</div>
+            <div class="answer-box">
+                {% if answers.q34 %}<span><i class="empty-box">✓</i> Yes</span><span><i class="empty-box"></i> No</span>
+                {% elif answers.q34 == False %}<span><i class="empty-box"></i> Yes</span><span><i class="empty-box">✓</i> No</span>
+                {% else %}<span><i class="empty-box"></i> Yes</span><span><i class="empty-box"></i> No</span>{% endif %}
+            </div>
+        </div>
+
+        <div class="question-row">
+            <div class="question-text">35. Is there any other health information you want to disclose?</div>
+            <div class="answer-box">
+                {% if answers.q35 %}<span><i class="empty-box">✓</i> Yes</span><span><i class="empty-box"></i> No</span>
+                {% elif answers.q35 == False %}<span><i class="empty-box"></i> Yes</span><span><i class="empty-box">✓</i> No</span>
+                {% else %}<span><i class="empty-box"></i> Yes</span><span><i class="empty-box"></i> No</span>{% endif %}
+            </div>
+        </div>
+
+        <div class="question-row">
+            <div class="question-text">36. Have you consumed alcohol recently?</div>
+            <div class="answer-box">
+                {% if answers.q36 %}<span><i class="empty-box">✓</i> Yes</span><span><i class="empty-box"></i> No</span>
+                {% elif answers.q36 == False %}<span><i class="empty-box"></i> Yes</span><span><i class="empty-box">✓</i> No</span>
+                {% else %}<span><i class="empty-box"></i> Yes</span><span><i class="empty-box"></i> No</span>{% endif %}
+            </div>
+        </div>
+
+        <div class="question-row">
+            <div class="question-text">37. Have you used any recreational drugs recently?</div>
+            <div class="answer-box">
+                {% if answers.q37 %}<span><i class="empty-box">✓</i> Yes</span><span><i class="empty-box"></i> No</span>
+                {% elif answers.q37 == False %}<span><i class="empty-box"></i> Yes</span><span><i class="empty-box">✓</i> No</span>
+                {% else %}<span><i class="empty-box"></i> Yes</span><span><i class="empty-box"></i> No</span>{% endif %}
+            </div>
+        </div>
+
+        <div class="question-row">
+            <div class="question-text">38. Have you had any recent exposure to infectious illness?</div>
+            <div class="answer-box">
+                {% if answers.q38 %}<span><i class="empty-box">✓</i> Yes</span><span><i class="empty-box"></i> No</span>
+                {% elif answers.q38 == False %}<span><i class="empty-box"></i> Yes</span><span><i class="empty-box">✓</i> No</span>
+                {% else %}<span><i class="empty-box"></i> Yes</span><span><i class="empty-box"></i> No</span>{% endif %}
+            </div>
+        </div>
+
+        <div class="question-row">
+            <div class="question-text">39. Is there any reason you think you should not donate today?</div>
+            <div class="answer-box">
+                {% if answers.q39 %}<span><i class="empty-box">✓</i> Yes</span><span><i class="empty-box"></i> No</span>
+                {% elif answers.q39 == False %}<span><i class="empty-box"></i> Yes</span><span><i class="empty-box">✓</i> No</span>
+                {% else %}<span><i class="empty-box"></i> Yes</span><span><i class="empty-box"></i> No</span>{% endif %}
+            </div>
+        </div>
+
+        <div class="question-row">
+            <div class="question-text">40. Have you understood and answered this questionnaire truthfully?</div>
+            <div class="answer-box">
+                {% if answers.q40 %}<span><i class="empty-box">✓</i> Yes</span><span><i class="empty-box"></i> No</span>
+                {% elif answers.q40 == False %}<span><i class="empty-box"></i> Yes</span><span><i class="empty-box">✓</i> No</span>
+                {% else %}<span><i class="empty-box"></i> Yes</span><span><i class="empty-box"></i> No</span>{% endif %}
+            </div>
+        </div>
+
+        {% endwith %}
+
+
+        <div class="declaration">
+            <strong>Important:</strong>
+            A "Yes" answer does not automatically mean that a donor is ineligible.
+            All responses must be reviewed confidentially by authorized medical staff
+            using applicable blood donation guidelines.
+        </div>
+
+        <div class="page-footer">
+            Blood Donation Health Questionnaire - Page 2 of 3
+        </div>
+
+    </div>
+
+
+    <!-- PAGE 3: MEDICAL SCREENING -->
+
+    <div class="application-page">
+
+        <div class="form-header">
+            <h2>BLOOD BANK</h2>
+            <h3>MEDICAL SCREENING & STAFF ASSESSMENT</h3>
+            <p>Donor Code: {{ donor.donor_code }}</p>
+        </div>
+
+
+        <div class="form-section">
+            1. PHYSICAL EXAMINATION
+        </div>
+
+        <div class="screening-grid">
+
+            <div class="screening-field">
+                Weight: __________________ kg
+            </div>
+
+            <div class="screening-field">
+                Height: __________________ cm
+            </div>
+
+            <div class="screening-field">
+                Blood Pressure: ______ / ______ mmHg
+            </div>
+
+            <div class="screening-field">
+                Pulse: __________________ /min
+            </div>
+
+            <div class="screening-field">
+                Temperature: __________________ °C
+            </div>
+
+            <div class="screening-field">
+                Haemoglobin: __________________ g/dL
+            </div>
+
+        </div>
+
+
+        <div class="form-section">
+            2. MEDICAL OFFICER ASSESSMENT
+        </div>
+
+        <div class="question-row">
+            <div class="question-text">
+                Health questionnaire reviewed
+            </div>
+
+            <div class="answer-box">
+                <span><i class="empty-box"></i> Yes</span>
+                <span><i class="empty-box"></i> No</span>
+            </div>
+        </div>
+
+        <div class="question-row">
+            <div class="question-text">
+                Physical examination completed
+            </div>
+
+            <div class="answer-box">
+                <span><i class="empty-box"></i> Yes</span>
+                <span><i class="empty-box"></i> No</span>
+            </div>
+        </div>
+
+        <div class="question-row">
+            <div class="question-text">
+                Further medical review required
+            </div>
+
+            <div class="answer-box">
+                <span><i class="empty-box"></i> Yes</span>
+                <span><i class="empty-box"></i> No</span>
+            </div>
+        </div>
+
+
+        <div class="form-section">
+            3. STAFF REMARKS
+        </div>
+
+        <div style="height:100px;border:1px solid #aaa;padding:8px;">
+            Medical observations / Remarks:
+        </div>
+
+
+        <div class="form-section">
+            4. FINAL MEDICAL DECISION
+        </div>
+
+        <div class="question-row">
+            <div class="question-text">
+                Donation decision (to be completed by authorized medical staff)
+            </div>
+
+            <div class="answer-box">
+                <span><i class="empty-box"></i> Accepted</span>
+                <span><i class="empty-box"></i> Deferred</span>
+            </div>
+        </div>
+
+
+        <div class="screening-grid">
+
+            <div class="screening-field">
+                Reason for Deferral: __________________________
+            </div>
+
+            <div class="screening-field">
+                Review Date: __________________________
+            </div>
+
+        </div>
+
+
+        <div class="signature-area">
+
+            <div>
+                <div class="signature-line">
+                    Medical Officer Name & Signature
+                </div>
+                <p>Date: __________________</p>
+            </div>
+
+            <div>
+                <div class="signature-line">
+                    Authorized Staff Signature
+                </div>
+                <p>Date: __________________</p>
+            </div>
+
+        </div>
+
+
+        <div class="declaration">
+            <strong>Confidential Medical Record:</strong>
+            This screening form must be reviewed and completed by authorized
+            medical personnel. Donor registration or a self-reported blood group
+            does not establish eligibility for donation or transfusion.
+        </div>
+
+
+        <div class="page-footer">
+            Medical Screening Form - Page 3 of 3
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,682 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+body {
+    background: #f1f5f9 !important;
+}
+
+.patient-page,
+.patient-page * {
+    box-sizing: border-box;
+}
+
+.patient-page {
+    width: 100%;
+    background: #f1f5f9;
+    padding: 20px;
+    color: #1e293b;
+}
+
+/* HEADER */
+
+.patient-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #ffffff;
+    padding: 18px 22px;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    margin-bottom: 18px;
+}
+
+.patient-top h2 {
+    font-size: 22px;
+    font-weight: 700;
+    margin: 0 0 5px;
+    color: #172033;
+}
+
+.patient-top p {
+    font-size: 13px;
+    color: #64748b;
+    margin: 0;
+}
+
+.back-btn {
+    background: #475569;
+    color: #fff;
+    text-decoration: none;
+    padding: 10px 16px;
+    border-radius: 6px;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.back-btn:hover {
+    background: #334155;
+    color: #fff;
+}
+
+/* FORM SECTIONS */
+
+.patient-section {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 22px;
+    margin-bottom: 18px;
+    box-shadow: 0 2px 7px rgba(15, 23, 42, .04);
+}
+
+.patient-section-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: #2563eb;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #e2e8f0;
+    margin-bottom: 22px;
+}
+
+/* GRID */
+
+.patient-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px 20px;
+}
+
+.contact-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px 20px;
+}
+
+.medical-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px 20px;
+}
+
+/* FIELDS */
+
+.patient-field {
+    min-width: 0;
+}
+
+.patient-field label {
+    display: block;
+    font-size: 13px;
+    font-weight: 650;
+    color: #334155;
+    margin-bottom: 8px;
+}
+
+.patient-field input,
+.patient-field select,
+.patient-field textarea {
+    width: 100%;
+    min-width: 0;
+    height: 44px;
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    background: #ffffff;
+    color: #334155;
+    font-size: 14px;
+    outline: none;
+    transition: .2s;
+}
+
+.patient-field textarea {
+    height: 90px;
+    min-height: 90px;
+    resize: vertical;
+}
+
+.patient-field input:focus,
+.patient-field select:focus,
+.patient-field textarea:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, .12);
+}
+
+/* PATIENT NAME */
+
+.patient-name-row {
+    display: grid;
+    grid-template-columns: 95px minmax(0, 1fr);
+    gap: 9px;
+}
+
+.patient-name-row input,
+.patient-name-row select {
+    width: 100%;
+}
+
+/* DOB / AGE */
+
+.dob-age-buttons {
+    display: flex;
+    gap: 7px;
+    margin-bottom: 9px;
+}
+
+.dob-age-buttons button {
+    height: 34px;
+    padding: 0 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+    background: #ffffff;
+    color: #475569;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.dob-age-buttons button.active {
+    background: #2563eb;
+    border-color: #2563eb;
+    color: #ffffff;
+}
+
+/* PHONE */
+
+.phone-wrap {
+    display: flex;
+    width: 100%;
+}
+
+.phone-prefix {
+    height: 44px;
+    min-width: 65px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    border-right: 0;
+    border-radius: 6px 0 0 6px;
+    font-size: 14px;
+    color: #334155;
+}
+
+.phone-wrap input {
+    border-radius: 0 6px 6px 0;
+}
+
+/* STATUS */
+
+.patient-status {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+}
+
+.patient-status input {
+    width: 18px;
+    height: 18px;
+    accent-color: #2563eb;
+}
+
+.patient-status label {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+/* ERRORS */
+
+.patient-errors {
+    color: #dc2626;
+    font-size: 12px;
+    margin-top: 5px;
+}
+
+.required-star {
+    color: #dc2626;
+}
+
+/* ACTION BUTTONS */
+
+.patient-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    padding: 18px 0 5px;
+}
+
+.save-patient-btn,
+.cancel-patient-btn {
+    min-width: 145px;
+    border: none;
+    border-radius: 6px;
+    padding: 12px 20px;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    text-align: center;
+    cursor: pointer;
+}
+
+.save-patient-btn {
+    background: #2563eb;
+    color: #ffffff;
+}
+
+.save-patient-btn:hover {
+    background: #1d4ed8;
+    color: #ffffff;
+}
+
+.cancel-patient-btn {
+    background: #475569;
+    color: #ffffff;
+}
+
+.cancel-patient-btn:hover {
+    background: #334155;
+    color: #ffffff;
+}
+
+/* RESPONSIVE */
+
+@media(max-width: 1000px) {
+    .patient-grid,
+    .contact-grid,
+    .medical-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media(max-width: 600px) {
+    .patient-page {
+        padding: 10px;
+    }
+
+    .patient-top {
+        padding: 14px;
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .patient-top h2 {
+        font-size: 19px;
+    }
+
+    .patient-section {
+        padding: 15px;
+    }
+
+    .patient-grid,
+    .contact-grid,
+    .medical-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .patient-name-row {
+        grid-template-columns: 85px minmax(0, 1fr);
+    }
+
+    .patient-actions {
+        flex-direction: column;
+    }
+
+    .save-patient-btn,
+    .cancel-patient-btn {
+        width: 100%;
+    }
+
+    .back-btn {
+        padding: 8px 10px;
+        font-size: 11px;
+    }
+}
+</style>
+
+
+<div class="patient-page">
+
+    <!-- HEADER -->
+
+    <div class="patient-top">
+        <div>
+            <h2>Patient Registration</h2>
+            <p>Register a new hospital patient</p>
+        </div>
+
+        <a href="{% url 'hospital_dashboard' %}" class="back-btn">
+            ← Back to Dashboard
+        </a>
+    </div>
+
+
+    <form method="POST">
+        {% csrf_token %}
+
+<input type="hidden" name="next" value="{{ next_url }}">
+       
+        {% if form.non_field_errors %}
+            <div class="patient-errors">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+
+        <!-- PERSONAL INFORMATION -->
+
+        <div class="patient-section">
+
+            <div class="patient-section-title">
+                Personal Information
+            </div>
+
+            <div class="patient-grid">
+
+                <div class="patient-field">
+                    <label>
+                        Patient Name <span class="required-star">*</span>
+                    </label>
+
+                    <div class="patient-name-row">
+                        {{ form.title }}
+                        {{ form.patient_name }}
+                    </div>
+
+                    <div class="patient-errors">
+                        {{ form.title.errors }}
+                        {{ form.patient_name.errors }}
+                    </div>
+                </div>
+
+
+                <div class="patient-field">
+                    <label>Date of Birth / Age</label>
+
+                    <div class="dob-age-buttons">
+                        <button type="button" id="dobBtn"
+                                class="active" onclick="showDOB()">
+                            Date of Birth
+                        </button>
+
+                        <button type="button" id="ageBtn"
+                                onclick="showAge()">
+                            Age
+                        </button>
+                    </div>
+
+                    <div id="dobBox">
+                        {{ form.date_of_birth }}
+                    </div>
+
+                    <div id="ageBox" style="display:none;">
+                        {{ form.age }}
+                    </div>
+
+                    <div class="patient-errors">
+                        {{ form.date_of_birth.errors }}
+                        {{ form.age.errors }}
+                    </div>
+                </div>
+
+
+                <div class="patient-field">
+                    <label>
+                        Gender <span class="required-star">*</span>
+                    </label>
+
+                    {{ form.gender }}
+
+                    <div class="patient-errors">
+                        {{ form.gender.errors }}
+                    </div>
+                </div>
+
+
+                <div class="patient-field">
+                    <label>Relationship</label>
+
+                    {{ form.guardian_relation }}
+
+                    <div class="patient-errors">
+                        {{ form.guardian_relation.errors }}
+                    </div>
+                </div>
+
+
+                <div class="patient-field">
+                    <label>Guardian Name</label>
+
+                    {{ form.guardian_name }}
+
+                    <div class="patient-errors">
+                        {{ form.guardian_name.errors }}
+                    </div>
+                </div>
+
+
+                <div class="patient-field">
+                    <label>Referred By Doctor</label>
+
+                    {{ form.referred_doctor }}
+
+                    <div class="patient-errors">
+                        {{ form.referred_doctor.errors }}
+                    </div>
+                </div>
+
+
+                <div class="patient-field">
+                    <label>Blood Group</label>
+
+                    {{ form.blood_group }}
+
+                    <div class="patient-errors">
+                        {{ form.blood_group.errors }}
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+
+        <!-- CONTACT INFORMATION -->
+
+        <div class="patient-section">
+
+            <div class="patient-section-title">
+                Contact Information
+            </div>
+
+            <div class="contact-grid">
+
+                <div class="patient-field">
+                    <label>
+                        Phone Number <span class="required-star">*</span>
+                    </label>
+
+                    <div class="phone-wrap">
+                        <span class="phone-prefix">+91</span>
+                        {{ form.phone }}
+                    </div>
+
+                    <div class="patient-errors">
+                        {{ form.phone.errors }}
+                    </div>
+                </div>
+
+
+                <div class="patient-field">
+                    <label>Email Address</label>
+
+                    {{ form.email }}
+
+                    <div class="patient-errors">
+                        {{ form.email.errors }}
+                    </div>
+                </div>
+
+
+                <div class="patient-field">
+                    <label>Emergency Contact</label>
+
+                    {{ form.emergency_contact }}
+
+                    <div class="patient-errors">
+                        {{ form.emergency_contact.errors }}
+                    </div>
+                </div>
+
+
+                <div class="patient-field" style="grid-column:1 / -1;">
+                    <label>Address</label>
+
+                    {{ form.address }}
+
+                    <div class="patient-errors">
+                        {{ form.address.errors }}
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+
+        <!-- MEDICAL INFORMATION -->
+
+        <div class="patient-section">
+
+            <div class="patient-section-title">
+                Medical Information
+            </div>
+
+            <div class="medical-grid">
+
+                <div class="patient-field">
+                    <label>Known Allergies</label>
+
+                    {{ form.allergies }}
+
+                    <div class="patient-errors">
+                        {{ form.allergies.errors }}
+                    </div>
+                </div>
+
+
+                <div class="patient-field">
+                    <label>Medical History</label>
+
+                    {{ form.medical_history }}
+
+                    <div class="patient-errors">
+                        {{ form.medical_history.errors }}
+                    </div>
+                </div>
+
+
+                <div class="patient-field">
+                    <label>Patient Status</label>
+
+                    <div class="patient-status">
+                        {{ form.is_active }}
+                        <label for="{{ form.is_active.id_for_label }}">
+                            Active
+                        </label>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+
+        <!-- ACTION BUTTONS -->
+
+        <div class="patient-actions">
+
+            <button type="submit" class="save-patient-btn">
+                ▣ &nbsp; Save Patient
+            </button>
+
+            <a href="{% url 'patient_list' %}"
+               class="cancel-patient-btn">
+                ✕ &nbsp; Cancel
+            </a>
+
+        </div>
+
+    </form>
+</div>
+
+
+<script>
+const dobInput = document.getElementById("id_date_of_birth");
+const ageInput = document.getElementById("id_age");
+
+function calculateAge() {
+    if (!dobInput || !ageInput || !dobInput.value) return;
+
+    const dob = new Date(dobInput.value + "T00:00:00");
+    const today = new Date();
+
+    let age = today.getFullYear() - dob.getFullYear();
+
+    if (
+        today.getMonth() < dob.getMonth() ||
+        (today.getMonth() === dob.getMonth() &&
+         today.getDate() < dob.getDate())
+    ) {
+        age--;
+    }
+
+    ageInput.value = Math.max(0, age);
+}
+
+function calculateDOB() {
+    if (!dobInput || !ageInput || ageInput.value === "") return;
+
+    const age = parseInt(ageInput.value, 10);
+
+    if (isNaN(age) || age < 0) return;
+
+    const today = new Date();
+    const dob = new Date(today);
+
+    dob.setFullYear(today.getFullYear() - age);
+
+    const year = dob.getFullYear();
+    const month = String(dob.getMonth() + 1).padStart(2, "0");
+    const day = String(dob.getDate()).padStart(2, "0");
+
+    dobInput.value = `${year}-${month}-${day}`;
+}
+
+function showDOB() {
+    document.getElementById("dobBox").style.display = "block";
+    document.getElementById("ageBox").style.display = "none";
+
+    document.getElementById("dobBtn").classList.add("active");
+    document.getElementById("ageBtn").classList.remove("active");
+
+    calculateAge();
+}
+
+function showAge() {
+    document.getElementById("dobBox").style.display = "none";
+    document.getElementById("ageBox").style.display = "block";
+
+    document.getElementById("ageBtn").classList.add("active");
+    document.getElementById("dobBtn").classList.remove("active");
+
+    calculateAge();
+}
+
+if (dobInput && ageInput) {
+    dobInput.addEventListener("change", calculateAge);
+    ageInput.addEventListener("input", calculateDOB);
+}
+</script>
+
+{% endblock %}

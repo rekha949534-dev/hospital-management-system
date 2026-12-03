@@ -1,0 +1,174 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+.patient-detail-page {
+    max-width: 1100px;
+    margin: 20px auto;
+    padding: 22px;
+    background: #f1f5f9;
+    border-radius: 10px;
+}
+.detail-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+.detail-header h2 {
+    margin: 0;
+    font-size: 22px;
+    color: #1e293b;
+}
+.detail-card {
+    background: white;
+    border-radius: 9px;
+    padding: 20px;
+    margin-bottom: 18px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.05);
+}
+.detail-card h3 {
+    margin: 0 0 17px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #e2e8f0;
+    color: #2563eb;
+    font-size: 17px;
+}
+.detail-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+}
+.detail-item small {
+    display: block;
+    color: #64748b;
+    margin-bottom: 5px;
+}
+.detail-item strong {
+    color: #1e293b;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+.detail-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+.detail-btn {
+    display: inline-block;
+    padding: 9px 17px;
+    border-radius: 6px;
+    text-decoration: none;
+    color: white;
+    background: #2563eb;
+}
+.back-btn { background: #64748b; }
+@media(max-width:700px) {
+    .detail-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media(max-width:450px) {
+    .detail-grid { grid-template-columns: 1fr; }
+}
+</style>
+
+<div class="patient-detail-page">
+
+    <div class="detail-header">
+        <div>
+            <h2>Patient Details</h2>
+            <p>{{ patient.patient_code }}</p>
+        </div>
+
+        <div class="detail-actions">
+            <a href="{% url 'edit_patient' patient.id %}" class="detail-btn">
+                Edit Patient
+            </a>
+            <a href="{% url 'patient_list' %}" class="detail-btn back-btn">
+                Back to List
+            </a>
+        </div>
+    </div>
+
+    <div class="detail-card">
+        <h3>Personal Information</h3>
+        <div class="detail-grid">
+            <div class="detail-item">
+                <small>Patient Name</small>
+                <strong>{{ patient.title }} {{ patient.patient_name }}</strong>
+            </div>
+            <div class="detail-item">
+                <small>Patient ID</small>
+                <strong>{{ patient.patient_code }}</strong>
+            </div>
+            <div class="detail-item">
+                <small>Gender</small>
+                <strong>{{ patient.get_gender_display|default:"Not provided" }}</strong>
+            </div>
+            <div class="detail-item">
+                <small>Age</small>
+                <strong>{{ patient.age|default:"Not provided" }} {% if patient.age %}Years{% endif %}</strong>
+            </div>
+            <div class="detail-item">
+                <small>Date of Birth</small>
+                <strong>{{ patient.date_of_birth|date:"d-m-Y"|default:"Not provided" }}</strong>
+            </div>
+            <div class="detail-item">
+                <small>Blood Group</small>
+                <strong>{{ patient.blood_group|default:"Not provided" }}</strong>
+            </div>
+            <div class="detail-item">
+                <small>Referred Doctor</small>
+                <strong>{{ patient.referred_doctor|default:"Not provided" }}</strong>
+            </div>
+            <div class="detail-item">
+                <small>Status</small>
+                <strong>{% if patient.is_active %}Active{% else %}Inactive{% endif %}</strong>
+            </div>
+            <div class="detail-item">
+                <small>Registration Date</small>
+                <strong>{{ patient.created_at|date:"d-m-Y h:i A" }}</strong>
+            </div>
+        </div>
+    </div>
+
+    <div class="detail-card">
+        <h3>Contact Details</h3>
+        <div class="detail-grid">
+            <div class="detail-item">
+                <small>Phone Number</small>
+                <strong>{{ patient.phone|default:"Not provided" }}</strong>
+            </div>
+            <div class="detail-item">
+                <small>Email Address</small>
+                <strong>{{ patient.email|default:"Not provided" }}</strong>
+            </div>
+            <div class="detail-item">
+                <small>Emergency Contact</small>
+                <strong>{{ patient.emergency_contact|default:"Not provided" }}</strong>
+            </div>
+            <div class="detail-item">
+                <small>Address</small>
+                <strong>{{ patient.address|default:"Not provided" }}</strong>
+            </div>
+        </div>
+    </div>
+
+    <div class="detail-card">
+        <h3>Medical History</h3>
+        <div class="detail-grid">
+            <div class="detail-item">
+                <small>Known Allergies</small>
+                <strong>{{ patient.allergies|default:"No information available" }}</strong>
+            </div>
+            <div class="detail-item">
+                <small>Medical History</small>
+                <strong>{{ patient.medical_history|default:"No information available" }}</strong>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ page_title }}</title>
+
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#f3f6fb;color:#263449;margin:0;padding:25px}
+.container{max-width:900px;margin:auto}
+.panel{background:white;border:1px solid #e8edf5;border-radius:12px;padding:25px;box-shadow:0 3px 12px rgba(0,0,0,.04)}
+h1{font-size:24px;color:#172b4d;margin:0 0 7px}
+.subtitle{font-size:13px;color:#8995a7;margin-bottom:22px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:17px}
+.field label{display:block;font-size:13px;font-weight:bold;margin-bottom:7px}
+.form-control{width:100%;padding:11px;border:1px solid #d9e0ea;border-radius:7px;font-size:14px;background:white}
+.full{grid-column:1/-1}
+.actions{display:flex;gap:10px;margin-top:23px}
+.btn{border:0;border-radius:7px;padding:12px 18px;background:#2563eb;color:white;font-weight:bold;text-decoration:none;cursor:pointer}
+.btn.secondary{background:#64748b}
+.errorlist{color:#dc2626;font-size:12px;margin:5px 0;list-style:none;padding:0}
+.messages{margin-bottom:15px}
+.message{padding:11px;background:#fee2e2;color:#991b1b;border-radius:7px;margin-bottom:7px;font-size:13px}
+@media(max-width:650px){body{padding:12px}.grid{grid-template-columns:1fr}.full{grid-column:auto}.panel{padding:17px}}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+    <div class="panel">
+
+        <h1>{{ page_title }}</h1>
+        <div class="subtitle">Enter appointment information below</div>
+
+        {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+            <div class="message">{{ message }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+
+            {{ form.non_field_errors }}
+
+            <div class="grid">
+
+                {% for field in form %}
+                <div class="field {% if field.name == 'reason' or field.name == 'notes' %}full{% endif %}">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {{ field.errors }}
+                </div>
+                {% endfor %}
+
+            </div>
+
+            <div class="actions">
+                <button type="submit" class="btn">Save Appointment</button>
+                <a href="{% url 'appointment_list' %}" class="btn secondary">Cancel</a>
+            </div>
+        </form>
+
+    </div>
+
+</div>
+</body>
+</html>

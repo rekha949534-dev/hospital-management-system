@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Appointment Details</title>
+
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#f3f6fb;color:#263449;margin:0;padding:25px}
+.container{max-width:900px;margin:auto}
+.panel{background:white;padding:25px;border:1px solid #e8edf5;border-radius:12px}
+h1{color:#172b4d;font-size:24px;margin:0 0 8px}
+.number{color:#2563eb;font-weight:bold;margin-bottom:22px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.item{padding:14px;background:#f8fafc;border-radius:8px}
+.item span{display:block;color:#8995a7;font-size:12px;margin-bottom:7px}
+.item strong{font-size:14px}
+.full{grid-column:1/-1}
+.status{display:inline-block;padding:6px 11px;border-radius:20px;background:#eaf1ff;color:#2563eb}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:22px}
+.btn{display:inline-block;text-decoration:none;border:0;border-radius:7px;padding:11px 15px;background:#2563eb;color:white;font-weight:bold;cursor:pointer}
+.btn.green{background:#16a34a}
+.btn.red{background:#dc2626}
+.btn.gray{background:#64748b}
+.actions form{margin:0}
+.messages{margin-bottom:15px}
+.message{padding:11px;background:#eaf7ee;border-radius:7px;margin-bottom:7px;font-size:13px}
+@media(max-width:600px){body{padding:12px}.grid{grid-template-columns:1fr}.full{grid-column:auto}}
+</style>
+</head>
+
+<body>
+<div class="container">
+    <div class="panel">
+
+        <h1>Appointment Details</h1>
+        <div class="number">{{ appointment.appointment_number }}</div>
+
+        {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+            <div class="message">{{ message }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="grid">
+
+            <div class="item">
+                <span>Patient Name</span>
+                <strong>{{ appointment.patient.patient_name }}</strong>
+            </div>
+
+            <div class="item">
+                <span>Patient Mobile</span>
+                <strong>{{ appointment.patient.phone|default:"-" }}</strong>
+            </div>
+
+            <div class="item">
+                <span>Doctor</span>
+                <strong>{{ appointment.doctor.doctor_name }}</strong>
+            </div>
+
+            <div class="item">
+                <span>Appointment Date</span>
+                <strong>{{ appointment.appointment_date|date:"d-m-Y" }}</strong>
+            </div>
+
+            <div class="item">
+                <span>Appointment Time</span>
+                <strong>{{ appointment.appointment_time|time:"h:i A" }}</strong>
+            </div>
+
+            <div class="item">
+                <span>Duration</span>
+                <strong>{{ appointment.duration_minutes }} minutes</strong>
+            </div>
+
+            <div class="item">
+                <span>Consultation Fee</span>
+                <strong>₹ {{ appointment.consultation_fee }}</strong>
+            </div>
+
+            <div class="item">
+                <span>Status</span>
+                <strong class="status">{{ appointment.get_status_display }}</strong>
+            </div>
+
+            <div class="item full">
+                <span>Appointment Reason</span>
+                <strong>{{ appointment.reason|default:"-"|linebreaksbr }}</strong>
+            </div>
+
+            <div class="item full">
+                <span>Additional Notes</span>
+                <strong>{{ appointment.notes|default:"-"|linebreaksbr }}</strong>
+            </div>
+
+        </div>
+
+        <div class="actions">
+            <a href="{% url 'appointment_list' %}" class="btn gray">Back to List</a>
+
+            {% if appointment.status != "CANCELLED" and appointment.status != "COMPLETED" %}
+            <a href="{% url 'edit_appointment' appointment.id %}" class="btn">Edit</a>
+
+            <form method="POST" action="{% url 'cancel_appointment' appointment.id %}"
+                  onsubmit="return confirm('Are you sure you want to cancel this appointment?');">
+                {% csrf_token %}
+                <button type="submit" class="btn red">Cancel Appointment</button>
+            </form>
+            {% endif %}
+
+            <a href="{% url 'print_appointment' appointment.id %}" target="_blank" class="btn green">Print Appointment Slip</a>
+        </div>
+
+    </div>
+</div>
+</body>
+</html>

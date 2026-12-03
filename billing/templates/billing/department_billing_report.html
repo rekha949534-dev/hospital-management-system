@@ -1,0 +1,493 @@
+
+{% extends "base.html" %}
+
+{% block title %}Department-wise Billing Report | Central Billing{% endblock %}
+
+{% block content %}
+
+<style>
+.dept-report {
+    background: #f3f7fc;
+    min-height: 90vh;
+    padding: 25px;
+    color: #26384d;
+}
+.dept-container {
+    max-width: 1550px;
+    margin: auto;
+}
+.dept-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 22px;
+}
+.dept-header h2 {
+    color: #173b68;
+    font-weight: 800;
+    margin: 0;
+}
+.dept-header p {
+    color: #7b899c;
+    margin: 6px 0 0;
+}
+.dept-btn {
+    border: 0;
+    border-radius: 9px;
+    padding: 10px 17px;
+    text-decoration: none;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-block;
+}
+.dept-back {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    color: #14558c;
+    background: #ffffff;
+    text-decoration: none;
+    padding: 11px 19px;
+    border: 1px solid #d7e8f8;
+    border-radius: 9px;
+    font-weight: 800;
+    font-size: 14px;
+    white-space: nowrap;
+    box-shadow: 0 3px 10px rgba(0,0,0,.12);
+    transition: all .2s ease;
+}
+
+.dept-back:hover {
+    background: #eaf4ff;
+    color: #103f70;
+    transform: translateY(-2px);
+    text-decoration: none;
+}
+.dept-print, .dept-submit {
+    background: #1769aa;
+    color: white;
+}
+.dept-card {
+    background: #fff;
+    border: 1px solid #e1eaf4;
+    border-radius: 15px;
+    padding: 22px;
+    margin-bottom: 22px;
+    box-shadow: 0 5px 18px rgba(30, 64, 100, .05);
+}
+.dept-filter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 15px;
+}
+.dept-filter label {
+    display: block;
+    color: #52647a;
+    font-weight: 700;
+    font-size: 13px;
+    margin-bottom: 7px;
+}
+.dept-filter input, .dept-filter select {
+    min-width: 190px;
+    padding: 11px 12px;
+    border: 1px solid #d5e0ed;
+    border-radius: 8px;
+    background: white;
+}
+.dept-submit {
+    border: 0;
+    border-radius: 8px;
+    padding: 11px 20px;
+    font-weight: 700;
+    cursor: pointer;
+}
+.dept-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 17px;
+    margin-bottom: 22px;
+}
+.dept-stat {
+    background: white;
+    border: 1px solid #e1eaf4;
+    border-radius: 14px;
+    padding: 20px;
+}
+.dept-stat small {
+    color: #718198;
+    font-weight: 700;
+}
+.dept-stat h3 {
+    color: #174a82;
+    font-size: 24px;
+    font-weight: 800;
+    margin: 10px 0 0;
+}
+.dept-stat .sub {
+    color: #8a98aa;
+    font-size: 12px;
+    margin-top: 5px;
+}
+.dept-table-wrap {
+    overflow-x: auto;
+}
+.dept-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 850px;
+}
+.dept-table th {
+    background: #edf4fc;
+    color: #315579;
+    text-align: left;
+    padding: 13px;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: .3px;
+    white-space: nowrap;
+}
+.dept-table td {
+    padding: 13px;
+    border-bottom: 1px solid #edf1f6;
+    font-size: 14px;
+    white-space: nowrap;
+}
+.dept-table tr:hover td {
+    background: #f8fbff;
+}
+.dept-name {
+    background: #e7f1ff;
+    color: #1762a1;
+    border-radius: 20px;
+    padding: 5px 11px;
+    font-size: 12px;
+    font-weight: 700;
+}
+.dept-money {
+    font-weight: 800;
+    color: #1769aa;
+}
+.dept-paid {
+    font-weight: 800;
+    color: #168052;
+}
+.dept-due {
+    font-weight: 800;
+    color: #c47716;
+}
+.dept-empty {
+    text-align: center;
+    padding: 35px !important;
+    color: #8290a3;
+}
+.dept-total-row {
+    background: #f1f6fc;
+    font-weight: 800;
+}
+.dept-section-title {
+    margin: 0 0 17px;
+    color: #173b68;
+    font-weight: 800;
+}
+@media print {
+    .no-print {
+        display: none !important;
+    }
+    .dept-report {
+        background: white;
+        padding: 0;
+    }
+    .dept-card, .dept-stat {
+        box-shadow: none;
+        break-inside: avoid;
+    }
+    .dept-table {
+        min-width: 0;
+    }
+}
+</style>
+
+<div class="dept-report">
+<div class="dept-container">
+
+    <div class="dept-header">
+        <div>
+            <h2>Department-wise Billing Report</h2>
+            <p>Hospital departments billing, payment and outstanding summary</p>
+        </div>
+
+        <div class="no-print">
+            <a href="{% url 'billing:dashboard' %}"
+   class="dept-btn dept-back"
+   onclick="
+       if (
+           document.referrer &&
+           new URL(document.referrer).origin === window.location.origin
+       ) {
+           event.preventDefault();
+           window.history.back();
+       }
+   ">
+    <span style="font-size:19px;">←</span>
+    Back
+</a>
+            <button onclick="window.print()" class="dept-btn dept-print">
+                Print Report
+            </button>
+        </div>
+    </div>
+
+    <!-- FILTER -->
+    <div class="dept-card no-print">
+        <form method="get" class="dept-filter">
+
+            <div>
+                <label>Start Date</label>
+                <input type="date" name="start_date" value="{{ start_date }}">
+            </div>
+
+            <div>
+                <label>End Date</label>
+                <input type="date" name="end_date" value="{{ end_date }}">
+            </div>
+
+            <div>
+                <label>Department</label>
+                <select name="department">
+                    <option value="">All Departments</option>
+                    <option value="hospital" {% if selected_department == "hospital" %}selected{% endif %}>Hospital</option>
+                    <option value="pathology" {% if selected_department == "pathology" %}selected{% endif %}>Pathology</option>
+                    <option value="radiology" {% if selected_department == "radiology" %}selected{% endif %}>Radiology</option>
+                    <option value="pharmacy" {% if selected_department == "pharmacy" %}selected{% endif %}>Pharmacy</option>
+                </select>
+            </div>
+
+            <button type="submit" class="dept-submit">
+                Generate Report
+            </button>
+
+            <a href="{% url 'billing:department_billing_report' %}"
+               class="dept-btn dept-back">
+                Reset
+            </a>
+
+        </form>
+    </div>
+
+    <!-- BILLING SUMMARY -->
+    <div class="dept-stats">
+
+        <div class="dept-stat">
+            <small>Total Bills</small>
+            <h3>{{ total_bills }}</h3>
+            <div class="sub">Bills in selected period</div>
+        </div>
+
+        <div class="dept-stat">
+            <small>Total Billing</small>
+            <h3>₹{{ total_billing|floatformat:2 }}</h3>
+            <div class="sub">Total bill amount</div>
+        </div>
+
+        <div class="dept-stat">
+            <small>Total Received</small>
+            <h3 style="color:#168052;">₹{{ total_paid|floatformat:2 }}</h3>
+            <div class="sub">Paid amount on selected bills</div>
+        </div>
+
+        <div class="dept-stat">
+            <small>Total Outstanding</small>
+            <h3 style="color:#c47716;">₹{{ total_due|floatformat:2 }}</h3>
+            <div class="sub">Pending amount on selected bills</div>
+        </div>
+
+        <div class="dept-stat">
+            <small>Collection in Period</small>
+            <h3 style="color:#168052;">₹{{ total_collection|floatformat:2 }}</h3>
+            <div class="sub">Actual payments received in date range</div>
+        </div>
+
+        <div class="dept-stat">
+            <small>Total Transactions</small>
+            <h3>{{ total_transactions }}</h3>
+            <div class="sub">Payment transactions in date range</div>
+        </div>
+
+    </div>
+
+    <!-- DEPARTMENT BILLING SUMMARY -->
+    <div class="dept-card">
+        <h3 class="dept-section-title">Department-wise Billing Summary</h3>
+
+        <div class="dept-table-wrap">
+            <table class="dept-table">
+                <thead>
+                    <tr>
+                        <th>Department</th>
+                        <th>Total Bills</th>
+                        <th>Total Billing</th>
+                        <th>Received</th>
+                        <th>Outstanding</th>
+                        <th>Collection in Period</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for department, summary in department_summary.items %}
+                    <tr>
+                        <td><span class="dept-name">{{ department }}</span></td>
+                        <td>{{ summary.bill_count }}</td>
+                        <td class="dept-money">₹{{ summary.total_amount|floatformat:2 }}</td>
+                        <td class="dept-paid">₹{{ summary.paid_amount|floatformat:2 }}</td>
+                        <td class="dept-due">₹{{ summary.due_amount|floatformat:2 }}</td>
+                        <td class="dept-paid">₹{{ summary.collection_amount|floatformat:2 }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="dept-empty">
+                            No department billing records found.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+                <tfoot>
+                    <tr class="dept-total-row">
+                        <td>Grand Total</td>
+                        <td>{{ total_bills }}</td>
+                        <td>₹{{ total_billing|floatformat:2 }}</td>
+                        <td>₹{{ total_paid|floatformat:2 }}</td>
+                        <td>₹{{ total_due|floatformat:2 }}</td>
+                        <td>₹{{ total_collection|floatformat:2 }}</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+
+    <!-- DEPARTMENT + PAYMENT METHOD SUMMARY -->
+    <div class="dept-card">
+        <h3 class="dept-section-title">Department-wise Payment Method Collection</h3>
+
+        <div class="dept-table-wrap">
+            <table class="dept-table">
+                <thead>
+                    <tr>
+                        <th>Department</th>
+                        <th>Cash</th>
+                        <th>UPI</th>
+                        <th>Card</th>
+                        <th>Bank Transfer</th>
+                        <th>Cheque</th>
+                        <th>Other</th>
+                        <th>Total Collection</th>
+                        <th>Transactions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for department, summary in department_payment_summary.items %}
+                    <tr>
+                        <td><span class="dept-name">{{ department }}</span></td>
+                        <td>₹{{ summary.Cash|floatformat:2 }}</td>
+                        <td>₹{{ summary.UPI|floatformat:2 }}</td>
+                        <td>₹{{ summary.Card|floatformat:2 }}</td>
+                        <td>₹{{ summary.Bank_Transfer|floatformat:2 }}</td>
+                        <td>₹{{ summary.Cheque|floatformat:2 }}</td>
+                        <td>₹{{ summary.Other|floatformat:2 }}</td>
+                        <td class="dept-paid">₹{{ summary.total|floatformat:2 }}</td>
+                        <td>{{ summary.transactions }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="9" class="dept-empty">
+                            No payment transactions found for the selected filters.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+                <tfoot>
+                    <tr class="dept-total-row">
+                        <td>Grand Total</td>
+                        <td>₹{{ method_totals.Cash|floatformat:2 }}</td>
+                        <td>₹{{ method_totals.UPI|floatformat:2 }}</td>
+                        <td>₹{{ method_totals.Card|floatformat:2 }}</td>
+                        <td>₹{{ method_totals.Bank_Transfer|default:0|floatformat:2 }}</td>
+                        <td>₹{{ method_totals.Cheque|floatformat:2 }}</td>
+                        <td>₹{{ method_totals.Other|floatformat:2 }}</td>
+                        <td>₹{{ total_collection|floatformat:2 }}</td>
+                        <td>{{ total_transactions }}</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+
+    <!-- BILL DETAILS -->
+    <div class="dept-card">
+        <h3 class="dept-section-title">Bill Details</h3>
+
+        <div class="dept-table-wrap">
+            <table class="dept-table">
+                <thead>
+                    <tr>
+                        <th>S.No.</th>
+                        <th>Bill Number</th>
+                        <th>Date</th>
+                        <th>Department</th>
+                        <th>Patient Name</th>
+                        <th>Patient Code</th>
+                        <th>Total</th>
+                        <th>Received</th>
+                        <th>Due</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for bill in bills %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td><strong>{{ bill.bill_number }}</strong></td>
+                        <td>{{ bill.bill_date|date:"d M Y" }}</td>
+                        <td><span class="dept-name">{{ bill.department }}</span></td>
+                        <td>{{ bill.patient_name }}</td>
+                        <td>{{ bill.patient_code|default:"—" }}</td>
+                        <td class="dept-money">₹{{ bill.total_amount|floatformat:2 }}</td>
+                        <td class="dept-paid">₹{{ bill.paid_amount|floatformat:2 }}</td>
+                        <td class="dept-due">₹{{ bill.due_amount|floatformat:2 }}</td>
+                        <td>{{ bill.status }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="10" class="dept-empty">
+                            No bills found for the selected filters.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+                {% if bills %}
+                <tfoot>
+                    <tr class="dept-total-row">
+                        <td colspan="6">Grand Total</td>
+                        <td>₹{{ total_billing|floatformat:2 }}</td>
+                        <td>₹{{ total_paid|floatformat:2 }}</td>
+                        <td>₹{{ total_due|floatformat:2 }}</td>
+                        <td></td>
+                    </tr>
+                </tfoot>
+                {% endif %}
+            </table>
+        </div>
+    </div>
+
+</div>
+</div>
+
+{% endblock %}

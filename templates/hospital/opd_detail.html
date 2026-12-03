@@ -1,0 +1,172 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OPD Details</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+    margin:0;
+    font-family:Arial,sans-serif;
+    background:#f3f6fb;
+    color:#263449;
+}
+.header{
+    background:#142b4a;
+    color:white;
+    padding:18px 25px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:12px;
+}
+.header h2{margin:0;font-size:21px}
+.container{max-width:1100px;margin:25px auto;padding:0 15px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+.btn{
+    display:inline-block;
+    padding:11px 17px;
+    border-radius:6px;
+    text-decoration:none;
+    color:white;
+    font-size:14px;
+    border:0;
+}
+.blue{background:#2563eb}
+.gray{background:#64748b}
+.green{background:#059669}
+.card{
+    background:white;
+    border-radius:10px;
+    padding:22px;
+    margin-bottom:20px;
+    box-shadow:0 3px 14px rgba(0,0,0,.06);
+}
+.card h3{
+    margin:0 0 18px;
+    padding-bottom:12px;
+    border-bottom:1px solid #e5eaf1;
+    color:#17365d;
+}
+.grid{
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:20px;
+}
+.item label{
+    display:block;
+    color:#64748b;
+    font-size:12px;
+    margin-bottom:6px;
+}
+.item strong{font-size:15px;word-break:break-word}
+.full{grid-column:1/-1}
+@media(max-width:700px){
+    .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:450px){
+    .grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+    <h2>OPD Visit Details</h2>
+    <span>Hospital Management System</span>
+</div>
+
+<div class="container">
+
+    <div class="actions">
+        <a href="{% url 'hospital_dashboard' %}" class="btn blue">Dashboard</a>
+        <a href="{% url 'opd_list' %}" class="btn gray">Back to OPD List</a>
+        <a href="{% url 'edit_opd_visit' opd.id %}" class="btn green">Edit OPD</a>
+    </div>
+
+    <div class="card">
+        <h3>OPD Information</h3>
+        <div class="grid">
+            <div class="item">
+                <label>OPD Number</label>
+                <strong>{{ opd.opd_number|default:"-" }}</strong>
+            </div>
+            <div class="item">
+                <label>Visit Date</label>
+                <strong>{{ opd.visit_date|date:"d-m-Y"|default:"-" }}</strong>
+            </div>
+            <div class="item">
+                <label>Patient ID</label>
+                <strong>{{ patient.patient_code|default:"-" }}</strong>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>Patient Information</h3>
+        <div class="grid">
+            <div class="item">
+                <label>Patient Name</label>
+                <strong>{{ patient.title|default:"" }} {{ patient.patient_name|default:"-" }}</strong>
+            </div>
+            <div class="item">
+                <label>Age</label>
+                <strong>{{ patient.age|default:"-" }}</strong>
+            </div>
+            <div class="item">
+                <label>Gender</label>
+                <strong>{{ patient.gender|default:"-" }}</strong>
+            </div>
+            <div class="item">
+                <label>Mobile Number</label>
+                <strong>{{ patient.phone|default:"-" }}</strong>
+            </div>
+            <div class="item">
+                <label>Email</label>
+                <strong>{{ patient.email|default:"-" }}</strong>
+            </div>
+            <div class="item">
+                <label>Referred Doctor</label>
+                <strong>{{ patient.referred_doctor.doctor_name|default:"-" }}</strong>
+            </div>
+            <div class="item full">
+                <label>Address</label>
+                <strong>{{ patient.address|default:"-" }}</strong>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>Clinical Information</h3>
+        <div class="grid">
+            <div class="item full">
+                <label>Chief Complaint</label>
+                <strong>{{ opd.chief_complaint|default:"-" }}</strong>
+            </div>
+            <div class="item full">
+                <label>Symptoms</label>
+                <strong>{{ opd.symptoms|default:"-" }}</strong>
+            </div>
+            <div class="item full">
+                <label>Diagnosis</label>
+                <strong>{{ opd.diagnosis|default:"-" }}</strong>
+            </div>
+            <div class="item full">
+                <label>Treatment</label>
+                <strong>{{ opd.treatment|default:"-" }}</strong>
+            </div>
+            <div class="item full">
+                <label>Advice</label>
+                <strong>{{ opd.advice|default:"-" }}</strong>
+            </div>
+        </div>
+    </div>
+
+</div>
+</body>
+</html>

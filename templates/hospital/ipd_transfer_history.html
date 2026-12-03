@@ -1,0 +1,89 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IPD Transfer History</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f4f7fb;color:#263449}
+.topbar{background:#172554;color:white;padding:18px 25px;font-size:21px;font-weight:bold}
+.container{max-width:1250px;margin:25px auto;padding:0 15px}
+.nav{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+.nav a{background:#2563eb;color:white;text-decoration:none;padding:10px 15px;border-radius:6px;font-size:14px}
+.card{background:white;padding:22px;border-radius:12px;box-shadow:0 3px 15px #0000000d;margin-bottom:20px}
+h2{margin-top:0;color:#172554}
+.search{display:flex;gap:10px;flex-wrap:wrap}
+.search input{flex:1;min-width:220px;padding:11px;border:1px solid #cbd5e1;border-radius:6px}
+button{background:#2563eb;color:white;border:0;padding:11px 20px;border-radius:6px;cursor:pointer}
+table{width:100%;border-collapse:collapse;min-width:900px}
+th,td{padding:12px;border-bottom:1px solid #e2e8f0;text-align:left;font-size:14px}
+th{background:#eff6ff;color:#172554}
+.table-wrap{overflow-x:auto}
+.empty{text-align:center;padding:25px;color:#64748b}
+</style>
+</head>
+<body>
+
+<div class="topbar">IPD MANAGEMENT — TRANSFER HISTORY</div>
+
+<div class="container">
+    <div class="nav">
+        <a href="{% url 'ipd_dashboard' %}">IPD Dashboard</a>
+        <a href="{% url 'ipd_admission_list' %}">IPD Admissions</a>
+        <a href="{% url 'ipd_bed_transfer' %}">New Bed Transfer</a>
+        <a href="{% url 'ipd_patient_history' %}">Patient History</a>
+    </div>
+
+    <div class="card">
+        <h2>Bed Transfer History</h2>
+        <form method="GET" class="search">
+            <input type="text" name="q" value="{{ request.GET.q }}" placeholder="Search patient, admission or bed">
+            <button type="submit">Search</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Transfer Date</th>
+                        <th>Admission No.</th>
+                        <th>Patient Name</th>
+                        <th>Old Room / Bed</th>
+                        <th>New Room / Bed</th>
+                        <th>Reason</th>
+                        <th>Transferred By</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for transfer in transfers %}
+                    <tr>
+                        <td>{{ transfer.transfer_date|date:"d-m-Y h:i A" }}</td>
+                        <td>{{ transfer.admission.admission_number }}</td>
+                        <td>{{ transfer.admission.patient.patient_name }}</td>
+                        <td>{{ transfer.old_bed.room.room_number }} / {{ transfer.old_bed.bed_number }}</td>
+                        <td>{{ transfer.new_bed.room.room_number }} / {{ transfer.new_bed.bed_number }}</td>
+                        <td>{{ transfer.reason }}</td>
+                        <td>
+                            {% if transfer.transferred_by %}
+                                {{ transfer.transferred_by.username }}
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="empty">No bed transfer records found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body>
+</html>

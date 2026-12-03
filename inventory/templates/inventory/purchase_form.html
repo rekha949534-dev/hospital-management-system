@@ -1,0 +1,369 @@
+
+{% extends "inventory/base.html" %}
+
+{% block inventory_content %}
+
+<style>
+.purchase-page {
+    max-width: 1150px;
+    margin: 25px auto;
+    padding: 20px;
+    color: #26364a;
+}
+
+.purchase-back {
+    display: inline-block;
+    margin-bottom: 20px;
+    padding: 10px 17px;
+    background: #eaf2fb;
+    color: #15518b;
+    text-decoration: none;
+    border-radius: 8px;
+    font-weight: 600;
+}
+
+.purchase-back:hover {
+    background: #d8e9fa;
+}
+
+.purchase-header {
+    background: linear-gradient(135deg, #123f75, #2478bd);
+    color: white;
+    padding: 28px 30px;
+    border-radius: 16px;
+    margin-bottom: 25px;
+    box-shadow: 0 5px 16px rgba(20,65,110,.16);
+}
+
+.purchase-header h2 {
+    margin: 0 0 8px;
+    font-size: 25px;
+}
+
+.purchase-header p {
+    margin: 0;
+    opacity: .9;
+    font-size: 14px;
+}
+
+.purchase-card {
+    background: white;
+    border: 1px solid #e1e9f2;
+    border-radius: 15px;
+    padding: 25px;
+    margin-bottom: 22px;
+    box-shadow: 0 5px 20px rgba(30,60,90,.06);
+}
+
+.purchase-card h3 {
+    margin: 0 0 22px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid #e8eef5;
+    color: #174b7e;
+    font-size: 19px;
+}
+
+.purchase-page label {
+    display: block;
+    font-weight: 600;
+    color: #344b63;
+    margin-bottom: 8px;
+    font-size: 14px;
+}
+
+.purchase-page input,
+.purchase-page select,
+.purchase-page textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 11px 12px;
+    border: 1px solid #cbd8e6;
+    border-radius: 8px;
+    background: #fbfdff;
+    color: #26364a;
+    font-size: 14px;
+    outline: none;
+}
+
+.purchase-page input:focus,
+.purchase-page select:focus,
+.purchase-page textarea:focus {
+    border-color: #2682c9;
+    box-shadow: 0 0 0 3px rgba(38,130,201,.12);
+    background: white;
+}
+
+.purchase-page textarea {
+    min-height: 85px;
+    resize: vertical;
+}
+
+.purchase-page p {
+    margin: 0 0 17px;
+}
+
+.purchase-page .errorlist {
+    color: #c62828;
+    font-size: 13px;
+}
+
+.purchase-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 20px;
+}
+
+.purchase-lines {
+    overflow-x: auto;
+}
+
+.purchase-lines table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 850px;
+}
+
+.purchase-lines th {
+    background: #edf4fb;
+    color: #174b7e;
+    font-size: 13px;
+    text-align: left;
+    padding: 13px 10px;
+    border-bottom: 1px solid #dce7f2;
+}
+
+.purchase-lines td {
+    padding: 12px 9px;
+    border-bottom: 1px solid #e8eef5;
+    vertical-align: middle;
+}
+
+.purchase-lines td input,
+.purchase-lines td select {
+    min-width: 105px;
+}
+
+.purchase-lines td:first-child select {
+    min-width: 170px;
+}
+
+.purchase-lines input[type="checkbox"] {
+    width: auto;
+    min-width: auto;
+    transform: scale(1.15);
+}
+
+.purchase-lines .delete-cell {
+    text-align: center;
+}
+
+.purchase-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 22px;
+    padding-top: 20px;
+    border-top: 1px solid #e8eef5;
+}
+
+.purchase-save {
+    border: none;
+    background: linear-gradient(135deg,#1766a8,#2589cf);
+    color: white;
+    padding: 12px 28px;
+    border-radius: 9px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.purchase-save:hover {
+    background: #124f87;
+}
+
+.purchase-cancel {
+    display: inline-block;
+    text-decoration: none;
+    background: #edf2f7;
+    color: #40566d;
+    padding: 12px 24px;
+    border-radius: 9px;
+    font-weight: 600;
+}
+.purchase-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.purchase-header-content {
+    flex: 1;
+}
+
+.purchase-header .purchase-back {
+    background: white;
+    color: #15518b;
+    margin: 0;
+    white-space: nowrap;
+}
+
+.purchase-header .purchase-back:hover {
+    background: #eaf2fb;
+}
+
+@media(max-width:700px) {
+    .purchase-page {
+        padding: 12px;
+    }
+    .purchase-card {
+        padding: 17px;
+    }
+    .purchase-grid {
+        grid-template-columns: 1fr;
+    }
+    .purchase-header {
+        padding: 22px;
+    }
+}
+</style>
+
+<div class="purchase-page">
+
+    
+
+    <div class="purchase-header">
+        <h2>🛒 Purchase Entry<br><p>Record supplier invoices, purchased items and stock inward details.</p></h2>
+        
+        <a href="/hospital/inventory/" class="purchase-back">
+    ← Back
+</a>
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+
+        <div class="purchase-card">
+            <h3>🏢 Supplier & Invoice Details</h3>
+
+            <div class="purchase-grid">
+                {% for field in form %}
+                    <div>
+                        {{ field.label_tag }}
+                        {{ field }}
+                        {% if field.help_text %}
+                            <small>{{ field.help_text }}</small>
+                        {% endif %}
+                        {{ field.errors }}
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="purchase-card">
+            <h3>📦 Purchase Line Items</h3>
+
+            {{ formset.management_form }}
+
+            <div class="purchase-lines">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Item</th>
+                            <th>Quantity</th>
+                            <th>Rate (₹)</th>
+                            <th>Batch No.</th>
+                            <th>Expiry Date</th>
+                            <th>Delete</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for line_form in formset %}
+                        <tr>
+                            {% for hidden in line_form.hidden_fields %}
+                                {{ hidden }}
+                            {% endfor %}
+
+                            {% for field in line_form.visible_fields %}
+                                <td class="{% if field.name == 'DELETE' %}delete-cell{% endif %}">
+                                    {% if field.name != 'DELETE' %}
+                                        {{ field }}
+                                    {% else %}
+                                        {{ field }}
+                                    {% endif %}
+                                    {{ field.errors }}
+                                </td>
+                            {% endfor %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="purchase-actions">
+                <button type="submit" class="purchase-save">
+                    ✓ Save Purchase
+                </button>
+
+                <a href="/hospital/inventory/" class="purchase-cancel">
+                    Cancel
+                </a>
+            </div>
+        </div>
+
+    </form>
+
+</div>
+
+{{ item_purchase_rates|json_script:"item-purchase-rates" }}
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const rateDataElement = document.getElementById("item-purchase-rates");
+
+    if (!rateDataElement) return;
+
+    const itemRates = JSON.parse(rateDataElement.textContent);
+
+    function updatePurchaseRate(itemSelect, onlyIfEmpty = false) {
+
+        const selectedItem = itemSelect.value;
+        const row = itemSelect.closest("tr");
+
+        if (!row) return;
+
+        const rateInput = row.querySelector('input[name$="-rate"]');
+
+        if (!rateInput) return;
+
+        if (
+            selectedItem &&
+            itemRates[selectedItem] !== undefined &&
+            (!onlyIfEmpty || rateInput.value.trim() === "")
+        ) {
+            rateInput.value = itemRates[selectedItem];
+        }
+    }
+
+    document.querySelectorAll('select[name$="-item"]').forEach(function (select) {
+
+        // Item selection changed
+        select.addEventListener("change", function () {
+            updatePurchaseRate(this);
+        });
+
+        // Already selected item on page load
+        updatePurchaseRate(select, true);
+
+    });
+
+});
+
+</script>
+
+
+{% endblock %}

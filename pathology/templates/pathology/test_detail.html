@@ -1,0 +1,162 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Test Details</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f1f5f9;color:#263449}
+.topbar{background:#172554;color:white;padding:18px 25px;font-size:21px;font-weight:bold}
+.container{max-width:1100px;margin:25px auto;padding:0 15px}
+.card{background:white;padding:22px;border-radius:12px;box-shadow:0 2px 12px #0000000d;margin-bottom:20px}
+h2{color:#1e3a8a;margin-top:0}
+.btn{display:inline-block;padding:10px 15px;background:#2563eb;color:white;text-decoration:none;border-radius:6px;font-size:14px}
+.gray{background:#475569}
+.green{background:#059669}
+.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px}
+.info-box{background:#f8fafc;padding:15px;border-radius:8px;border:1px solid #e2e8f0}
+.info-box small{color:#64748b;display:block;margin-bottom:7px}
+.info-box strong{color:#1e293b}
+table{width:100%;border-collapse:collapse}
+th,td{padding:13px;border-bottom:1px solid #e2e8f0;text-align:left;font-size:14px}
+th{background:#eff6ff;color:#1e3a8a}
+.empty{text-align:center;color:#64748b;padding:25px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+</style>
+</head>
+
+<body>
+
+<div class="topbar">PATHOLOGY LAB MANAGEMENT — TEST DETAILS</div>
+
+<div class="container">
+
+<div class="card">
+
+    <div class="actions">
+        <a href="{% url 'pathology_test_list' %}" class="btn gray">
+            ← Back to Test Catalogue
+        </a>
+
+        <a href="{% url 'pathology_dashboard' %}" class="btn gray">
+            Pathology Dashboard
+        </a>
+
+        <a href="{% url 'pathology_test_edit' test.id %}" class="btn green">
+            Edit Test
+        </a>
+    </div>
+
+    <h2>{{ test.test_name }}</h2>
+
+<div style="margin: 15px 0;">
+    <form method="POST"
+          action="{% url 'pathology_test_toggle_status' test.id %}"
+          onsubmit="return confirm('Are you sure you want to change this test status?');">
+        {% csrf_token %}
+
+        {% if test.is_active %}
+            <button type="submit"
+                    style="background:#dc3545;color:white;padding:9px 18px;border:0;border-radius:5px;cursor:pointer;">
+                Deactivate Test
+            </button>
+        {% else %}
+            <button type="submit"
+                    style="background:#198754;color:white;padding:9px 18px;border:0;border-radius:5px;cursor:pointer;">
+                Activate Test
+            </button>
+        {% endif %}
+    </form>
+</div>
+
+
+    <div class="info">
+
+        <div class="info-box">
+            <small>Department</small>
+            <strong>{{ test.category.category_name }}</strong>
+        </div>
+
+        <div class="info-box">
+            <small>Test Type</small>
+            <strong>{{ test.get_test_type_display }}</strong>
+        </div>
+
+        <div class="info-box">
+            <small>Sample Type</small>
+            <strong>{{ test.get_sample_type_display }}</strong>
+        </div>
+
+        <div class="info-box">
+            <small>Test Charge</small>
+            <strong>₹{{ test.test_charge }}</strong>
+        </div>
+
+        <div class="info-box">
+            <small>Test Code</small>
+            <strong>{{ test.test_code|default:"—" }}</strong>
+        </div>
+
+        <div class="info-box">
+            <small>Status</small>
+            <strong>
+                {% if test.is_active %}Active{% else %}Inactive{% endif %}
+            </strong>
+        </div>
+
+    </div>
+
+</div>
+
+
+<div class="card">
+
+    <h2>Test Parameters</h2>
+
+    {% if test.test_type == "PROFILE" %}
+
+    <table>
+        <thead>
+            <tr>
+                <th>Sr.</th>
+                <th>Parameter Name</th>
+                <th>Unit</th>
+                <th>Normal Range</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% for parameter in parameters %}
+            <tr>
+                <td>{{ forloop.counter }}</td>
+                <td><strong>{{ parameter.parameter_name }}</strong></td>
+                <td>{{ parameter.unit|default:"—" }}</td>
+                <td>{{ parameter.normal_range|default:"—" }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="4" class="empty">
+                    No parameters added for this profile.
+                </td>
+            </tr>
+            {% endfor %}
+
+        </tbody>
+    </table>
+
+    {% else %}
+
+    <p>This is a Single Test. No profile parameters are configured.</p>
+
+    {% endif %}
+
+</div>
+
+</div>
+
+</body>
+</html>

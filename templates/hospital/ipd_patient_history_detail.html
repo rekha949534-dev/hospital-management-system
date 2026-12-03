@@ -1,0 +1,154 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Patient IPD History Details</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f4f7fb;color:#263449}
+.topbar{background:#172554;color:white;padding:18px 25px;font-size:21px;font-weight:bold}
+.container{max-width:1250px;margin:25px auto;padding:0 15px}
+.nav{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+.nav a{background:#2563eb;color:white;text-decoration:none;padding:10px 15px;border-radius:6px;font-size:14px}
+.card{background:white;padding:22px;border-radius:12px;box-shadow:0 3px 15px #0000000d;margin-bottom:20px}
+h2{margin-top:0;color:#172554}
+.patient-info{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:15px}
+.info-box{background:#f8fafc;padding:13px;border-radius:7px}
+.info-box small{display:block;color:#64748b;margin-bottom:5px}
+.info-box strong{color:#172554}
+table{width:100%;border-collapse:collapse;min-width:850px}
+th,td{padding:12px;border-bottom:1px solid #e2e8f0;text-align:left;font-size:14px;vertical-align:top}
+th{background:#eff6ff;color:#172554}
+.table-wrap{overflow-x:auto}
+.status{padding:5px 9px;border-radius:15px;font-size:12px;background:#dcfce7;color:#166534}
+.discharged{background:#e2e8f0;color:#334155}
+.empty{text-align:center;padding:25px;color:#64748b}
+.transfer-list{margin:0;padding-left:18px}
+.transfer-list li{margin-bottom:8px}
+</style>
+</head>
+<body>
+
+<div class="topbar">IPD MANAGEMENT — PATIENT HISTORY DETAILS</div>
+
+<div class="container">
+    <div class="nav">
+        <a href="{% url 'ipd_patient_history' %}">Back to Patient History</a>
+        <a href="{% url 'ipd_dashboard' %}">IPD Dashboard</a>
+        <a href="{% url 'ipd_transfer_history' %}">Transfer History</a>
+    </div>
+
+    <div class="card">
+        <h2>Patient Information</h2>
+        <div class="patient-info">
+            <div class="info-box">
+                <small>Patient Code</small>
+                <strong>{{ patient.patient_code|default:"—" }}</strong>
+            </div>
+            <div class="info-box">
+                <small>Patient Name</small>
+                <strong>{{ patient.title }} {{ patient.patient_name }}</strong>
+            </div>
+            <div class="info-box">
+                <small>Age</small>
+                <strong>{{ patient.age|default:"—" }}</strong>
+            </div>
+            <div class="info-box">
+                <small>Gender</small>
+                <strong>{{ patient.gender|default:"—" }}</strong>
+            </div>
+            <div class="info-box">
+                <small>Phone</small>
+                <strong>{{ patient.phone|default:"—" }}</strong>
+            </div>
+            <div class="info-box">
+                <small>Blood Group</small>
+                <strong>{{ patient.blood_group|default:"—" }}</strong>
+            </div>
+            <div class="info-box">
+                <small>Address</small>
+                <strong>{{ patient.address|default:"—" }}</strong>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>IPD Admission History</h2>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Admission No.</th>
+                        <th>Admission Date</th>
+                        <th>Doctor</th>
+                        <th>Diagnosis</th>
+                        <th>Current / Last Bed</th>
+                        <th>Status</th>
+                        <th>Discharge Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for admission in admissions %}
+                    <tr>
+                        <td>{{ admission.admission_number }}</td>
+                        <td>{{ admission.admission_date|date:"d-m-Y h:i A" }}</td>
+                        <td>
+                            {% if admission.doctor %}
+                                {{ admission.doctor.doctor_name }}
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+                        <td>{{ admission.diagnosis|default:"—" }}</td>
+                        <td>
+                            {{ admission.bed.room.room_number }} /
+                            {{ admission.bed.bed_number }}
+                        </td>
+                        <td>
+                            {% if admission.status == "Admitted" %}
+                                <span class="status">Admitted</span>
+                            {% else %}
+                                <span class="status discharged">Discharged</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ admission.discharge_date|date:"d-m-Y h:i A"|default:"—" }}</td>
+                    </tr>
+
+                    {% if admission.bed_transfers.all %}
+                    <tr>
+                        <td colspan="7">
+                            <strong>Bed Transfer History:</strong>
+                            <ul class="transfer-list">
+                                {% for transfer in admission.bed_transfers.all %}
+                                <li>
+                                    {{ transfer.transfer_date|date:"d-m-Y h:i A" }} —
+                                    Room {{ transfer.old_bed.room.room_number }},
+                                    Bed {{ transfer.old_bed.bed_number }}
+                                    to
+                                    Room {{ transfer.new_bed.room.room_number }},
+                                    Bed {{ transfer.new_bed.bed_number }}
+                                    — {{ transfer.reason }}
+                                </li>
+                                {% empty %}
+                                <li>No bed transfers.</li>
+                                {% endfor %}
+                            </ul>
+                        </td>
+                    </tr>
+                    {% endif %}
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="empty">No IPD admission history found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body>
+</html>
+

@@ -1,0 +1,46 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Delete IPD Admission</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f4f7fb;color:#263449;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:15px}
+.card{background:white;width:100%;max-width:500px;padding:30px;border-radius:12px;box-shadow:0 5px 22px rgba(0,0,0,.09);text-align:center}
+.icon{font-size:48px;margin-bottom:12px}
+h2{color:#b91c1c;margin:0 0 15px}
+p{color:#475569;line-height:1.7}
+.info{background:#f8fafc;padding:14px;border-radius:8px;margin:18px 0;text-align:left}
+.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+.btn{padding:11px 20px;border:0;border-radius:7px;text-decoration:none;font-weight:bold;cursor:pointer;font-size:14px}
+.delete{background:#dc2626;color:white}
+.cancel{background:#64748b;color:white}
+</style>
+</head>
+<body>
+
+<div class="card">
+    <div class="icon">⚠️</div>
+    <h2>Delete IPD Admission?</h2>
+
+    <p>Are you sure you want to delete this admission record? This action cannot be undone.</p>
+
+    <div class="info">
+        <strong>Admission No:</strong> {{ admission.admission_number }}<br>
+        <strong>Patient:</strong> {{ admission.patient.patient_name }}<br>
+        <strong>Status:</strong> {{ admission.status }}
+    </div>
+
+    <form method="POST">
+        {% csrf_token %}
+        <div class="actions">
+            <button type="submit" class="btn delete">Yes, Delete</button>
+            <a href="{% url 'ipd_admission_detail' admission.id %}" class="btn cancel">Cancel</a>
+        </div>
+    </form>
+</div>
+
+</body>
+</html>

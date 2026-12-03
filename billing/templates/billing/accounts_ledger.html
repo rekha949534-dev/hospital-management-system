@@ -1,0 +1,469 @@
+
+{% extends "base.html" %}
+
+{% block title %}Accounts Ledger | Central Billing{% endblock %}
+
+{% block content %}
+
+<style>
+.ledger-page {
+    background: #f3f7fc;
+    min-height: 90vh;
+    padding: 25px;
+    color: #26384e;
+}
+.ledger-container {
+    max-width: 1550px;
+    margin: auto;
+}
+.ledger-header {
+    background: linear-gradient(120deg,#123b70,#2476c9);
+    color: white;
+    padding: 25px 30px;
+    border-radius: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    box-shadow: 0 5px 18px rgba(20,65,120,.15);
+}
+.ledger-header h2 {
+    margin: 0 0 7px;
+    font-weight: 800;
+}
+.ledger-header p {
+    margin: 0;
+    opacity: .9;
+}
+.ledger-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+.ledger-btn {
+    border: 0;
+    border-radius: 8px;
+    padding: 10px 17px;
+    font-weight: 700;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    cursor: pointer;
+}
+.ledger-btn-light {
+    background: white;
+    color: #174a83;
+}
+.ledger-btn-outline {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    color: #14558c;
+    background: #ffffff;
+    text-decoration: none;
+    padding: 11px 19px;
+    border: 1px solid #d7e8f8;
+    border-radius: 9px;
+    font-weight: 800;
+    font-size: 14px;
+    white-space: nowrap;
+    box-shadow: 0 3px 10px rgba(0,0,0,.12);
+    transition: all .2s ease;
+}
+
+.ledger-btn-outline:hover {
+    background: #eaf4ff;
+    color: #103f70;
+    transform: translateY(-2px);
+    text-decoration: none;
+}
+.ledger-summary {
+    display: grid;
+    grid-template-columns: repeat(4,minmax(180px,1fr));
+    gap: 16px;
+    margin: 22px 0;
+}
+.ledger-stat {
+    background: white;
+    border-radius: 13px;
+    padding: 19px;
+    box-shadow: 0 3px 13px rgba(30,60,100,.06);
+    border: 1px solid #e5edf7;
+}
+.ledger-stat small {
+    color: #718096;
+    font-weight: 700;
+}
+.ledger-stat h3 {
+    margin: 9px 0 0;
+    font-size: 24px;
+    font-weight: 800;
+}
+.ledger-stat.debit h3 { color: #dc3545; }
+.ledger-stat.credit h3 { color: #15945a; }
+.ledger-stat.balance h3 { color: #1768b2; }
+
+.ledger-filter {
+    background: white;
+    padding: 20px;
+    border-radius: 13px;
+    margin-bottom: 20px;
+    border: 1px solid #e5edf7;
+}
+.ledger-filter-grid {
+    display: grid;
+    grid-template-columns: repeat(5,minmax(140px,1fr));
+    gap: 13px;
+    align-items: end;
+}
+.ledger-filter label {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+.ledger-filter input,
+.ledger-filter select {
+    width: 100%;
+    padding: 10px 11px;
+    border: 1px solid #d7e1ee;
+    border-radius: 7px;
+    outline: none;
+    background: white;
+}
+.ledger-filter input:focus,
+.ledger-filter select:focus {
+    border-color: #2476c9;
+    box-shadow: 0 0 0 3px rgba(36,118,201,.1);
+}
+.ledger-filter-actions {
+    display: flex;
+    gap: 8px;
+}
+.ledger-filter-actions button {
+    background: #1768b2;
+    color: white;
+    border: 0;
+    border-radius: 7px;
+    padding: 10px 17px;
+    font-weight: 700;
+}
+.ledger-filter-actions a {
+    background: #edf3fa;
+    color: #34516f;
+    padding: 10px 15px;
+    border-radius: 7px;
+    text-decoration: none;
+    font-weight: 700;
+}
+.ledger-table-card {
+    background: white;
+    border-radius: 13px;
+    border: 1px solid #e5edf7;
+    overflow: hidden;
+    box-shadow: 0 3px 13px rgba(30,60,100,.05);
+}
+.ledger-table-heading {
+    padding: 18px 20px;
+    border-bottom: 1px solid #e8eef6;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+.ledger-table-heading h4 {
+    margin: 0;
+    font-weight: 800;
+}
+.ledger-table-wrap {
+    overflow-x: auto;
+}
+.ledger-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 1050px;
+}
+.ledger-table th {
+    background: #edf4fb;
+    color: #34516f;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: .4px;
+    padding: 13px 12px;
+    text-align: left;
+    white-space: nowrap;
+}
+.ledger-table td {
+    padding: 13px 12px;
+    border-bottom: 1px solid #edf1f6;
+    font-size: 13px;
+    vertical-align: middle;
+}
+.ledger-table tbody tr:hover {
+    background: #f8fbff;
+}
+.ledger-table .amount {
+    text-align: right;
+    font-weight: 700;
+    white-space: nowrap;
+}
+.ledger-debit { color: #dc3545; }
+.ledger-credit { color: #15945a; }
+.ledger-balance {
+    color: #1768b2;
+    font-weight: 800;
+}
+.ledger-department {
+    background: #eaf3ff;
+    color: #1768b2;
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 800;
+}
+.ledger-opening {
+    background: #fff9e8;
+    font-weight: 800;
+}
+.ledger-closing {
+    background: #edf6ff;
+    font-weight: 800;
+}
+.ledger-empty {
+    text-align: center;
+    padding: 45px 15px !important;
+    color: #718096;
+}
+.ledger-print-footer {
+    display: none;
+}
+@media(max-width:1000px) {
+    .ledger-summary { grid-template-columns: repeat(2,1fr); }
+    .ledger-filter-grid { grid-template-columns: repeat(2,1fr); }
+}
+@media(max-width:550px) {
+    .ledger-page { padding: 12px; }
+    .ledger-summary { grid-template-columns: 1fr; }
+    .ledger-filter-grid { grid-template-columns: 1fr; }
+    .ledger-header { padding: 20px; }
+}
+@media print {
+    body { background: white !important; }
+    .ledger-page { padding: 0; background: white; }
+    .ledger-header {
+        background: white !important;
+        color: #123b70 !important;
+        box-shadow: none;
+        border: 1px solid #ccd7e5;
+    }
+    .ledger-actions,
+    .ledger-filter,
+    .no-print {
+        display: none !important;
+    }
+    .ledger-summary { grid-template-columns: repeat(4,1fr); }
+    .ledger-stat { box-shadow: none; }
+    .ledger-table-card { box-shadow: none; }
+    .ledger-table { min-width: 0; }
+    .ledger-table th,
+    .ledger-table td { padding: 7px 5px; font-size: 10px; }
+    .ledger-print-footer {
+        display: block;
+        margin-top: 20px;
+        text-align: right;
+        font-size: 11px;
+    }
+}
+</style>
+
+<div class="ledger-page">
+<div class="ledger-container">
+
+    <div class="ledger-header">
+        <div>
+            <h2><i class="fas fa-book"></i> Accounts Ledger</h2>
+            <p>Central billing debit, credit and running balance statement</p>
+        </div>
+
+        <div class="ledger-actions">
+            <a href="{% url 'billing:dashboard' %}"
+   class="ledger-btn ledger-btn-outline"
+   onclick="
+       if (
+           document.referrer &&
+           new URL(document.referrer).origin === window.location.origin
+       ) {
+           event.preventDefault();
+           window.history.back();
+       }
+   ">
+    <i class="fas fa-arrow-left"></i> Back
+</a>
+            <button type="button" onclick="window.print()"
+                    class="ledger-btn ledger-btn-light">
+                <i class="fas fa-print"></i> Print Ledger
+            </button>
+        </div>
+    </div>
+
+    <div class="ledger-summary">
+        <div class="ledger-stat">
+            <small>Opening Balance</small>
+            <h3>₹{{ opening_balance|floatformat:2 }}</h3>
+        </div>
+
+        <div class="ledger-stat debit">
+            <small>Total Debit</small>
+            <h3>₹{{ total_debit|floatformat:2 }}</h3>
+        </div>
+
+        <div class="ledger-stat credit">
+            <small>Total Credit</small>
+            <h3>₹{{ total_credit|floatformat:2 }}</h3>
+        </div>
+
+        <div class="ledger-stat balance">
+            <small>Closing Balance</small>
+            <h3>₹{{ closing_balance|floatformat:2 }}</h3>
+        </div>
+    </div>
+
+    <div class="ledger-filter">
+        <form method="get">
+            <div class="ledger-filter-grid">
+
+                <div>
+                    <label>Start Date</label>
+                    <input type="date" name="start_date"
+                           value="{{ start_date }}">
+                </div>
+
+                <div>
+                    <label>End Date</label>
+                    <input type="date" name="end_date"
+                           value="{{ end_date }}">
+                </div>
+
+                <div>
+                    <label>Department</label>
+                    <select name="department">
+                        <option value="">All Departments</option>
+                        <option value="hospital" {% if department == "hospital" %}selected{% endif %}>Hospital</option>
+                        <option value="pathology" {% if department == "pathology" %}selected{% endif %}>Pathology</option>
+                        <option value="radiology" {% if department == "radiology" %}selected{% endif %}>Radiology</option>
+                        <option value="pharmacy" {% if department == "pharmacy" %}selected{% endif %}>Pharmacy</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label>Search</label>
+                    <input type="text" name="search"
+                           value="{{ search }}"
+                           placeholder="Patient / Bill No.">
+                </div>
+
+                <div class="ledger-filter-actions">
+                    <button type="submit">
+                        <i class="fas fa-filter"></i> Filter
+                    </button>
+                    <a href="{% url 'billing:accounts_ledger' %}">Reset</a>
+                </div>
+
+            </div>
+        </form>
+    </div>
+
+    <div class="ledger-table-card">
+        <div class="ledger-table-heading">
+            <h4><i class="fas fa-list-alt"></i> Transaction Statement</h4>
+            <span style="color:#718096;font-size:13px;">
+                {{ entries|length }} transactions
+            </span>
+        </div>
+
+        <div class="ledger-table-wrap">
+            <table class="ledger-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Department</th>
+                        <th>Patient</th>
+                        <th>Reference</th>
+                        <th>Description</th>
+                        <th style="text-align:right;">Debit (₹)</th>
+                        <th style="text-align:right;">Credit (₹)</th>
+                        <th style="text-align:right;">Balance (₹)</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr class="ledger-opening">
+                        <td colspan="7">Opening Balance</td>
+                        <td class="amount ledger-balance">
+                            ₹{{ opening_balance|floatformat:2 }}
+                        </td>
+                    </tr>
+
+                    {% for entry in entries %}
+                    <tr>
+                        <td>{{ entry.date|date:"d-m-Y" }}</td>
+                        <td>
+                            <span class="ledger-department">
+                                {{ entry.department }}
+                            </span>
+                        </td>
+                        <td>{{ entry.patient }}</td>
+                        <td><strong>{{ entry.reference }}</strong></td>
+                        <td>{{ entry.description }}</td>
+                        <td class="amount ledger-debit">
+                            {% if entry.debit %}
+                                {{ entry.debit|floatformat:2 }}
+                            {% else %}—{% endif %}
+                        </td>
+                        <td class="amount ledger-credit">
+                            {% if entry.credit %}
+                                {{ entry.credit|floatformat:2 }}
+                            {% else %}—{% endif %}
+                        </td>
+                        <td class="amount ledger-balance">
+                            {{ entry.balance|floatformat:2 }}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" class="ledger-empty">
+                            <i class="fas fa-inbox fa-2x"></i>
+                            <p>No ledger transactions found.</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+
+                    <tr class="ledger-closing">
+                        <td colspan="5">Period Total</td>
+                        <td class="amount ledger-debit">
+                            ₹{{ total_debit|floatformat:2 }}
+                        </td>
+                        <td class="amount ledger-credit">
+                            ₹{{ total_credit|floatformat:2 }}
+                        </td>
+                        <td class="amount ledger-balance">
+                            ₹{{ closing_balance|floatformat:2 }}
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="ledger-print-footer">
+        Generated on: {% now "d-m-Y h:i A" %}
+    </div>
+
+</div>
+</div>
+
+{% endblock %}

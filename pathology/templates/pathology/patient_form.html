@@ -1,0 +1,303 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+.patient-page{max-width:1200px;margin:20px auto;padding:22px;background:#f5f8fc;border-radius:12px}
+.patient-header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.patient-header h2{margin:0;color:#183b63}
+.registration-options{display:flex;gap:12px;flex-wrap:wrap;background:white;padding:15px;border-radius:10px;margin-bottom:18px}
+.option-btn,.btn{display:inline-block;padding:11px 18px;border-radius:7px;text-decoration:none;font-weight:600;border:0;cursor:pointer}
+.option-opd{background:#087bce;color:white}.option-new{background:#087b5b;color:white}
+.form-card{background:white;padding:22px;border-radius:10px;margin-bottom:18px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.form-card h3{color:#1769aa;font-size:18px;border-bottom:1px solid #e5edf5;padding-bottom:12px;margin:0 0 18px}
+.form-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.field label{display:block;font-weight:600;color:#34465a;margin-bottom:7px}
+.field input,.field select,.field textarea,.filter-input{width:100%;padding:10px 12px;border:1px solid #cbd5e1;border-radius:6px;box-sizing:border-box}
+.field textarea{min-height:75px}
+.field-full{grid-column:1/-1}
+.selected-patient{background:#e8f5ff;border:1px solid #9acdf3;padding:13px 16px;border-radius:8px;margin-bottom:18px;color:#17466c}
+.test-filters{display:grid;grid-template-columns:2fr 1fr;gap:12px;margin-bottom:15px}
+.test-list{border:1px solid #dbe4ee;border-radius:8px;overflow:auto;max-height:400px}
+.test-row{display:grid;grid-template-columns:35px 1fr 120px 110px;gap:10px;align-items:center;padding:12px;border-bottom:1px solid #edf1f5}
+.test-row:last-child{border-bottom:0}
+.test-row:hover{background:#f5faff}
+.test-name{font-weight:700;color:#263e58}
+.test-meta{font-size:12px;color:#64748b;margin-top:4px}
+.test-price{text-align:right;font-weight:700;color:#087b5b}
+.type-badge{font-size:11px;background:#e8f1ff;color:#245a96;padding:4px 7px;border-radius:5px}
+.summary-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.summary-box{background:#f1f6fb;padding:14px;border-radius:8px}
+.summary-box label{display:block;color:#526579;font-size:13px;margin-bottom:7px}
+.summary-box strong{font-size:20px;color:#183b63}
+.summary-box input,.summary-box select{width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:6px;box-sizing:border-box}
+.net-box{background:#e7f8ef}
+.net-box strong{color:#087b5b}
+.form-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
+.btn-save{background:#087bce;color:white}.btn-back{background:#64748b;color:white}
+.errorlist{color:#dc2626;margin:5px 0;padding-left:18px}
+.error-message{color:#b91c1c;font-weight:600;margin:10px 0}
+@media(max-width:800px){.form-grid{grid-template-columns:repeat(2,1fr)}.summary-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:550px){.form-grid,.summary-grid,.test-filters{grid-template-columns:1fr}.test-row{grid-template-columns:28px 1fr 75px}.test-price{grid-column:2;text-align:left}.patient-page{padding:12px}.form-card{padding:15px}}
+</style>
+
+<div class="patient-page">
+
+    <div class="patient-header">
+        <h2>Pathology Patient Registration</h2>
+        <a href="{% url 'pathology_dashboard' %}" class="btn btn-back">← Pathology Dashboard</a>
+    </div>
+
+    <div class="registration-options">
+        <a href="{% url 'pathology_opd_patient_list' %}" class="option-btn option-opd">Hospital OPD Patient</a>
+        <a href="{% url 'pathology_patient_add' %}" class="option-btn option-new">+ New Patient</a>
+    </div>
+
+    {% if hospital_patient %}
+    <div class="selected-patient">
+        <strong>Hospital OPD Patient Selected</strong>
+        <div>Patient ID: {{ hospital_patient.patient_code }}</div>
+        <div>Patient Name: {{ hospital_patient.title }} {{ hospital_patient.patient_name }}</div>
+        <div>Mobile: {{ hospital_patient.phone }}</div>
+        <small>Patient information has been filled from Hospital records. Please verify before saving.</small>
+    </div>
+    {% endif %}
+
+    <form method="POST" id="registrationForm">
+        {% csrf_token %}
+
+        {% if hospital_patient %}
+        <input type="hidden" name="hospital_patient_id" value="{{ hospital_patient.id }}">
+        {% endif %}
+
+        <div class="form-card">
+            <h3>Personal Information</h3>
+            <div class="form-grid">
+                {% for field in form %}
+                    {% if field.name == "title" or field.name == "patient_name" or field.name == "guardian_relation" or field.name == "guardian_name" or field.name == "date_of_birth" or field.name == "age" or field.name == "gender" %}
+                    <div class="field">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {{ field.errors }}
+                    </div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="form-card">
+            <h3>Contact Information</h3>
+            <div class="form-grid">
+                {% for field in form %}
+                    {% if field.name == "phone" or field.name == "email" or field.name == "address" %}
+                    <div class="field {% if field.name == 'address' %}field-full{% endif %}">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {{ field.errors }}
+                    </div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="form-card">
+            <h3>Medical Information</h3>
+            <div class="form-grid">
+                <div class="field">
+                    <label for="{{ form.hospital_referred_doctor.id_for_label }}">Referred Doctor</label>
+                    {{ form.hospital_referred_doctor }}
+                    {{ form.hospital_referred_doctor.errors }}
+                </div>
+            </div>
+        </div>
+
+        <div class="form-card">
+            <h3>Select Laboratory Tests</h3>
+
+            <div class="test-filters">
+                <input type="text" id="testSearch" class="filter-input" placeholder="Search test name or code...">
+                <select id="departmentFilter" class="filter-input">
+                    <option value="">All Departments</option>
+                    {% for category in available_tests %}
+                        {% ifchanged category.category_id %}
+                        <option value="{{ category.category.category_name|lower }}">{{ category.category.category_name }}</option>
+                        {% endifchanged %}
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="test-list" id="testList">
+                {% for test in available_tests %}
+                <label class="test-row"
+                       data-name="{{ test.test_name|lower }}"
+                       data-code="{{ test.test_code|lower }}"
+                       data-category="{{ test.category.category_name|lower }}">
+                    <input type="checkbox"
+                           name="selected_tests"
+                           value="{{ test.id }}"
+                           class="test-checkbox"
+                           data-charge="{{ test.test_charge }}"
+                           {% if test.id|stringformat:"s" in selected_test_ids %}checked{% endif %}>
+
+                    <span>
+                        <span class="test-name">{{ test.test_name }}</span>
+                        <span class="test-meta">
+                            {{ test.category.category_name }}
+                            {% if test.test_code %} | {{ test.test_code }}{% endif %}
+                            | {{ test.get_sample_type_display }}
+                        </span>
+                    </span>
+
+                    <span>
+                        {% if test.test_type == "PROFILE" %}
+                        <span class="type-badge">Profile</span>
+                        {% else %}
+                        <span class="type-badge">Single Test</span>
+                        {% endif %}
+                    </span>
+
+                    <span class="test-price">₹{{ test.test_charge }}</span>
+                </label>
+                {% empty %}
+                <p style="padding:15px">No active tests available. Please add tests in Test Catalogue.</p>
+                {% endfor %}
+            </div>
+
+            <p id="selectedCount" style="font-weight:600;color:#087b5b;margin-top:12px">0 Tests Selected</p>
+        </div>
+
+        <div class="form-card">
+            <h3>Billing & Payment</h3>
+
+            <div class="summary-grid">
+                <div class="summary-box">
+                    <label>Total Amount (₹)</label>
+                    <strong id="totalAmount">0.00</strong>
+                </div>
+
+                <div class="summary-box">
+                    <label for="discount">Discount (₹)</label>
+                    <input type="number" name="discount" id="discount" min="0" step="0.01" value="{{ request.POST.discount|default:'0' }}">
+                </div>
+
+                <div class="summary-box net-box">
+                    <label>Net Amount (₹)</label>
+                    <strong id="netAmount">0.00</strong>
+                </div>
+
+                <div class="summary-box">
+                    <label for="paidAmount">Paid Amount (₹)</label>
+                    <input type="number" name="paid_amount" id="paidAmount" min="0" step="0.01" value="{{ request.POST.paid_amount|default:'0' }}">
+                </div>
+
+                <div class="summary-box">
+                    <label>Due Amount (₹)</label>
+                    <strong id="dueAmount">0.00</strong>
+                </div>
+
+                <div class="summary-box">
+                    <label for="paymentMethod">Payment Method</label>
+                    <select name="payment_method" id="paymentMethod">
+                        <option value="Cash">Cash</option>
+                        <option value="UPI">UPI</option>
+                        <option value="Card">Card</option>
+                        <option value="Bank Transfer">Bank Transfer</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+
+                <div class="summary-box" style="grid-column:span 2">
+                    <label for="transactionId">Transaction ID (if applicable)</label>
+                    <input type="text" name="transaction_id" id="transactionId" placeholder="UPI / Card transaction ID">
+                </div>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <a href="{% url 'pathology_patient_list' %}" class="btn btn-back">Cancel</a>
+            <button type="submit" class="btn btn-save">Save Patient & Create Receipt</button>
+        </div>
+
+    </form>
+</div>
+
+<script>
+const checkboxes = document.querySelectorAll(".test-checkbox");
+const totalElement = document.getElementById("totalAmount");
+const netElement = document.getElementById("netAmount");
+const dueElement = document.getElementById("dueAmount");
+const discountInput = document.getElementById("discount");
+const paidInput = document.getElementById("paidAmount");
+
+function updateBill() {
+    let total = 0;
+    let count = 0;
+
+    checkboxes.forEach(box => {
+        if (box.checked) {
+            total += parseFloat(box.dataset.charge || 0);
+            count++;
+        }
+    });
+
+    let discount = parseFloat(discountInput.value || 0);
+    let paid = parseFloat(paidInput.value || 0);
+
+    if (discount < 0) discount = 0;
+    if (discount > total) discount = total;
+
+    let net = total - discount;
+    let due = net - paid;
+
+    totalElement.textContent = total.toFixed(2);
+    netElement.textContent = net.toFixed(2);
+    dueElement.textContent = due.toFixed(2);
+    document.getElementById("selectedCount").textContent = count + " Tests Selected";
+}
+
+checkboxes.forEach(box => box.addEventListener("change", updateBill));
+discountInput.addEventListener("input", updateBill);
+paidInput.addEventListener("input", updateBill);
+
+document.getElementById("testSearch").addEventListener("input", function() {
+    const search = this.value.toLowerCase();
+
+    document.querySelectorAll(".test-row").forEach(row => {
+        const match = row.dataset.name.includes(search) || row.dataset.code.includes(search);
+        row.style.display = match ? "grid" : "none";
+    });
+});
+
+document.getElementById("departmentFilter").addEventListener("change", function() {
+    const category = this.value;
+
+    document.querySelectorAll(".test-row").forEach(row => {
+        const match = !category || row.dataset.category === category;
+        row.style.display = match ? "grid" : "none";
+    });
+});
+
+document.getElementById("registrationForm").addEventListener("submit", function(event) {
+    const selected = document.querySelectorAll(".test-checkbox:checked").length;
+
+    if (selected === 0) {
+        event.preventDefault();
+        alert("Please select at least one laboratory test.");
+        return;
+    }
+
+    const total = parseFloat(totalElement.textContent);
+    const discount = parseFloat(discountInput.value || 0);
+    const paid = parseFloat(paidInput.value || 0);
+
+    if (discount < 0 || discount > total || paid < 0 || paid > (total - discount)) {
+        event.preventDefault();
+        alert("Please check Discount and Paid Amount.");
+    }
+});
+
+updateBill();
+</script>
+
+{% endblock %}

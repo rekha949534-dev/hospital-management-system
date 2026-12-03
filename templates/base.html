@@ -1,0 +1,88 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Hospital Management System{% endblock %}</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        header {
+            background: #123b70;
+            color: white;
+            padding: 17px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        header h2 {
+            margin: 0;
+            font-size: 21px;
+        }
+
+        header a {
+            color: white;
+            text-decoration: none;
+            background: #dc2626;
+            padding: 9px 16px;
+            border-radius: 6px;
+        }
+
+        main {
+            min-height: calc(100vh - 125px);
+            padding: 20px;
+        }
+
+        footer {
+            background: #123b70;
+            color: white;
+            text-align: center;
+            padding: 15px;
+        }
+
+        @media(max-width:600px) {
+            header { padding: 15px; }
+            main { padding: 12px; }
+        }
+    </style>
+
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+
+<header>
+    <h2>HOSPITAL MANAGEMENT SYSTEM</h2>
+    <a href="{% url 'logout' %}">Logout</a>
+</header>
+
+<main>
+    {% if messages %}
+        {% for message in messages %}
+            <div style="padding:12px;margin:10px 0;background:#dbeafe;border-radius:6px;">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    {% block content %}{% endblock %}
+</main>
+
+<footer>
+    Hospital Management System
+</footer>
+
+</body>
+</html>

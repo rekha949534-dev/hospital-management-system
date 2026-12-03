@@ -1,0 +1,318 @@
+
+{% extends "base.html" %}
+
+{% block title %}Radiology Test Details{% endblock %}
+
+{% block content %}
+
+<style>
+    .detail-page {
+        max-width: 1100px;
+        margin: 25px auto;
+        padding: 0 15px 35px;
+    }
+
+    .detail-banner {
+        background: linear-gradient(120deg, #123c69, #1976d2);
+        color: white;
+        padding: 28px 30px;
+        border-radius: 16px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        box-shadow: 0 8px 22px rgba(25,118,210,.18);
+    }
+
+    .detail-banner h2 {
+        margin: 0 0 7px;
+        font-size: 25px;
+        font-weight: 700;
+    }
+
+    .detail-banner p {
+        margin: 0;
+        font-size: 14px;
+        opacity: .88;
+    }
+
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 9px 16px;
+        border-radius: 30px;
+        font-size: 13px;
+        font-weight: 700;
+        background: white;
+    }
+
+    .status-active {
+        color: #15803d;
+    }
+
+    .status-inactive {
+        color: #dc2626;
+    }
+
+    .detail-card {
+        background: white;
+        border: 1px solid #e8edf4;
+        border-radius: 16px;
+        padding: 27px;
+        margin-top: 23px;
+        box-shadow: 0 5px 22px rgba(30,50,80,.06);
+    }
+
+    .section-heading {
+        color: #183b60;
+        font-size: 17px;
+        font-weight: 700;
+        padding-bottom: 14px;
+        border-bottom: 1px solid #e8edf4;
+        margin-bottom: 22px;
+    }
+
+    .detail-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 17px;
+    }
+
+    .detail-item {
+        background: #f7faff;
+        border: 1px solid #e8eff8;
+        border-radius: 11px;
+        padding: 16px;
+        min-width: 0;
+    }
+
+    .detail-item small {
+        display: block;
+        color: #718096;
+        font-size: 12px;
+        font-weight: 650;
+        margin-bottom: 8px;
+    }
+
+    .detail-item strong {
+        color: #263b53;
+        font-size: 14px;
+        font-weight: 650;
+        overflow-wrap: anywhere;
+    }
+
+    .detail-item.full-width {
+        grid-column: 1 / -1;
+    }
+
+    .detail-text {
+        line-height: 1.7;
+        white-space: normal;
+    }
+
+    .detail-actions {
+        display: flex;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 25px;
+        padding-top: 22px;
+        border-top: 1px solid #e8edf4;
+    }
+
+    .detail-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 11px 20px;
+        border-radius: 9px;
+        font-size: 14px;
+        font-weight: 650;
+        text-decoration: none;
+        transition: .2s;
+    }
+
+    .back-btn {
+        background: #edf1f5;
+        color: #43546a;
+    }
+
+    .edit-btn {
+        background: linear-gradient(120deg, #1267bd, #2188e5);
+        color: white;
+        box-shadow: 0 4px 10px rgba(25,118,210,.18);
+    }
+
+    .detail-btn:hover {
+        transform: translateY(-2px);
+    }
+
+    .back-btn:hover {
+        color: #24364b;
+        background: #dfe6ee;
+    }
+
+    .edit-btn:hover {
+        color: white;
+    }
+
+    @media(max-width:650px) {
+        .detail-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .detail-item.full-width {
+            grid-column: span 1;
+        }
+
+        .detail-card {
+            padding: 18px;
+        }
+
+        .detail-banner {
+            padding: 22px;
+        }
+
+        .detail-actions {
+            flex-direction: column;
+        }
+
+        .detail-btn {
+            width: 100%;
+            box-sizing: border-box;
+        }
+    }
+</style>
+
+<div class="detail-page">
+
+    <div class="detail-banner">
+
+        <div>
+            <h2>🩻 Radiology Test Details</h2>
+            <p>Complete information about the selected imaging test</p>
+        </div>
+
+        {% if test.is_active %}
+            <span class="status-badge status-active">
+                ● Active
+            </span>
+        {% else %}
+            <span class="status-badge status-inactive">
+                ● Inactive
+            </span>
+        {% endif %}
+
+    </div>
+
+    <div class="detail-card">
+
+        <div class="section-heading">
+            📋 Basic Test Information
+        </div>
+
+        <div class="detail-grid">
+
+            <div class="detail-item">
+                <small>🔖 Test Code</small>
+                <strong>{{ test.test_code|default:"-" }}</strong>
+            </div>
+
+            <div class="detail-item">
+                <small>🩻 Test Name</small>
+                <strong>{{ test.test_name|default:"-" }}</strong>
+            </div>
+
+            <div class="detail-item">
+                <small>🔬 Modality</small>
+                <strong>{{ test.get_modality_display|default:"-" }}</strong>
+            </div>
+
+            <div class="detail-item">
+                <small>🧍 Body Part</small>
+                <strong>{{ test.body_part|default:"-" }}</strong>
+            </div>
+
+            <div class="detail-item">
+                <small>🏥 Department</small>
+                <strong>{{ test.department|default:"-" }}</strong>
+            </div>
+
+            <div class="detail-item">
+                <small>💰 Test Charge</small>
+                <strong>₹ {{ test.charge|default:"0" }}</strong>
+            </div>
+
+            <div class="detail-item">
+                <small>⏱ Estimated Duration</small>
+                <strong>{{ test.estimated_duration|default:"-" }}{% if test.estimated_duration %} Minutes{% endif %}</strong>
+            </div>
+
+            <div class="detail-item">
+                <small>⚙ Test Status</small>
+                <strong>
+                    {% if test.is_active %}
+                        Active
+                    {% else %}
+                        Inactive
+                    {% endif %}
+                </strong>
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="detail-card">
+
+        <div class="section-heading">
+            📝 Clinical Instructions & Report Information
+        </div>
+
+        <div class="detail-grid">
+
+            <div class="detail-item full-width">
+                <small>📌 Instructions</small>
+                <strong class="detail-text">
+                    {{ test.instructions|default:"No instructions added."|linebreaksbr }}
+                </strong>
+            </div>
+
+            <div class="detail-item full-width">
+                <small>🧾 Patient Preparation</small>
+                <strong class="detail-text">
+                    {{ test.preparation|default:"No preparation details added."|linebreaksbr }}
+                </strong>
+            </div>
+
+            <div class="detail-item full-width">
+                <small>📄 Report Template</small>
+                <strong class="detail-text">
+                    {{ test.report_template|default:"No report template added."|linebreaksbr }}
+                </strong>
+            </div>
+
+        </div>
+
+        <div class="detail-actions">
+
+            <a href="{% url 'radiology:test_list' %}"
+               class="detail-btn back-btn">
+                ← Back to Catalogue
+            </a>
+
+            <a href="{% url 'radiology:test_edit' test.pk %}"
+               class="detail-btn edit-btn">
+                ✏ Edit Test
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

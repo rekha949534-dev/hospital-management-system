@@ -1,0 +1,399 @@
+
+{% extends "base.html" %}
+{% block title %}Blood Stock Management{% endblock %}
+
+{% block content %}
+
+<style>
+.stock-page {
+    background: #f4f6fa;
+    min-height: 85vh;
+    padding: 22px 15px;
+}
+.stock-container {
+    max-width: 1400px;
+    margin: auto;
+}
+.stock-header {
+    background: linear-gradient(110deg,#7f1d1d,#dc2626);
+    padding: 23px 27px;
+    color: white;
+    border-radius: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+.stock-header h3 {
+    font-weight: 800;
+    margin: 0 0 5px;
+}
+.stock-header p {
+    margin: 0;
+    color: #ffe4e4;
+    font-size: 13px;
+}
+.stock-header .new-btn {
+    background: white;
+    color: #991b1b;
+    border-radius: 7px;
+    padding: 10px 16px;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 13px;
+}
+.stock-header .new-btn:hover {
+    background: #fff0f0;
+}
+.stock-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(155px,1fr));
+    gap: 14px;
+    margin: 22px 0;
+}
+.stock-stat {
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 11px;
+    padding: 17px;
+    box-shadow: 0 3px 10px #00000008;
+}
+.stock-stat-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.stock-stat-icon {
+    width: 42px;
+    height: 42px;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    font-size: 20px;
+    background: #fff0f0;
+    color: #b91c1c;
+}
+.stock-stat small {
+    color: #737987;
+    font-size: 12px;
+    font-weight: 600;
+}
+.stock-stat h3 {
+    font-size: 27px;
+    font-weight: 800;
+    margin: 10px 0 0;
+    color: #252b38;
+}
+.stock-stat.available .stock-stat-icon {background:#dcfce7;color:#15803d}
+.stock-stat.quarantine .stock-stat-icon {background:#fef3c7;color:#b45309}
+.stock-stat.rejected .stock-stat-icon {background:#fee2e2;color:#b91c1c}
+.stock-stat.expired .stock-stat-icon {background:#f3e8ff;color:#7e22ce}
+.stock-stat.issued .stock-stat-icon {background:#dbeafe;color:#1d4ed8}
+
+.stock-panel {
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 11px;
+    padding: 20px;
+    box-shadow: 0 3px 10px #00000008;
+}
+.stock-panel-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 17px;
+}
+.stock-panel-heading h5 {
+    font-weight: 750;
+    color: #252b38;
+    margin: 0;
+}
+.stock-report-btn {
+    border: 1px solid #b91c1c;
+    color: #b91c1c;
+    background: white;
+    padding: 8px 13px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 700;
+}
+.stock-report-btn:hover {
+    background: #fff0f0;
+    color: #991b1b;
+    text-decoration: none;
+}
+.stock-table-wrap {
+    overflow-x: auto;
+}
+.stock-table {
+    width: 100%;
+    min-width: 1050px;
+    border-collapse: collapse;
+}
+.stock-table th {
+    background: #fff5f5;
+    color: #7f1d1d;
+    font-size: 12px;
+    font-weight: 750;
+    padding: 13px 11px;
+    text-align: left;
+    white-space: nowrap;
+}
+.stock-table td {
+    padding: 12px 11px;
+    border-bottom: 1px solid #eee;
+    font-size: 12px;
+    color: #374151;
+    vertical-align: middle;
+}
+.stock-table tr:hover {
+    background: #fffafa;
+}
+.stock-code {
+    font-weight: 750;
+    color: #991b1b;
+}
+.stock-status {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 750;
+    background: #f3f4f6;
+    color: #444;
+}
+.stock-status.available {background:#dcfce7;color:#166534}
+.stock-status.quarantine {background:#fef3c7;color:#92400e}
+.stock-status.rejected {background:#fee2e2;color:#991b1b}
+.stock-status.issued {background:#dbeafe;color:#1e40af}
+.stock-action {
+    display: inline-block;
+    background: #eff6ff;
+    color: #1d4ed8;
+    padding: 7px 11px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 11px;
+    white-space: nowrap;
+}
+.stock-action:hover {
+    background: #dbeafe;
+    color: #1e40af;
+    text-decoration: none;
+}
+.stock-empty {
+    text-align: center;
+    padding: 45px 15px !important;
+    color: #888 !important;
+}
+.stock-empty-icon {
+    display: block;
+    font-size: 35px;
+    margin-bottom: 10px;
+}
+.stock-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 20px;
+}
+.stock-back {
+    background: #fff;
+    border: 1px solid #d1d5db;
+    color: #374151;
+    padding: 9px 16px;
+    border-radius: 7px;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 700;
+}
+.stock-back:hover {
+    background: #f3f4f6;
+    color: #111;
+    text-decoration: none;
+}
+@media(max-width:600px) {
+    .stock-page {padding:10px}
+    .stock-header {padding:19px}
+    .stock-panel {padding:12px}
+}
+</style>
+
+<div class="stock-page">
+<div class="stock-container">
+
+    <!-- PAGE HEADER -->
+    <div class="stock-header">
+        <div>
+            <h3><i class="fas fa-snowflake"></i> Blood Stock Management</h3>
+            <p>Blood inventory, availability and unit status management</p>
+        </div>
+
+        <a href="{% url 'bloodbank:blood_collection' %}" class="new-btn">
+            <i class="fas fa-plus-circle"></i> New Collection
+        </a>
+    </div>
+
+    <!-- STOCK SUMMARY -->
+    <div class="stock-stats">
+
+        <div class="stock-stat">
+            <div class="stock-stat-top">
+                <small>Total Units</small>
+                <div class="stock-stat-icon"><i class="fas fa-tint"></i></div>
+            </div>
+            <h3>{{ total_units }}</h3>
+        </div>
+
+        <div class="stock-stat available">
+            <div class="stock-stat-top">
+                <small>Available</small>
+                <div class="stock-stat-icon"><i class="fas fa-check-circle"></i></div>
+            </div>
+            <h3>{{ available_count }}</h3>
+        </div>
+
+        <div class="stock-stat quarantine">
+            <div class="stock-stat-top">
+                <small>Quarantine</small>
+                <div class="stock-stat-icon"><i class="fas fa-clock"></i></div>
+            </div>
+            <h3>{{ quarantine_count }}</h3>
+        </div>
+
+        <div class="stock-stat rejected">
+            <div class="stock-stat-top">
+                <small>Rejected</small>
+                <div class="stock-stat-icon"><i class="fas fa-times-circle"></i></div>
+            </div>
+            <h3>{{ rejected_count }}</h3>
+        </div>
+
+        <div class="stock-stat expired">
+            <div class="stock-stat-top">
+                <small>Expired</small>
+                <div class="stock-stat-icon"><i class="fas fa-calendar-times"></i></div>
+            </div>
+            <h3>{{ expired_count }}</h3>
+        </div>
+
+        <div class="stock-stat issued">
+            <div class="stock-stat-top">
+                <small>Issued</small>
+                <div class="stock-stat-icon"><i class="fas fa-share-square"></i></div>
+            </div>
+            <h3>{{ issued_count }}</h3>
+        </div>
+
+    </div>
+
+    <!-- BLOOD UNIT TABLE -->
+    <div class="stock-panel">
+
+        <div class="stock-panel-heading">
+            <h5><i class="fas fa-list-alt text-danger"></i> Blood Unit Register</h5>
+
+            <a href="{% url 'bloodbank:stock_reports' %}" class="stock-report-btn">
+                <i class="fas fa-chart-bar"></i> Stock Reports
+            </a>
+        </div>
+
+        <div class="stock-table-wrap">
+            <table class="stock-table">
+
+                <thead>
+                    <tr>
+                        <th>Collection No.</th>
+                        <th>Bag No.</th>
+                        <th>Donor Details</th>
+                        <th>Component</th>
+                        <th>Volume</th>
+                        <th>Collection Date</th>
+                        <th>Expiry Date</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                {% for unit in units %}
+                    <tr>
+
+                        <td class="stock-code">
+                            {{ unit.collection_no }}
+                        </td>
+
+                        <td>
+                            <strong>{{ unit.bag_no }}</strong>
+                        </td>
+
+                        <td>
+                            <strong>{{ unit.donor.donor_name }}</strong><br>
+                            <small class="text-muted">{{ unit.donor.donor_code }}</small>
+                        </td>
+
+                        <td>{{ unit.component }}</td>
+
+                        <td>{{ unit.volume_ml }} ml</td>
+
+                        <td>{{ unit.collection_date|date:"d-m-Y" }}</td>
+
+                        <td>{{ unit.expiry_date|date:"d-m-Y" }}</td>
+
+                        <td>
+                            {% if unit.expiry_date < today %}
+                                <span class="stock-status expired">Expired</span>
+                            {% elif unit.status == "Available" %}
+                                <span class="stock-status available">Available</span>
+                            {% elif unit.status == "Quarantine" %}
+                                <span class="stock-status quarantine">Quarantine</span>
+                            {% elif unit.status == "Rejected" %}
+                                <span class="stock-status rejected">Rejected</span>
+                            {% elif unit.status == "Issued" %}
+                                <span class="stock-status issued">Issued</span>
+                            {% else %}
+                                <span class="stock-status">{{ unit.status }}</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <a href="{% url 'bloodbank:blood_screening' unit.id %}" class="stock-action">
+                                <i class="fas fa-vials"></i> Screening
+                            </a>
+                        </td>
+
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="9" class="stock-empty">
+                            <span class="stock-empty-icon">🩸</span>
+                            <strong>No Blood Collection Records Found</strong><br>
+                            <small>Click New Collection to register a blood unit.</small>
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+
+            </table>
+        </div>
+    </div>
+
+    <!-- FOOTER BUTTONS -->
+    <div class="stock-footer">
+        <a href="{% url 'bloodbank:dashboard' %}" class="stock-back">
+            <i class="fas fa-arrow-left"></i> Back        </a>
+
+        
+    </div>
+
+</div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,146 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    .opd-container {
+        max-width: 950px;
+        margin: 25px auto;
+        background: #fff;
+        padding: 25px;
+        border-radius: 10px;
+        box-shadow: 0 3px 15px rgba(0,0,0,.08);
+    }
+    .opd-title {
+        font-size: 23px;
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 5px;
+    }
+    .opd-subtitle {
+        color: #64748b;
+        margin-bottom: 25px;
+    }
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 18px;
+    }
+    .form-group {
+        margin-bottom: 17px;
+    }
+    .form-group label {
+        display: block;
+        font-weight: 600;
+        margin-bottom: 7px;
+        color: #334155;
+    }
+    .form-control {
+        width: 100%;
+        padding: 11px 12px;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        font-size: 14px;
+        box-sizing: border-box;
+    }
+    textarea.form-control {
+        resize: vertical;
+    }
+    .full-width {
+        grid-column: 1 / -1;
+    }
+    .opd-buttons {
+        display: flex;
+        gap: 10px;
+        margin-top: 15px;
+    }
+    .btn-save {
+        background: #2563eb;
+        color: white;
+        border: none;
+        padding: 11px 22px;
+        border-radius: 6px;
+        cursor: pointer;
+        text-decoration: none;
+    }
+    .btn-cancel {
+        background: #64748b;
+        color: white;
+        padding: 11px 22px;
+        border-radius: 6px;
+        text-decoration: none;
+    }
+    .errorlist {
+        color: #dc2626;
+        font-size: 13px;
+    }
+    @media(max-width:650px) {
+        .form-grid { grid-template-columns: 1fr; }
+        .opd-container { padding: 16px; }
+    }
+</style>
+
+<div class="opd-container">
+    <div class="opd-title">OPD Registration</div>
+    <div class="opd-subtitle">Register a new outpatient department visit</div>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div style="color:#dc2626;margin-bottom:15px;">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        <div class="form-grid">
+            <div class="form-group">
+                <label>Patient *</label>
+                {{ form.patient }}
+                {{ form.patient.errors }}
+            </div>
+
+            <div class="form-group">
+                <label>Visit Date *</label>
+                {{ form.visit_date }}
+                {{ form.visit_date.errors }}
+            </div>
+
+            <div class="form-group full-width">
+                <label>Chief Complaint</label>
+                {{ form.chief_complaint }}
+                {{ form.chief_complaint.errors }}
+            </div>
+
+            <div class="form-group full-width">
+                <label>Symptoms</label>
+                {{ form.symptoms }}
+                {{ form.symptoms.errors }}
+            </div>
+
+            <div class="form-group full-width">
+                <label>Diagnosis</label>
+                {{ form.diagnosis }}
+                {{ form.diagnosis.errors }}
+            </div>
+
+            <div class="form-group full-width">
+                <label>Treatment</label>
+                {{ form.treatment }}
+                {{ form.treatment.errors }}
+            </div>
+
+            <div class="form-group full-width">
+                <label>Medical Advice</label>
+                {{ form.advice }}
+                {{ form.advice.errors }}
+            </div>
+        </div>
+
+        <div class="opd-buttons">
+            <button type="submit" class="btn-save">Save OPD Visit</button>
+            <a href="{% url 'hospital_dashboard' %}" class="btn-cancel">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

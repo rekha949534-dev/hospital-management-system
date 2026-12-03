@@ -1,0 +1,424 @@
+
+{% extends "base.html" %}
+
+{% block title %}Patient Account History | Central Billing{% endblock %}
+
+{% block content %}
+
+<style>
+.history-page {
+    background: #f3f7fc;
+    min-height: 90vh;
+    padding: 25px;
+    color: #26384e;
+}
+
+.history-container {
+    max-width: 1450px;
+    margin: auto;
+}
+
+.history-header {
+    background: linear-gradient(120deg, #123c69, #1676bd);
+    padding: 25px;
+    border-radius: 15px;
+    color: white;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.history-header h2 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 800;
+}
+
+.history-header p {
+    margin: 7px 0 0;
+    color: #dcecff;
+}
+
+/* BACK BUTTON */
+.history-back {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    color: #14558c;
+    background: #ffffff;
+    text-decoration: none;
+    padding: 11px 19px;
+    border: 1px solid #d7e8f8;
+    border-radius: 9px;
+    font-weight: 800;
+    font-size: 14px;
+    white-space: nowrap;
+    box-shadow: 0 3px 10px rgba(0,0,0,.12);
+    transition: all .2s ease;
+}
+
+.history-back:hover {
+    background: #eaf4ff;
+    color: #103f70;
+    transform: translateY(-2px);
+    text-decoration: none;
+}
+
+.history-search,
+.history-table-card {
+    background: white;
+    border: 1px solid #e3eaf3;
+    border-radius: 13px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 14px rgba(30,60,90,.04);
+}
+
+.history-search form {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.history-search input {
+    flex: 1;
+    min-width: 220px;
+    height: 44px;
+    padding: 10px 13px;
+    border: 1px solid #d8e2ed;
+    border-radius: 8px;
+    box-sizing: border-box;
+}
+
+.history-search input:focus {
+    outline: none;
+    border-color: #2681c6;
+    box-shadow: 0 0 0 3px rgba(38,129,198,.10);
+}
+
+.history-search button {
+    height: 44px;
+    padding: 0 22px;
+    background: #1767a8;
+    color: white;
+    border: 0;
+    border-radius: 8px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.history-search button:hover {
+    background: #104d80;
+}
+
+.summary-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.summary-card {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    border: 1px solid #e3eaf3;
+    box-shadow: 0 4px 14px rgba(30,60,90,.04);
+}
+
+.summary-card small {
+    color: #718198;
+    font-weight: 700;
+}
+
+.summary-card h3 {
+    margin: 10px 0 0;
+    font-size: 23px;
+    color: #1b4f7c;
+}
+
+.history-table {
+    width: 100%;
+    min-width: 950px;
+    border-collapse: collapse;
+}
+
+.history-table th {
+    background: #edf4fc;
+    color: #355574;
+    padding: 13px;
+    text-align: left;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.history-table td {
+    padding: 13px;
+    border-bottom: 1px solid #edf1f6;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.history-table tr:hover {
+    background: #f8fbff;
+}
+
+.history-table-wrap {
+    overflow-x: auto;
+}
+
+.department-tag {
+    display: inline-block;
+    background: #e8f2ff;
+    color: #1767a8;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.status {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.status.PAID {
+    background: #e5f8ee;
+    color: #13804a;
+}
+
+.status.PARTIAL {
+    background: #fff3d9;
+    color: #a56800;
+}
+
+.status.DUE {
+    background: #fdecea;
+    color: #c0392b;
+}
+
+.empty-history {
+    text-align: center;
+    padding: 40px !important;
+    color: #8290a3;
+}
+
+@media(max-width: 850px) {
+    .summary-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media(max-width: 520px) {
+    .history-page {
+        padding: 12px;
+    }
+
+    .summary-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 9px;
+    }
+
+    .summary-card {
+        padding: 14px;
+    }
+
+    .summary-card h3 {
+        font-size: 18px;
+    }
+
+    .history-header h2 {
+        font-size: 21px;
+    }
+
+    .history-header {
+        padding: 20px;
+    }
+
+    .history-back {
+        width: 100%;
+        box-sizing: border-box;
+    }
+}
+</style>
+
+<div class="history-page">
+<div class="history-container">
+
+    <!-- PAGE HEADER -->
+    <div class="history-header">
+
+        <div>
+            <h2>👤 Patient Account History</h2>
+            <p>Complete billing history across all hospital departments</p>
+        </div>
+
+        <!-- BACK BUTTON -->
+        <a
+            href="{% url 'billing:dashboard' %}"
+            class="history-back"
+            onclick="
+                if (
+                    document.referrer &&
+                    new URL(document.referrer).origin === window.location.origin
+                ) {
+                    event.preventDefault();
+                    window.history.back();
+                }
+            "
+        >
+            <span style="font-size:19px;">←</span>
+            Back
+        </a>
+
+    </div>
+
+    <!-- PATIENT SEARCH -->
+    <div class="history-search">
+
+        <h3 style="margin-top:0;">Search Patient</h3>
+
+        <form method="get">
+
+            <input
+                type="text"
+                name="q"
+                value="{{ search }}"
+                placeholder="Enter patient name or patient code"
+                required
+            >
+
+            <button type="submit">
+                🔍 Search History
+            </button>
+
+        </form>
+
+    </div>
+
+    {% if search %}
+
+    <!-- SUMMARY CARDS -->
+    <div class="summary-grid">
+
+        <div class="summary-card">
+            <small>Total Bills</small>
+            <h3>{{ total_bills }}</h3>
+        </div>
+
+        <div class="summary-card">
+            <small>Total Billing</small>
+            <h3>₹{{ total_amount|floatformat:2 }}</h3>
+        </div>
+
+        <div class="summary-card">
+            <small>Total Paid</small>
+            <h3>₹{{ total_paid|floatformat:2 }}</h3>
+        </div>
+
+        <div class="summary-card">
+            <small>Outstanding Due</small>
+            <h3>₹{{ total_due|floatformat:2 }}</h3>
+        </div>
+
+    </div>
+
+    <!-- BILLING RECORDS -->
+    <div class="history-table-card">
+
+        <h3 style="margin-top:0;">Patient Billing Records</h3>
+
+        <div class="history-table-wrap">
+
+            <table class="history-table">
+
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Bill Number</th>
+                        <th>Department</th>
+                        <th>Patient Name</th>
+                        <th>Total</th>
+                        <th>Paid</th>
+                        <th>Due</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for bill in patient_bills %}
+
+                    <tr>
+
+                        <td>{{ bill.bill_date|date:"d-m-Y" }}</td>
+
+                        <td>
+                            <strong>{{ bill.bill_number }}</strong>
+                        </td>
+
+                        <td>
+                            <span class="department-tag">
+                                {{ bill.department }}
+                            </span>
+                        </td>
+
+                        <td>{{ bill.patient_name }}</td>
+
+                        <td>
+                            ₹{{ bill.total_amount|floatformat:2 }}
+                        </td>
+
+                        <td>
+                            ₹{{ bill.paid_amount|floatformat:2 }}
+                        </td>
+
+                        <td>
+                            <strong>₹{{ bill.due_amount|floatformat:2 }}</strong>
+                        </td>
+
+                        <td>
+                            <span class="status {{ bill.status }}">
+                                {{ bill.status }}
+                            </span>
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="8" class="empty-history">
+
+                            <div style="font-size:32px;">📂</div>
+
+                            <strong>No Patient Billing Records Found</strong>
+
+                            <p>Try another patient name or patient code.</p>
+
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+    {% endif %}
+
+</div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,105 @@
+
+{% extends "base.html" %}
+
+{% block title %}Add New Doctor{% endblock %}
+
+{% block content %}
+
+<style>
+.doctor-container {
+    max-width: 850px;
+    margin: 30px auto;
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.08);
+}
+.doctor-container h2 {
+    margin-bottom: 8px;
+    color: #1e293b;
+}
+.doctor-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+}
+.doctor-field label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 7px;
+}
+.doctor-field input,
+.doctor-field select,
+.doctor-field textarea {
+    width: 100%;
+    padding: 11px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+}
+.doctor-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 25px;
+}
+.doctor-actions button,
+.doctor-actions a {
+    padding: 11px 22px;
+    border-radius: 7px;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    font-weight: 600;
+}
+.save-btn {
+    background: #2563eb;
+    color: white;
+}
+.back-btn {
+    background: #e2e8f0;
+    color: #1e293b;
+}
+.errorlist {
+    color: #dc2626;
+}
+@media(max-width:600px) {
+    .doctor-grid { grid-template-columns: 1fr; }
+}
+</style>
+
+<div class="doctor-container">
+
+    <h2>Add New Doctor</h2>
+    <p>Enter doctor information and professional details.</p>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        {{ form.non_field_errors }}
+
+        <div class="doctor-grid">
+            {% for field in form %}
+                <div class="doctor-field">
+                    <label for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                    </label>
+
+                    {{ field }}
+                    {{ field.errors }}
+                </div>
+            {% endfor %}
+        </div>
+
+        <div class="doctor-actions">
+            <button type="submit" class="save-btn">
+                Save Doctor
+            </button>
+
+            <a href="{% url 'doctor_list' %}" class="back-btn">
+                Cancel
+            </a>
+        </div>
+    </form>
+
+</div>
+
+{% endblock %}

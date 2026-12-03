@@ -1,0 +1,636 @@
+
+{% extends "base.html" %}
+{% block title %}Radiology Test Catalogue{% endblock %}
+
+{% block content %}
+
+<style>
+.rad-page {
+    max-width: 1350px;
+    margin: 25px auto;
+    padding: 0 15px 35px;
+}
+
+.rad-banner {
+    background: linear-gradient(120deg, #123c69, #1976d2);
+    color: white;
+    padding: 27px 30px;
+    border-radius: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    box-shadow: 0 8px 22px rgba(25,118,210,.18);
+}
+
+.rad-banner h2 {
+    margin: 0 0 7px;
+    font-size: 25px;
+    font-weight: 700;
+}
+
+.rad-banner p {
+    margin: 0;
+    font-size: 14px;
+    opacity: .88;
+}
+
+.rad-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.rad-btn {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 17px;
+    border: 0;
+    border-radius: 9px;
+    text-decoration: none;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 650;
+    transition: .2s;
+}
+
+.rad-btn:hover {
+    transform: translateY(-2px);
+}
+
+.btn-white {
+    background: white;
+    color: #174b7c;
+}
+
+.btn-white:hover {
+    color: #123c69;
+}
+
+.btn-add {
+    background: #0d965c;
+    color: white;
+}
+
+.btn-add:hover {
+    color: white;
+    background: #087a49;
+}
+
+.summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    margin: 22px 0;
+}
+
+.summary-card {
+    background: white;
+    border: 1px solid #e8edf4;
+    border-radius: 13px;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    box-shadow: 0 4px 15px rgba(30,50,80,.05);
+}
+
+.summary-icon {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    font-size: 23px;
+    background: #eaf3ff;
+}
+
+.summary-card small {
+    color: #77869a;
+    display: block;
+    font-size: 12px;
+    margin-bottom: 5px;
+}
+
+.summary-card strong {
+    font-size: 24px;
+    color: #183b60;
+}
+
+.filter-card {
+    background: white;
+    padding: 22px;
+    border: 1px solid #e8edf4;
+    border-radius: 14px;
+    margin-bottom: 22px;
+    box-shadow: 0 4px 15px rgba(30,50,80,.05);
+}
+
+.filter-heading {
+    font-size: 16px;
+    color: #183b60;
+    font-weight: 700;
+    margin-bottom: 16px;
+}
+
+.filter-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr auto auto;
+    gap: 11px;
+    align-items: center;
+}
+
+.rad-input {
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 43px;
+    padding: 10px 12px;
+    border: 1px solid #dce3ec;
+    border-radius: 8px;
+    background: #fbfcfe;
+    color: #34465a;
+    font-size: 13px;
+    outline: none;
+}
+
+.rad-input:focus {
+    border-color: #2684df;
+    box-shadow: 0 0 0 3px rgba(38,132,223,.10);
+}
+
+.btn-filter {
+    background: #176fc0;
+    color: white;
+    min-height: 43px;
+}
+
+.btn-reset {
+    background: #edf1f5;
+    color: #43546a;
+    min-height: 43px;
+}
+
+.table-card {
+    background: white;
+    border: 1px solid #e8edf4;
+    border-radius: 14px;
+    padding: 20px;
+    box-shadow: 0 4px 15px rgba(30,50,80,.05);
+}
+
+.table-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 17px;
+}
+
+.table-heading h3 {
+    color: #183b60;
+    font-size: 17px;
+    margin: 0;
+}
+
+.result-count {
+    color: #718096;
+    font-size: 12px;
+    background: #f1f5f9;
+    padding: 7px 12px;
+    border-radius: 20px;
+}
+
+.table-scroll {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.rad-table {
+    width: 100%;
+    min-width: 950px;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.rad-table th {
+    background: #f0f5fb;
+    color: #315577;
+    padding: 14px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    text-align: left;
+    border-bottom: 1px solid #e1e9f2;
+    white-space: nowrap;
+}
+
+.rad-table td {
+    padding: 14px 12px;
+    border-bottom: 1px solid #edf1f5;
+    color: #46576b;
+    font-size: 13px;
+    vertical-align: middle;
+}
+
+.rad-table tbody tr:hover {
+    background: #f8fbff;
+}
+
+.test-code {
+    color: #176fc0;
+    font-weight: 700;
+}
+
+.test-name {
+    color: #263b53;
+    font-weight: 700;
+}
+
+.modality-badge {
+    display: inline-block;
+    background: #eaf3ff;
+    color: #1d5e9b;
+    padding: 6px 10px;
+    border-radius: 7px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.status {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 11px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.active {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.inactive {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.action-buttons {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    white-space: nowrap;
+}
+
+.action-btn {
+    width: 34px;
+    height: 34px;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    border: none;
+    border-radius: 8px;
+    text-decoration: none;
+    cursor: pointer;
+    font-size: 15px;
+    transition: .2s;
+}
+
+.action-btn:hover {
+    transform: translateY(-2px);
+}
+
+.view-btn {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.edit-btn {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.activate-btn {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.deactivate-btn {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 40px 15px !important;
+    color: #718096 !important;
+}
+
+.empty-icon {
+    font-size: 35px;
+    display: block;
+    margin-bottom: 10px;
+}
+
+@media(max-width:900px) {
+    .filter-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .filter-grid input {
+        grid-column: span 2;
+    }
+}
+
+@media(max-width:600px) {
+    .summary-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .rad-banner {
+        padding: 22px;
+    }
+
+    .rad-banner h2 {
+        font-size: 21px;
+    }
+
+    .rad-actions {
+        width: 100%;
+    }
+
+    .rad-actions a {
+        flex: 1;
+    }
+
+    .filter-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .filter-grid input {
+        grid-column: span 1;
+    }
+
+    .filter-grid button,
+    .filter-grid a {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .table-card {
+        padding: 13px;
+    }
+}
+</style>
+
+<div class="rad-page">
+
+    <!-- PAGE HEADER -->
+    <div class="rad-banner">
+
+        <div>
+            <h2>🩻 Radiology Test Catalogue</h2>
+            <p>Manage imaging tests, modalities, charges and test availability</p>
+        </div>
+
+        <div class="rad-actions">
+
+            <a class="rad-btn btn-white"
+               href="{% url 'radiology:dashboard' %}">
+                ← Dashboard
+            </a>
+
+            <a class="rad-btn btn-add"
+               href="{% url 'radiology:test_add' %}">
+                ＋ Add New Test
+            </a>
+
+        </div>
+
+    </div>
+
+    <!-- SUMMARY CARDS -->
+    <div class="summary-grid">
+
+        <div class="summary-card">
+            <div class="summary-icon">🩻</div>
+            <div>
+                <small>Total Tests</small>
+                <strong>{{ tests|length }}</strong>
+            </div>
+        </div>
+
+        <div class="summary-card">
+            <div class="summary-icon" style="background:#dcfce7;">✓</div>
+            <div>
+                <small>Active Tests</small>
+                <strong>{{ active_count }}</strong>
+            </div>
+        </div>
+
+        <div class="summary-card">
+            <div class="summary-icon" style="background:#fee2e2;">⏸</div>
+            <div>
+                <small>Inactive Tests</small>
+                <strong>{{ inactive_count }}</strong>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- FILTER PANEL -->
+    <div class="filter-card">
+
+        <div class="filter-heading">
+            🔍 Search & Filter Tests
+        </div>
+
+        <form method="get" class="filter-grid">
+
+            <input
+                class="rad-input"
+                type="text"
+                name="q"
+                value="{{ q }}"
+                placeholder="Search test name, code or body part..."
+            >
+
+            <select name="modality" class="rad-input">
+                <option value="">All Modalities</option>
+
+                {% for value, label in modalities %}
+                    <option value="{{ value }}"
+                        {% if modality == value %}selected{% endif %}>
+                        {{ label }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <select name="status" class="rad-input">
+                <option value="all" {% if status == "all" %}selected{% endif %}>
+                    All Status
+                </option>
+
+                <option value="active" {% if status == "active" %}selected{% endif %}>
+                    Active Only
+                </option>
+
+                <option value="inactive" {% if status == "inactive" %}selected{% endif %}>
+                    Inactive Only
+                </option>
+            </select>
+
+            <button type="submit" class="rad-btn btn-filter">
+                🔍 Apply
+            </button>
+
+            <a href="{% url 'radiology:test_list' %}"
+               class="rad-btn btn-reset">
+                ↻ Reset
+            </a>
+
+        </form>
+
+    </div>
+
+    <!-- TEST TABLE -->
+    <div class="table-card">
+
+        <div class="table-heading">
+            <h3>📋 Radiology Tests</h3>
+
+            <span class="result-count">
+                {{ tests|length }} Results
+            </span>
+        </div>
+
+        <div class="table-scroll">
+
+            <table class="rad-table">
+
+                <thead>
+                    <tr>
+                        <th>TEST CODE</th>
+                        <th>TEST NAME</th>
+                        <th>MODALITY</th>
+                        <th>BODY PART</th>
+                        <th>CHARGE</th>
+                        <th>STATUS</th>
+                        <th>ACTIONS</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for t in tests %}
+
+                    <tr>
+
+                        <td>
+                            <span class="test-code">
+                                {{ t.test_code|default:"-" }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="test-name">
+                                {{ t.test_name }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="modality-badge">
+                                {{ t.get_modality_display }}
+                            </span>
+                        </td>
+
+                        <td>{{ t.body_part|default:"-" }}</td>
+
+                        <td><strong>₹ {{ t.charge }}</strong></td>
+
+                        <td>
+                            {% if t.is_active %}
+                                <span class="status active">● Active</span>
+                            {% else %}
+                                <span class="status inactive">● Inactive</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+
+                            <div class="action-buttons">
+
+                                <a class="action-btn view-btn"
+                                   href="{% url 'radiology:test_detail' t.pk %}"
+                                   title="View Details"
+                                   aria-label="View Details">
+                                    👁
+                                </a>
+
+                                <a class="action-btn edit-btn"
+                                   href="{% url 'radiology:test_edit' t.pk %}"
+                                   title="Edit Test"
+                                   aria-label="Edit Test">
+                                    ✏
+                                </a>
+
+                                <form method="post"
+                                      action="{% url 'radiology:test_toggle_status' t.pk %}"
+                                      onsubmit="return confirm('Are you sure you want to change this test status?');">
+
+                                    {% csrf_token %}
+
+                                    {% if t.is_active %}
+                                        <button type="submit"
+                                                class="action-btn deactivate-btn"
+                                                title="Deactivate Test"
+                                                aria-label="Deactivate Test">
+                                            ⏸
+                                        </button>
+                                    {% else %}
+                                        <button type="submit"
+                                                class="action-btn activate-btn"
+                                                title="Activate Test"
+                                                aria-label="Activate Test">
+                                            ✓
+                                        </button>
+                                    {% endif %}
+
+                                </form>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="7" class="empty-state">
+                            <span class="empty-icon">🩻</span>
+                            <strong>No Radiology Tests Found</strong>
+                            <br>
+                            Try changing your search or filters.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

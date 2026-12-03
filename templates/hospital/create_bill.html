@@ -1,0 +1,276 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Create Patient Bill</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+    margin:0;
+    font-family:Arial,sans-serif;
+    background:#f3f6fb;
+    color:#263449;
+}
+.header{
+    background:#172b4d;
+    color:white;
+    padding:20px 30px;
+}
+.header h2{font-size:22px}
+.header p{font-size:12px;color:#c4d2e5;margin-top:6px}
+.container{
+    max-width:1150px;
+    margin:28px auto;
+    padding:0 20px;
+}
+.card{
+    background:white;
+    border-radius:12px;
+    padding:25px;
+    margin-bottom:20px;
+    box-shadow:0 3px 12px rgba(0,0,0,.05);
+}
+.card h3{
+    color:#172b4d;
+    font-size:17px;
+    margin-bottom:20px;
+}
+.form-grid{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:18px;
+}
+.field label{
+    display:block;
+    font-size:13px;
+    font-weight:bold;
+    margin-bottom:8px;
+}
+.form-control{
+    width:100%;
+    padding:11px;
+    border:1px solid #dce3ed;
+    border-radius:7px;
+    font-size:14px;
+    background:white;
+}
+textarea.form-control{resize:vertical}
+.item-row{
+    display:grid;
+    grid-template-columns:2fr 1fr 1fr;
+    gap:12px;
+    margin-bottom:12px;
+}
+.summary{
+    max-width:400px;
+    margin-left:auto;
+}
+.summary-row{
+    display:flex;
+    justify-content:space-between;
+    padding:12px 0;
+    border-bottom:1px solid #edf0f5;
+    font-size:14px;
+}
+.total{
+    color:#2563eb;
+    font-size:19px;
+    font-weight:bold;
+}
+.actions{
+    display:flex;
+    gap:12px;
+    flex-wrap:wrap;
+}
+.btn{
+    padding:12px 20px;
+    border:0;
+    border-radius:7px;
+    cursor:pointer;
+    text-decoration:none;
+    font-weight:bold;
+    font-size:13px;
+}
+.primary{background:#2563eb;color:white}
+.secondary{background:#e8eef7;color:#263449}
+.alert{
+    padding:12px;
+    border-radius:7px;
+    margin-bottom:15px;
+    background:#fff4df;
+    color:#805400;
+}
+.errorlist{color:#dc2626;font-size:12px}
+@media(max-width:650px){
+    .form-grid{grid-template-columns:1fr}
+    .item-row{grid-template-columns:1fr}
+    .card{padding:17px}
+}
+</style>
+</head>
+
+<body>
+
+<header class="header">
+    <h2>Patient Billing</h2>
+    <p>Hospital Management System / Create New Bill</p>
+</header>
+
+<div class="container">
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <div class="card">
+            <h3>Patient & Bill Information</h3>
+
+            <div class="form-grid">
+
+                <div class="field">
+                    <label>Patient</label>
+                    {{ form.patient }}
+                    {{ form.patient.errors }}
+                </div>
+
+                <div class="field">
+                    <label>OPD Visit</label>
+                    {{ form.opd_visit }}
+                    {{ form.opd_visit.errors }}
+                </div>
+
+                <div class="field">
+                    <label>Bill Date</label>
+                    {{ form.bill_date }}
+                    {{ form.bill_date.errors }}
+                </div>
+
+                <div class="field">
+                    <label>Discount</label>
+                    {{ form.discount }}
+                    {{ form.discount.errors }}
+                </div>
+
+            </div>
+
+            <div class="field" style="margin-top:18px">
+                <label>Notes</label>
+                {{ form.notes }}
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Bill Items / Charges</h3>
+
+            {{ item_formset.management_form }}
+
+            {% for item_form in item_formset %}
+                <div class="item-row">
+
+                    <div class="field">
+                        <label>Description</label>
+                        {{ item_form.description }}
+                        {{ item_form.description.errors }}
+                    </div>
+
+                    <div class="field">
+                        <label>Quantity</label>
+                        {{ item_form.quantity }}
+                        {{ item_form.quantity.errors }}
+                    </div>
+
+                    <div class="field">
+                        <label>Unit Price (₹)</label>
+                        {{ item_form.unit_price }}
+                        {{ item_form.unit_price.errors }}
+                    </div>
+
+                </div>
+            {% endfor %}
+        </div>
+
+        <div class="card">
+            <h3>Bill Summary</h3>
+
+            <div class="summary">
+                <div class="summary-row">
+                    <span>Subtotal</span>
+                    <strong id="subtotal">₹0.00</strong>
+                </div>
+
+                <div class="summary-row">
+                    <span>Discount</span>
+                    <strong id="discount_value">₹0.00</strong>
+                </div>
+
+                <div class="summary-row total">
+                    <span>Total Amount</span>
+                    <span id="total">₹0.00</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="actions">
+            <button type="submit" class="btn primary">
+                Save Patient Bill
+            </button>
+
+            <a href="{% url 'hospital_dashboard' %}" class="btn secondary">
+                Back to Dashboard
+            </a>
+        </div>
+
+    </form>
+</div>
+
+<script>
+function calculateBill(){
+
+    let subtotal = 0;
+
+    document.querySelectorAll(".item-row").forEach(function(row){
+
+        let quantity = parseFloat(
+            row.querySelector('[name$="-quantity"]').value
+        ) || 0;
+
+        let price = parseFloat(
+            row.querySelector('[name$="-unit_price"]').value
+        ) || 0;
+
+        subtotal += quantity * price;
+    });
+
+    let discount = parseFloat(
+        document.getElementById("id_discount").value
+    ) || 0;
+
+    let total = subtotal - discount;
+
+    document.getElementById("subtotal").innerText =
+        "₹" + subtotal.toFixed(2);
+
+    document.getElementById("discount_value").innerText =
+        "₹" + discount.toFixed(2);
+
+    document.getElementById("total").innerText =
+        "₹" + Math.max(0,total).toFixed(2);
+}
+
+document.querySelectorAll("input").forEach(function(input){
+    input.addEventListener("input",calculateBill);
+});
+
+calculateBill();
+</script>
+
+</body>
+</html>

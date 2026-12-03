@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Appointment Slip - {{ appointment.appointment_number }}</title>
+
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#eef2f7;color:#263449;margin:0;padding:25px}
+.paper{max-width:800px;margin:20px auto;background:white;padding:35px;border:1px solid #dce3ed}
+.hospital{text-align:center;border-bottom:2px solid #172b4d;padding-bottom:18px;margin-bottom:22px}
+.hospital h1{font-size:25px;color:#172b4d;margin:0 0 7px}
+.hospital p{font-size:12px;color:#64748b;margin:4px}
+.heading{text-align:center;font-size:19px;font-weight:bold;margin:20px 0;color:#172b4d}
+.number{text-align:center;font-size:15px;font-weight:bold;color:#2563eb;margin-bottom:20px}
+table{width:100%;border-collapse:collapse}
+td{padding:12px;border:1px solid #dce3ed;font-size:13px}
+td:first-child{width:35%;font-weight:bold;background:#f8fafc}
+.note{margin-top:22px;padding:14px;background:#f8fafc;font-size:12px;line-height:1.7}
+.footer{text-align:center;margin-top:35px;font-size:12px;color:#64748b}
+.print-actions{text-align:center;margin:20px}
+button{border:0;background:#2563eb;color:white;padding:12px 22px;border-radius:7px;cursor:pointer;font-weight:bold}
+@media print{
+    body{background:white;padding:0}
+    .paper{border:0;margin:0 auto;padding:20px;max-width:none}
+    .print-actions{display:none}
+    @page{size:A4;margin:15mm}
+}
+</style>
+</head>
+
+<body>
+
+<div class="print-actions">
+    <button onclick="window.print()">Print Appointment Slip</button>
+</div>
+
+<div class="paper">
+
+    <div class="hospital">
+        {% if hospital %}
+            <h1>{{ hospital.hospital_name }}</h1>
+            <p>{{ hospital.address }}</p>
+            <p>
+                {% if hospital.phone %}Phone: {{ hospital.phone }}{% endif %}
+                {% if hospital.email %} | {{ hospital.email }}{% endif %}
+            </p>
+        {% else %}
+            <h1>Hospital</h1>
+        {% endif %}
+    </div>
+
+    <div class="heading">APPOINTMENT SLIP</div>
+
+    <div class="number">
+        Appointment No: {{ appointment.appointment_number }}
+    </div>
+
+    <table>
+        <tr>
+            <td>Patient Name</td>
+            <td>{{ appointment.patient.patient_name }}</td>
+        </tr>
+
+        <tr>
+            <td>Patient Code</td>
+            <td>{{ appointment.patient.patient_code|default:"-" }}</td>
+        </tr>
+
+        <tr>
+            <td>Mobile Number</td>
+            <td>{{ appointment.patient.phone|default:"-" }}</td>
+        </tr>
+
+        <tr>
+            <td>Doctor Name</td>
+            <td>{{ appointment.doctor.doctor_name }}</td>
+        </tr>
+
+        <tr>
+            <td>Appointment Date</td>
+            <td>{{ appointment.appointment_date|date:"d-m-Y" }}</td>
+        </tr>
+
+        <tr>
+            <td>Appointment Time</td>
+            <td>{{ appointment.appointment_time|time:"h:i A" }}</td>
+        </tr>
+
+        <tr>
+            <td>Duration</td>
+            <td>{{ appointment.duration_minutes }} Minutes</td>
+        </tr>
+
+        <tr>
+            <td>Consultation Fee</td>
+            <td>₹ {{ appointment.consultation_fee }}</td>
+        </tr>
+
+        <tr>
+            <td>Status</td>
+            <td>{{ appointment.get_status_display }}</td>
+        </tr>
+
+        <tr>
+            <td>Reason</td>
+            <td>{{ appointment.reason|default:"-" }}</td>
+        </tr>
+    </table>
+
+    <div class="note">
+        <strong>Important Instructions:</strong><br>
+        1. Please arrive 10-15 minutes before your appointment time.<br>
+        2. Please bring your previous medical reports, if available.<br>
+        3. This slip is an appointment confirmation, not a payment receipt.
+    </div>
+
+    <div class="footer">
+        Thank you for choosing our hospital.
+    </div>
+
+</div>
+
+</body>
+</html>

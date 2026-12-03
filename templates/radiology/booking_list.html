@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}{{ heading|default:"Radiology Worklist" }}{% endblock %}
+{% block content %}
+<style>
+.rad-panel{background:#fff;padding:22px;border-radius:12px;max-width:1450px;margin:20px auto;box-shadow:0 3px 12px #0001}
+.rad-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:18px}
+.rad-header h2{color:#123b70;margin:0}
+.rad-btn{background:#123b70;color:#fff;padding:10px 15px;border:0;border-radius:6px;text-decoration:none;display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-weight:600;font-size:13px}
+.rad-input{padding:10px;border:1px solid #cbd5e1;border-radius:6px;margin:3px}
+.rad-search{display:flex;flex-wrap:wrap;gap:8px;margin:15px 0}
+.rad-table{width:100%;border-collapse:collapse;margin-top:18px}
+.rad-table th,.rad-table td{padding:12px 9px;border-bottom:1px solid #e5e7eb;text-align:left;font-size:13px;vertical-align:top}
+.rad-table th{background:#eaf1f9;color:#123b70;white-space:nowrap}
+.status-badge{display:inline-block;padding:5px 9px;border-radius:20px;font-size:11px;font-weight:700;white-space:nowrap;background:#e2e8f0;color:#334155}
+.status-verified,.status-reported{background:#dcfce7;color:#166534}
+.status-in_progress{background:#ede9fe;color:#6d28d9}
+.status-cancelled{background:#fee2e2;color:#991b1b}
+.test-list{margin:0;padding-left:18px}
+.test-list li{margin:0 0 5px}
+.action-buttons{display:flex;gap:6px;flex-wrap:wrap}
+.action-btn{display:inline-flex;padding:7px 10px;border-radius:6px;text-decoration:none;font-size:12px;font-weight:600;white-space:nowrap;background:#dbeafe;color:#1d4ed8}
+@media(max-width:850px){.rad-panel{overflow-x:auto;padding:12px}.rad-table{min-width:1100px}}
+</style>
+<div class="rad-panel">
+    <div class="rad-header">
+        <h2>{{ heading|default:"Radiology Worklist" }}</h2>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <a href="{% url 'radiology:dashboard' %}" class="rad-btn">← Dashboard</a>
+            <a href="{% url 'radiology:booking_add' %}" class="rad-btn">＋ New Booking</a>
+        </div>
+    </div>
+
+    <form method="get" class="rad-search">
+        <input class="rad-input" type="text" name="q" value="{{ q|default:'' }}" placeholder="Patient Name / Code / Test Name / Test Code">
+        <input class="rad-input" type="date" name="date" value="{{ date|default:'' }}">
+        <select class="rad-input" name="status">
+            <option value="">All Booking Status</option>
+            {% for key,label in status_choices %}
+            <option value="{{ key }}" {% if status == key %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+        <select class="rad-input" name="modality">
+            <option value="">All Modalities</option>
+            {% for key,label in modalities %}
+            <option value="{{ key }}" {% if modality == key %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="rad-btn">🔍 Apply Filter</button>
+        <a href="{% url 'radiology:booking_list' %}" class="rad-btn" style="background:#64748b">↻ Reset</a>
+    </form>
+
+    <div style="overflow-x:auto">
+        <table class="rad-table">
+            <thead>
+                <tr>
+                    <th>Date</th><th>Booking ID</th><th>Patient Code</th><th>Patient Name</th>
+                    <th>Selected Tests / Status</th><th>Total</th><th>Paid</th><th>Due</th>
+                    <th>Priority</th><th>Booking Status</th><th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for b in bookings %}
+                <tr>
+                    <td>{{ b.booking_date|date:"d-m-Y" }}</td>
+                    <td>#{{ b.pk }}</td>
+                    <td>{{ b.patient.patient_code }}</td>
+                    <td><strong>{{ b.patient.patient_name }}</strong></td>
+                    <td>
+                        <ul class="test-list">
+                        {% for item in b.booking_tests.all %}
+                            <li>
+                                {{ item.test.test_name }} ({{ item.test.test_code }})
+                                — ₹{{ item.charge|floatformat:2 }}
+                                <span class="status-badge">{{ item.get_status_display }}</span>
+                            </li>
+                        {% empty %}
+                            <li>{{ b.test.test_name }} ({{ b.test.test_code }}) — ₹{{ b.charge|floatformat:2 }}</li>
+                        {% endfor %}
+                        </ul>
+                    </td>
+                    <td>₹{{ b.charge|floatformat:2 }}</td>
+                    <td>₹{{ b.total_paid|floatformat:2 }}</td>
+                    <td>₹{{ b.due_amount|floatformat:2 }}</td>
+                    <td>{{ b.get_priority_display }}</td>
+                    <td><span class="status-badge status-{{ b.status }}">{{ b.get_status_display }}</span></td>
+                    <td><div class="action-buttons">
+                        <a href="{% url 'radiology:booking_detail' b.pk %}" class="action-btn">👁 View</a>
+                        <a href="{% url 'radiology:booking_print' b.pk %}" class="action-btn">🖨 Slip</a>
+                        {% for r in b.reports.all %}
+                            {% if r.status == "final" %}
+                                <a href="{% url 'radiology:report_print' b.pk r.pk %}" class="action-btn">🖨 Report</a>
+                            {% endif %}
+                        {% endfor %}
+                    </div></td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="11" style="text-align:center;padding:25px">No Radiology Bookings Found.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

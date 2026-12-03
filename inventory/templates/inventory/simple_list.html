@@ -1,0 +1,315 @@
+
+{% extends "inventory/base.html" %}
+
+{% block title %}{{ title }} | Hospital Management System{% endblock %}
+
+{% block inventory_content %}
+
+<style>
+.simple-page {
+    padding: 22px;
+    background: #f3f7fc;
+    min-height: 85vh;
+    color: #263b52;
+}
+.simple-container { max-width: 1150px; margin: auto; }
+
+.simple-header {
+    background: linear-gradient(120deg, #123b70, #1676bd);
+    color: white;
+    padding: 23px 27px;
+    border-radius: 13px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+.simple-header h2 { margin: 0; font-size: 23px; }
+.simple-header p { margin: 6px 0 0; color: #dcecff; font-size: 13px; }
+
+.simple-back {
+    background: white;
+    color: #15528d;
+    text-decoration: none;
+    padding: 10px 15px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 13px;
+}
+
+.simple-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 22px;
+}
+.simple-toolbar p { margin: 0; color: #687c91; font-size: 14px; }
+
+.simple-add-btn {
+    background: linear-gradient(120deg, #1769ad, #2687cf);
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.simple-panel {
+    background: white;
+    margin-top: 20px;
+    padding: 23px;
+    border: 1px solid #e6edf5;
+    border-radius: 12px;
+    box-shadow: 0 3px 14px rgba(30,60,90,.06);
+}
+
+.simple-panel h3 {
+    margin: 0 0 20px;
+    color: #194d7d;
+    font-size: 18px;
+    padding-bottom: 13px;
+    border-bottom: 1px solid #e8eef5;
+}
+
+.simple-form p { margin-bottom: 15px; }
+
+.simple-form label {
+    display: block;
+    margin-bottom: 7px;
+    color: #40556d;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.simple-form input,
+.simple-form select,
+.simple-form textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 11px 12px;
+    border: 1px solid #d5dfeb;
+    border-radius: 7px;
+    outline: none;
+    font-size: 14px;
+}
+
+.simple-form input:focus,
+.simple-form select:focus,
+.simple-form textarea:focus {
+    border-color: #2682cc;
+    box-shadow: 0 0 0 3px rgba(38,130,204,.10);
+}
+
+.simple-save {
+    background: #1769ad;
+    color: white;
+    border: none;
+    padding: 11px 23px;
+    border-radius: 8px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.simple-cancel {
+    background: #edf1f6;
+    color: #40556d;
+    border: none;
+    padding: 11px 20px;
+    border-radius: 8px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-left: 8px;
+}
+
+.simple-table-wrap { overflow-x: auto; }
+
+.simple-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 500px;
+}
+
+.simple-table th {
+    background: #edf4fb;
+    color: #244969;
+    text-align: left;
+    padding: 13px;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.simple-table td {
+    padding: 13px;
+    border-bottom: 1px solid #edf1f6;
+    color: #43566c;
+    font-size: 13px;
+}
+
+.simple-table tbody tr:hover { background: #f7faff; }
+
+.simple-empty {
+    text-align: center;
+    padding: 28px !important;
+    color: #8291a3 !important;
+}
+
+.simple-count {
+    background: #eaf2fc;
+    color: #205b94;
+    padding: 7px 13px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.simple-actions { margin-top: 18px; }
+
+.rate-value {
+    color: #1769ad;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+@media(max-width:600px) {
+    .simple-page { padding: 12px; }
+    .simple-panel { padding: 16px; }
+    .simple-header { padding: 20px; }
+}
+</style>
+
+<div class="simple-page">
+<div class="simple-container">
+
+    <div class="simple-header">
+        <div>
+            <h2>📋 {{ title }}</h2>
+            <p>Manage hospital inventory records</p>
+        </div>
+        <a href="/hospital/inventory/" class="simple-back">
+            ← Back to Inventory
+        </a>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div style="margin-top:14px;padding:12px;border-radius:8px;background:#e8f7ee;color:#176b3a;">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="simple-toolbar">
+        <p>Add and manage your inventory records.</p>
+        <button type="button" class="simple-add-btn" onclick="toggleSimpleForm()">
+            ＋ Add New
+        </button>
+    </div>
+
+    {% if form.errors %}
+    <div class="simple-panel" id="simpleAddForm" style="display:block;">
+    {% else %}
+    <div class="simple-panel" id="simpleAddForm" style="display:none;">
+    {% endif %}
+
+        <h3>＋ Add New Record</h3>
+
+        <form method="post" class="simple-form">
+            {% csrf_token %}
+            {{ form.as_p }}
+
+            <div class="simple-actions">
+                <button type="submit" class="simple-save">
+                    💾 Save
+                </button>
+
+                <button type="button" class="simple-cancel" onclick="toggleSimpleForm()">
+                    Cancel
+                </button>
+            </div>
+        </form>
+
+    </div>
+
+    <div class="simple-panel">
+
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px;">
+            <h3 style="margin:0;padding:0;border:0;">📑 Records List</h3>
+            <span class="simple-count">Records</span>
+        </div>
+
+        <div class="simple-table-wrap">
+            <table class="simple-table">
+
+                <thead>
+                    <tr>
+                        <th>Name</th>
+
+                        {% if kind == "category" %}
+                            <th>Description</th>
+                            <th>Purchase Rate (₹)</th>
+                            <th>Sale Rate (₹)</th>
+                        {% elif kind == "supplier" %}
+                            <th>Phone</th>
+                        {% else %}
+                            <th>Details</th>
+                        {% endif %}
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for x in rows %}
+                    <tr>
+                        <td><strong>{{ x.name }}</strong></td>
+
+                        {% if kind == "category" %}
+                            <td>{{ x.description|default:"—" }}</td>
+                            <td class="rate-value">₹ {{ x.purchase_rate|floatformat:2 }}</td>
+                            <td class="rate-value">₹ {{ x.sale_rate|floatformat:2 }}</td>
+
+                        {% elif kind == "supplier" %}
+                            <td>{{ x.phone|default:"—" }}</td>
+
+                        {% else %}
+                            <td>{{ x.description|default:"—" }}</td>
+                        {% endif %}
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="{% if kind == 'category' %}4{% else %}2{% endif %}" class="simple-empty">
+                            No records found.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+        </div>
+
+    </div>
+
+</div>
+</div>
+
+<script>
+function toggleSimpleForm() {
+    const form = document.getElementById("simpleAddForm");
+
+    if (form.style.display === "none") {
+        form.style.display = "block";
+        form.scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
+    } else {
+        form.style.display = "none";
+    }
+}
+</script>
+
+{% endblock %}

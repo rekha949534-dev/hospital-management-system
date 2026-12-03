@@ -1,0 +1,182 @@
+
+{% extends "base.html" %}
+{% block content %}
+
+<style>
+.donor-page{max-width:1100px;margin:25px auto;padding:15px}
+.donor-heading{text-align:center;background:#8b0000;color:white;padding:22px;border-radius:8px}
+.donor-card{background:white;border:1px solid #ddd;border-radius:8px;padding:22px;margin:18px 0;box-shadow:0 2px 8px #ddd}
+.section-heading{background:#f5e6e6;color:#8b0000;padding:12px;margin:-22px -22px 20px;border-left:5px solid #8b0000;font-weight:bold;font-size:18px}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.form-field label{display:block;font-weight:600;margin-bottom:6px}
+.form-field input,.form-field select,.form-field textarea{width:100%;padding:10px;border:1px solid #bbb;border-radius:5px;box-sizing:border-box}
+.question-instruction{background:#fff8e5;padding:12px;margin-bottom:15px;border:1px solid #f0d58a}
+.health-question{display:grid;grid-template-columns:1fr 190px;gap:15px;padding:14px 5px;border-bottom:1px solid #ddd;align-items:center}
+.question-text{font-weight:600;line-height:1.6}
+.question-number{color:#8b0000}
+.health-radio ul{list-style:none;display:flex;gap:18px;padding:0;margin:0}
+.health-radio li{display:flex;align-items:center;gap:5px}
+.health-radio input{width:auto}
+.required-star,.error-text{color:#d00000}
+.error-text{font-size:13px;margin-top:5px}
+.form-actions{display:flex;gap:12px;justify-content:center;margin:25px}
+.btn-save,.btn-back{padding:12px 24px;border:0;border-radius:5px;color:white;text-decoration:none;cursor:pointer}
+.btn-save{background:#198754}
+.btn-back{background:#6c757d}
+@media(max-width:700px){.form-grid,.health-question{grid-template-columns:1fr}}
+</style>
+
+<div class="donor-page">
+
+<div class="donor-heading">
+    <h2>DONOR REGISTRATION FORM</h2>
+    <p>Blood Donor Application</p>
+   
+</div>
+
+<p><a href="{% url 'bloodbank:dashboard' %}" class="btn-back">← Back</a></p>
+
+{% if messages %}
+    {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+    {% endfor %}
+{% endif %}
+
+<form method="post">
+{% csrf_token %}
+
+{% if form.non_field_errors %}
+    <div class="error-text">{{ form.non_field_errors }}</div>
+{% endif %}
+
+{% for section, field_names in sections %}
+{% endfor %}
+
+<!-- PERSONAL INFORMATION -->
+<div class="donor-card">
+<div class="section-heading">1. Personal Information </div>
+<div class="form-grid">
+{% for field in form %}
+{% if field.name in "title donor_name guardian_name date_of_birth gender blood_group"|cut:" "|make_list %}
+{% endif %}
+{% endfor %}
+
+{% for field in form %}
+{% if field.name == "title" or field.name == "donor_name" or field.name == "guardian_name" or field.name == "date_of_birth" or field.name == "gender" or field.name == "blood_group" %}
+<div class="form-field">
+<label>{{ field.label }}{% if field.field.required %} <span class="required-star">*</span>{% endif %}</label>
+{{ field }}
+{% for error in field.errors %}<div class="error-text">{{ error }}</div>{% endfor %}
+</div>
+{% endif %}
+{% endfor %}
+</div>
+</div>
+
+<!-- CONTACT -->
+<div class="donor-card">
+<div class="section-heading">2. Contact & Identity Information </div>
+<div class="form-grid">
+{% for field in form %}
+{% if field.name == "phone" or field.name == "email" or field.name == "address" or field.name == "city" or field.name == "state" or field.name == "pincode" or field.name == "aadhaar_number" %}
+<div class="form-field">
+<label>{{ field.label }}</label>
+{{ field }}
+{% for error in field.errors %}<div class="error-text">{{ error }}</div>{% endfor %}
+</div>
+{% endif %}
+{% endfor %}
+</div>
+</div>
+
+<!-- EMERGENCY -->
+<div class="donor-card">
+<div class="section-heading">3. Emergency Contact Details</div>
+<div class="form-grid">
+{% for field in form %}
+{% if field.name == "emergency_contact_name" or field.name == "emergency_contact_phone" %}
+<div class="form-field">
+<label>{{ field.label }}</label>
+{{ field }}
+{% for error in field.errors %}<div class="error-text">{{ error }}</div>{% endfor %}
+</div>
+{% endif %}
+{% endfor %}
+</div>
+</div>
+
+<!-- PREVIOUS DONATION -->
+<div class="donor-card">
+<div class="section-heading">4. Previous Donation Details </div>
+<div class="form-grid">
+{% for field in form %}
+{% if field.name == "previous_donation" or field.name == "last_donation_date" or field.name == "last_donation_place" %}
+<div class="form-field">
+<label>{{ field.label }}</label>
+{{ field }}
+{% for error in field.errors %}<div class="error-text">{{ error }}</div>{% endfor %}
+</div>
+{% endif %}
+{% endfor %}
+</div>
+</div>
+
+<!-- HEALTH QUESTIONNAIRE -->
+<div class="donor-card">
+<div class="section-heading">5. Donor Health Questionnaire </div>
+
+<div class="question-instruction">
+
+Please answer all 40 questions honestly.
+
+</div>
+
+{% for number, field in form.health_question_fields %}
+<div class="health-question">
+    <div>
+        <div class="question-text">
+            <span class="question-number">{{ number }}.</span>
+            {{ field.label }}
+            <span class="required-star">*</span>
+        </div>
+        {% for error in field.errors %}
+            <div class="error-text">{{ error }}</div>
+        {% endfor %}
+    </div>
+    <div class="health-radio">{{ field }}</div>
+</div>
+{% empty %}
+<div class="error-text">Health questions are not loaded. Check forms.py.</div>
+{% endfor %}
+</div>
+
+<!-- REGISTRATION -->
+<div class="donor-card">
+<div class="section-heading">6. Registration Details </div>
+<div class="form-grid">
+{% for field in form %}
+{% if field.name == "registration_date" or field.name == "consent_to_contact" or field.name == "remarks" %}
+<div class="form-field">
+<label>{{ field.label }}</label>
+{{ field }}
+{% for error in field.errors %}<div class="error-text">{{ error }}</div>{% endfor %}
+</div>
+{% endif %}
+{% endfor %}
+</div>
+</div>
+
+<div class="form-actions">
+    <button type="submit" name="submit" class="btn btn-primary">
+        Register Donor
+    </button>
+
+    <a href="/hospital/bloodbank/" class="btn btn-secondary">
+        Cancel
+    </a>
+</div>
+
+</form>
+</div>
+
+{% endblock %}

@@ -1,0 +1,54 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ page_title }}</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f1f5f9;color:#263449}
+.topbar{background:#172554;color:white;padding:18px 25px;font-size:21px;font-weight:bold}
+.container{max-width:700px;margin:35px auto;padding:0 15px}
+.card{background:white;padding:25px;border-radius:12px;box-shadow:0 2px 12px #0000000d}
+h2{margin-top:0;color:#1e3a8a}
+.field{margin-bottom:18px}
+label{display:block;font-weight:bold;margin-bottom:7px}
+input,textarea{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:6px;font-size:14px}
+input[type=checkbox]{width:auto}
+.btn{display:inline-block;padding:11px 18px;background:#2563eb;color:white;text-decoration:none;border:0;border-radius:6px;cursor:pointer}
+.green{background:#059669}
+.gray{background:#475569}
+.errorlist{color:#dc2626;font-size:13px}
+</style>
+</head>
+<body>
+
+<div class="topbar">PATHOLOGY LAB MANAGEMENT — {{ page_title }}</div>
+
+<div class="container">
+<div class="card">
+
+<h2>{{ page_title }}</h2>
+
+<form method="POST">
+    {% csrf_token %}
+
+    {% for field in form %}
+    <div class="field">
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {{ field.errors }}
+    </div>
+    {% endfor %}
+
+    <button type="submit" class="btn green">Save Category</button>
+    <a href="{% url 'pathology_category_list' %}" class="btn gray">Cancel</a>
+</form>
+
+</div>
+</div>
+
+</body>
+</html>
+

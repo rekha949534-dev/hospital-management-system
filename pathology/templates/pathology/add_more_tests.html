@@ -1,0 +1,424 @@
+
+{% extends "base.html" %}
+{% block content %}
+
+<style>
+.add-test-container {
+    max-width: 1100px;
+    margin: 20px auto;
+    background: #fff;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 2px 12px rgba(0,0,0,.08);
+}
+.page-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+.page-heading h2 { margin: 0; color: #263449; }
+.patient-info {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 15px;
+    background: #f4f7fb;
+    padding: 18px;
+    border-radius: 9px;
+    margin-bottom: 22px;
+}
+.info-label { font-size: 12px; color: #687386; margin-bottom: 5px; }
+.info-value { font-weight: 600; color: #263449; }
+.section-title { margin: 22px 0 12px; font-size: 17px; font-weight: 700; color: #263449; }
+.test-table { width: 100%; border-collapse: collapse; }
+.test-table th, .test-table td {
+    padding: 12px;
+    border-bottom: 1px solid #e7ebf0;
+    text-align: left;
+}
+.test-table th { background: #f4f7fb; }
+.test-table input[type="checkbox"] { width: 17px; height: 17px; cursor: pointer; }
+.amount-summary {
+    background: #f4f7fb;
+    border-radius: 9px;
+    padding: 18px;
+    margin-top: 22px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 15px;
+}
+.amount-value { font-size: 19px; font-weight: 700; color: #263449; }
+.btn {
+    display: inline-block;
+    padding: 10px 18px;
+    border: none;
+    border-radius: 6px;
+    text-decoration: none;
+    cursor: pointer;
+    font-weight: 600;
+}
+.btn-primary { background: #1769aa; color: #fff; }
+.btn-secondary { background: #687386; color: #fff; }
+.action-row {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 22px;
+}
+.empty-message {
+    text-align: center;
+    padding: 25px;
+    background: #fff8e8;
+    border-radius: 8px;
+    color: #805b00;
+    margin-top: 12px;
+}
+.search-box {
+    margin: 20px 0;
+    padding: 18px;
+    background: #f8fafc;
+    border: 1px solid #dbe3ec;
+    border-radius: 9px;
+}
+.search-form { display: flex; gap: 10px; flex-wrap: wrap; }
+.search-input {
+    flex: 1;
+    min-width: 220px;
+    padding: 11px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 14px;
+}
+.search-btn {
+    padding: 10px 24px;
+    background: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+}
+.clear-btn {
+    padding: 10px 20px;
+    background: #64748b;
+    color: white;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: 600;
+}
+.search-status { margin-top: 10px; font-size: 13px; color: #64748b; }
+@media(max-width: 600px) {
+    .add-test-container { padding: 14px; }
+    .test-table th, .test-table td { padding: 8px; font-size: 13px; }
+    .search-input { min-width: 100%; }
+}
+</style>
+
+<div class="add-test-container">
+
+    <div class="page-heading">
+        <h2>Add More Tests</h2>
+        <a href="{% url 'pathology_receipt_print' receipt.id %}" class="btn btn-secondary">
+            Back to Receipt
+        </a>
+    </div>
+
+    <div class="patient-info">
+        <div>
+            <div class="info-label">Receipt Number</div>
+            <div class="info-value">{{ receipt.receipt_no }}</div>
+        </div>
+        <div>
+            <div class="info-label">Patient Name</div>
+            <div class="info-value">{{ patient.patient_name }}</div>
+        </div>
+        <div>
+            <div class="info-label">Patient ID</div>
+            <div class="info-value">{{ patient.patient_code }}</div>
+        </div>
+        <div>
+            <div class="info-label">Phone Number</div>
+            <div class="info-value">{{ patient.phone }}</div>
+        </div>
+    </div>
+
+    <h3 class="section-title">Already Added Tests</h3>
+
+    <div style="overflow-x:auto;">
+        <table class="test-table">
+            <thead>
+                <tr>
+                    <th>Test Name</th>
+                    <th>Test Code</th>
+                    <th>Charge</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in receipt_tests %}
+                <tr>
+                    <td>{{ item.test_name }}</td>
+                    <td>{{ item.test_code|default:"-" }}</td>
+                    <td>₹{{ item.test_charge|floatformat:2 }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="3">No tests found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="search-box">
+        <h3 class="section-title" style="margin-top:0;">Search New Tests</h3>
+
+        <div class="search-form">
+            <input
+                type="text"
+                id="testSearchInput"
+                class="search-input"
+                placeholder="Type test name to search..."
+                autocomplete="off"
+            >
+
+            <button type="button" class="search-btn" id="searchButton">
+                Search
+            </button>
+
+            <button type="button" class="clear-btn" id="clearSearch">
+                Clear
+            </button>
+        </div>
+
+        <div class="search-status" id="searchStatus">
+            Start typing a test name to see matching tests.
+        </div>
+    </div>
+
+    <form method="POST" id="addTestsForm">
+        {% csrf_token %}
+
+        <h3 class="section-title">Search Results</h3>
+
+        <div id="searchResults">
+            <div class="empty-message">
+                Search results will appear here.
+            </div>
+        </div>
+
+        <div class="amount-summary">
+            <div>
+                <div class="info-label">Current Total</div>
+                <div class="amount-value">₹{{ receipt.total_amount|floatformat:2 }}</div>
+            </div>
+            <div>
+                <div class="info-label">Discount</div>
+                <div class="amount-value">₹{{ receipt.discount|floatformat:2 }}</div>
+            </div>
+            <div>
+                <div class="info-label">Net Amount</div>
+                <div class="amount-value">₹{{ net_amount|floatformat:2 }}</div>
+            </div>
+            <div>
+                <div class="info-label">Paid Amount</div>
+                <div class="amount-value">₹{{ receipt.paid_amount|floatformat:2 }}</div>
+            </div>
+            <div>
+                <div class="info-label">Due Amount</div>
+                <div class="amount-value">₹{{ due_amount|floatformat:2 }}</div>
+            </div>
+        </div>
+
+        <div class="action-row">
+            <a href="{% url 'pathology_receipt_print' receipt.id %}" class="btn btn-secondary">
+                Cancel
+            </a>
+
+            <button type="submit" class="btn btn-primary" id="addSelectedButton" disabled>
+                Add Selected Tests
+            </button>
+        </div>
+    </form>
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const searchInput = document.getElementById("testSearchInput");
+    const searchButton = document.getElementById("searchButton");
+    const clearButton = document.getElementById("clearSearch");
+    const searchResults = document.getElementById("searchResults");
+    const searchStatus = document.getElementById("searchStatus");
+    const addButton = document.getElementById("addSelectedButton");
+    const searchUrl = "{% url 'pathology_add_more_tests' receipt.id %}";
+
+    let searchTimer = null;
+    let controller = null;
+
+    function updateAddButton() {
+        const selected = searchResults.querySelectorAll(
+            'input[name="selected_tests"]:checked'
+        );
+        addButton.disabled = selected.length === 0;
+    }
+
+    function showMessage(message) {
+        searchResults.innerHTML = "";
+        const box = document.createElement("div");
+        box.className = "empty-message";
+        box.textContent = message;
+        searchResults.appendChild(box);
+        updateAddButton();
+    }
+
+    function renderResults(tests) {
+        searchResults.innerHTML = "";
+
+        if (!tests.length) {
+            showMessage("No matching new tests found.");
+            return;
+        }
+
+        const wrapper = document.createElement("div");
+        wrapper.style.overflowX = "auto";
+
+        const table = document.createElement("table");
+        table.className = "test-table";
+
+        table.innerHTML = `
+            <thead>
+                <tr>
+                    <th>Select</th>
+                    <th>Test Name</th>
+                    <th>Category</th>
+                    <th>Sample Type</th>
+                    <th>Charge</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        `;
+
+        const tbody = table.querySelector("tbody");
+
+        tests.forEach(function(test) {
+            const tr = document.createElement("tr");
+
+            const selectCell = document.createElement("td");
+            const checkbox = document.createElement("input");
+            checkbox.type = "checkbox";
+            checkbox.name = "selected_tests";
+            checkbox.value = test.id;
+            checkbox.addEventListener("change", updateAddButton);
+            selectCell.appendChild(checkbox);
+
+            const nameCell = document.createElement("td");
+            nameCell.textContent = test.test_name;
+
+            const categoryCell = document.createElement("td");
+            categoryCell.textContent = test.category;
+
+            const sampleCell = document.createElement("td");
+            sampleCell.textContent = test.sample_type;
+
+            const chargeCell = document.createElement("td");
+            chargeCell.textContent = "₹" + test.test_charge;
+
+            tr.append(selectCell, nameCell, categoryCell, sampleCell, chargeCell);
+            tbody.appendChild(tr);
+        });
+
+        wrapper.appendChild(table);
+        searchResults.appendChild(wrapper);
+        updateAddButton();
+    }
+
+    async function performSearch() {
+        const query = searchInput.value.trim();
+
+        if (controller) {
+            controller.abort();
+        }
+
+        if (query.length < 1) {
+            showMessage("Type a test name to search.");
+            searchStatus.textContent = "Start typing a test name to see matching tests.";
+            return;
+        }
+
+        controller = new AbortController();
+
+        searchStatus.textContent = "Searching...";
+        addButton.disabled = true;
+
+        try {
+            const url = new URL(searchUrl, window.location.origin);
+            url.searchParams.set("q", query);
+
+            const response = await fetch(url.toString(), {
+                method: "GET",
+                headers: {
+                    "X-Requested-With": "XMLHttpRequest"
+                },
+                signal: controller.signal
+            });
+
+            if (!response.ok) {
+                throw new Error("Search request failed.");
+            }
+
+            const data = await response.json();
+            renderResults(data.results || []);
+
+            searchStatus.textContent =
+                (data.results || []).length + " matching test(s) found.";
+
+        } catch (error) {
+            if (error.name !== "AbortError") {
+                showMessage("Unable to search tests. Please try again.");
+                searchStatus.textContent = "Search failed.";
+            }
+        }
+    }
+
+    searchInput.addEventListener("input", function () {
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(performSearch, 350);
+    });
+
+    searchButton.addEventListener("click", performSearch);
+
+    searchInput.addEventListener("keydown", function(event) {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            clearTimeout(searchTimer);
+            performSearch();
+        }
+    });
+
+    clearButton.addEventListener("click", function () {
+        clearTimeout(searchTimer);
+        if (controller) controller.abort();
+
+        searchInput.value = "";
+        showMessage("Search results will appear here.");
+        searchStatus.textContent = "Start typing a test name to see matching tests.";
+        searchInput.focus();
+    });
+
+    document.getElementById("addTestsForm").addEventListener("submit", function(event) {
+        const selected = searchResults.querySelectorAll(
+            'input[name="selected_tests"]:checked'
+        );
+
+        if (selected.length === 0) {
+            event.preventDefault();
+            alert("Please select at least one test.");
+        }
+    });
+
+});
+</script>
+
+{% endblock %}

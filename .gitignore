@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+venv/
+.venv/
+env/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Database and backups
+*.sqlite3
+*.sqlite3-journal
+*.dump
+db_backup*
+db_before*
+sqlite_data_backup*.json
+
+# Patient records and uploaded reports
+media/
+
+# Build files
+build/
+dist/
+*.spec
+
+# Archives
+*.zip
+
+# Local files and backups
+settings_before*.py
+*.bak
+*.old
+run cod.txt
+
+# Git
+.git/

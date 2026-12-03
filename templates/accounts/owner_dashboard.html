@@ -1,0 +1,67 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Software Owner Dashboard</title>
+    <style>
+        body { font-family: Arial; margin: 30px; background: #f4f6fa; }
+        .header { background: #173d70; color: white; padding: 20px; border-radius: 8px; }
+        .btn { background: #087b55; color: white; padding: 12px 18px; text-decoration: none; border-radius: 5px; }
+        table { width: 100%; border-collapse: collapse; background: white; margin-top: 25px; }
+        th, td { padding: 12px; border: 1px solid #ddd; text-align: left; }
+        th { background: #e8edf5; }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1>Rajesh Kumar Yadav</h1>
+    <p>Hospital Management & Pathology Software Control Panel</p>
+</div>
+
+<br>
+
+<a class="btn" href="{% url 'create_customer' %}">+ Create New Customer</a>
+
+<a href="{% url 'logout' %}" style="float:right;">Logout</a>
+
+{% if messages %}
+    {% for message in messages %}
+        <p>{{ message }}</p>
+    {% endfor %}
+{% endif %}
+
+<h2>Customer List</h2>
+
+<table>
+    <thead>
+        <tr>
+            <th>Customer Name</th>
+            <th>Phone</th>
+            <th>Product</th>
+            <th>License</th>
+            <th>Status</th>
+            <th>Expiry Date</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for customer in customers %}
+        <tr>
+            <td>{{ customer.customer_name }}</td>
+            <td>{{ customer.phone }}</td>
+            <td>{{ customer.get_product_display }}</td>
+            <td>{{ customer.get_license_type_display }}</td>
+            <td>{{ customer.get_license_status_display }}</td>
+            <td>{{ customer.license_expiry_date|default:"Lifetime" }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="6">No customers created yet.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+rajesh kumar yadav
+</body>
+</html>

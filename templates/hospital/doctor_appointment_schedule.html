@@ -1,0 +1,349 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+.schedule-container {
+    background: #fff;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(0,0,0,.08);
+}
+
+.schedule-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.schedule-header h2 {
+    margin: 0;
+    color: #243b53;
+}
+
+.filter-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: end;
+    margin-bottom: 25px;
+}
+
+.filter-form label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 5px;
+}
+
+.filter-form input,
+.filter-form select {
+    padding: 9px;
+    border: 1px solid #ced4da;
+    border-radius: 6px;
+}
+
+.btn-schedule {
+    padding: 10px 16px;
+    border: 0;
+    border-radius: 6px;
+    background: #1769aa;
+    color: white;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.schedule-date {
+    margin: 25px 0 12px;
+    padding: 12px 15px;
+    background: #eaf3ff;
+    border-left: 4px solid #1769aa;
+    border-radius: 5px;
+    font-weight: 700;
+}
+
+.schedule-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 20px;
+}
+
+.schedule-table th,
+.schedule-table td {
+    padding: 12px;
+    border: 1px solid #e5e7eb;
+    text-align: left;
+}
+
+.schedule-table th {
+    background: #f3f6fa;
+}
+
+.status-pending {
+    color: #b7791f;
+    font-weight: 700;
+}
+
+.status-confirmed {
+    color: #1769aa;
+    font-weight: 700;
+}
+
+.status-completed {
+    color: #16803c;
+    font-weight: 700;
+}
+
+.status-no_show {
+    color: #b42318;
+    font-weight: 700;
+}
+
+.empty-message {
+    padding: 20px;
+    background: #f8f9fa;
+    border-radius: 6px;
+    text-align: center;
+    color: #666;
+}
+
+@media(max-width: 700px) {
+    .schedule-container {
+        padding: 12px;
+    }
+
+    .schedule-table {
+        font-size: 13px;
+    }
+
+    .schedule-table th,
+    .schedule-table td {
+        padding: 7px;
+    }
+}
+.summary-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 14px;
+    text-align: center;
+    box-shadow: 0 1px 4px rgba(0,0,0,.05);
+}
+
+.summary-card h3 {
+    margin: 0 0 6px;
+    font-size: 24px;
+    color: #1769aa;
+}
+
+.summary-card p {
+    margin: 0;
+    font-size: 13px;
+    color: #555;
+}
+</style>
+
+<div class="schedule-container">
+
+    <div class="schedule-header">
+        <h2>Doctor Appointment Schedule</h2>
+
+        <a href="{% url 'appointment_list' %}" class="btn-schedule">
+            Back to Appointments
+        </a>
+    </div>
+
+    <!-- Schedule Filters -->
+    <form method="get" class="filter-form">
+
+        <div>
+            <label>Schedule Date</label>
+            <input
+                type="date"
+                name="date"
+                value="{{ selected_date|date:'Y-m-d' }}"
+            >
+        </div>
+
+        <div>
+            <label>Select Doctor</label>
+            <select name="doctor">
+
+                <option value="">All Doctors</option>
+
+                {% for doctor in doctors %}
+                    <option
+                        value="{{ doctor.id }}"
+                        {% if selected_doctor == doctor.id|stringformat:"s" %}
+                            selected
+                        {% endif %}
+                    >
+                        {{ doctor.doctor_name }}
+                    </option>
+                {% endfor %}
+
+            </select>
+        </div>
+
+        <div>
+            <label>Schedule Type</label>
+            <select name="view">
+
+                <option
+                    value="daily"
+                    {% if view_mode == "daily" %}selected{% endif %}
+                >
+                    Daily
+                </option>
+
+                <option
+                    value="weekly"
+                    {% if view_mode == "weekly" %}selected{% endif %}
+                >
+                    Weekly
+                </option>
+
+            </select>
+        </div>
+
+        <button type="submit" class="btn-schedule">
+            Show Schedule
+        </button>
+
+    </form>
+
+    <!-- Schedule Period -->
+    <p>
+        <strong>Schedule Period:</strong>
+        {{ period_start|date:"d M Y" }}
+        to
+        {{ period_end|date:"d M Y" }}
+    </p>
+
+    <!-- Doctor Wise Schedule -->
+
+    {% if appointments %}
+
+        {% for doctor_id, doctor_data in schedule_by_doctor.items %}
+
+            
+            <div class="schedule-date">
+    {{ doctor_data.doctor.doctor_name|title }}
+</div>
+
+<div style="
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+">
+
+    <div class="summary-card">
+        <h3>{{ doctor_data.total }}</h3>
+        <p>Total Appointments</p>
+    </div>
+
+    <div class="summary-card">
+        <h3>{{ doctor_data.pending }}</h3>
+        <p>Pending</p>
+    </div>
+
+    <div class="summary-card">
+        <h3>{{ doctor_data.confirmed }}</h3>
+        <p>Confirmed</p>
+    </div>
+
+    <div class="summary-card">
+        <h3>{{ doctor_data.completed }}</h3>
+        <p>Completed</p>
+    </div>
+
+    <div class="summary-card">
+        <h3>{{ doctor_data.no_show }}</h3>
+        <p>No Show</p>
+    </div>
+
+</div>
+            <div style="overflow-x:auto;">
+
+                <table class="schedule-table">
+
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Time</th>
+                            <th>Appointment No.</th>
+                            <th>Patient</th>
+                            <th>Mobile</th>
+                            <th>Duration</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for appointment in doctor_data.appointments %}
+
+                            <tr>
+                                <td>
+                                    {{ appointment.appointment_date|date:"d M Y" }}
+                                </td>
+
+                                <td>
+                                    {{ appointment.appointment_time|time:"h:i A" }}
+                                </td>
+
+                                <td>
+                                    {{ appointment.appointment_number }}
+                                </td>
+
+                                <td>
+                                    {{ appointment.patient.patient_name }}
+                                </td>
+
+                                <td>
+                                    {{ appointment.patient.phone }}
+                                </td>
+
+                                <td>
+                                    {{ appointment.duration_minutes }} Min
+                                </td>
+
+                                <td>
+                                    <span class="status-{{ appointment.status|lower }}">
+                                        {{ appointment.get_status_display }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <a href="{% url 'appointment_detail' appointment.id %}">
+                                        View
+                                    </a>
+                                </td>
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="empty-message">
+            No appointments found for the selected schedule.
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

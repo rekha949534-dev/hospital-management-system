@@ -1,0 +1,68 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Modify Bed</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f4f7fb;color:#263449}
+.topbar{background:white;padding:18px 25px;box-shadow:0 2px 8px #0001;display:flex;justify-content:space-between;align-items:center}
+.container{max-width:750px;margin:30px auto;padding:0 15px}
+.card{background:white;padding:25px;border-radius:12px;box-shadow:0 3px 15px #0001}
+h2{color:#1e3a8a;margin-top:0}
+.field{margin-bottom:18px}
+.field label{display:block;font-weight:bold;margin-bottom:8px}
+.field input,.field select{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:7px}
+.error{color:#dc2626;font-size:13px;margin-top:6px}
+.error-box{background:#fee2e2;color:#991b1b;padding:12px;border-radius:7px;margin-bottom:15px}
+.btn{display:inline-block;padding:11px 18px;border:0;border-radius:7px;text-decoration:none;color:white;font-weight:bold;cursor:pointer}
+.save{background:#2563eb}
+.cancel{background:#64748b}
+.actions{display:flex;gap:10px;margin-top:22px}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+    <h2>Modify Bed</h2>
+    <a href="{% url 'bed_list' %}" class="btn cancel">← Back to Beds</a>
+</div>
+
+<div class="container">
+<div class="card">
+
+    <h2>Modify Bed Details</h2>
+    <p>Update the existing bed information. No new bed will be created.</p>
+
+    {% if form.non_field_errors %}
+    <div class="error-box">{{ form.non_field_errors }}</div>
+    {% endif %}
+
+    <form method="POST">
+        {% csrf_token %}
+
+        {% for field in form %}
+        <div class="field">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+
+            {% for error in field.errors %}
+            <div class="error">{{ error }}</div>
+            {% endfor %}
+        </div>
+        {% endfor %}
+
+        <div class="actions">
+            <button type="submit" class="btn save">Save Changes</button>
+            <a href="{% url 'bed_list' %}" class="btn cancel">Cancel</a>
+        </div>
+    </form>
+
+</div>
+</div>
+
+</body>
+</html>
+

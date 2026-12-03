@@ -1,0 +1,781 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+    .result-container {
+        max-width: 1200px;
+        margin: 25px auto;
+    }
+
+    .result-card {
+        background: #fff;
+        padding: 22px;
+        border-radius: 10px;
+        box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+        margin-bottom: 20px;
+    }
+
+    .result-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 20px;
+    }
+
+    .result-header h2 {
+        margin: 0;
+        color: #243247;
+    }
+
+    .patient-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+    }
+
+    .info-label {
+        color: #777;
+        font-size: 13px;
+        margin-bottom: 4px;
+    }
+
+    .info-value {
+        font-weight: 600;
+        color: #263238;
+    }
+
+    .test-title {
+        background: #eef4ff;
+        padding: 12px 15px;
+        border-radius: 6px;
+        margin-bottom: 15px;
+        color: #243b63;
+    }
+
+    .table-responsive {
+        overflow-x: auto;
+    }
+
+    .result-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 650px;
+    }
+
+    .result-table th,
+    .result-table td {
+        padding: 11px;
+        border: 1px solid #e5e7eb;
+        text-align: left;
+    }
+
+    .result-table th {
+        background: #f4f6f9;
+    }
+
+    .result-table input {
+        width: 100%;
+        min-width: 110px;
+        box-sizing: border-box;
+        padding: 9px;
+        border: 1px solid #ced4da;
+        border-radius: 5px;
+    }
+
+    .result-table input:focus {
+        outline: none;
+        border-color: #2878d0;
+        box-shadow: 0 0 0 2px rgba(40,120,208,0.12);
+    }
+
+    .calculated-input {
+        background: #f0f7ff !important;
+        border-color: #8bbbea !important;
+    }
+
+    .calculation-note {
+        display: inline-block;
+        color: #1769aa;
+        font-size: 11px;
+        margin-top: 4px;
+    }
+
+    .dlc-status {
+        margin-top: 15px;
+        padding: 12px 15px;
+        border-radius: 7px;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .dlc-valid {
+        background: #e8f7ee;
+        color: #146c43;
+        border: 1px solid #a3d9b5;
+    }
+
+    .dlc-warning {
+        background: #fff8e1;
+        color: #856404;
+        border: 1px solid #ffe08a;
+    }
+
+    .dlc-error {
+        background: #fdeaea;
+        color: #b02a37;
+        border: 1px solid #f1aeb5;
+    }
+
+    .btn-save {
+        background: #198754;
+        color: #fff;
+        border: none;
+        padding: 11px 25px;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 15px;
+    }
+
+    .btn-save:disabled {
+        background: #999;
+        cursor: not-allowed;
+    }
+
+    .btn-back {
+        display: inline-block;
+        background: #6c757d;
+        color: #fff;
+        text-decoration: none;
+        padding: 9px 16px;
+        border-radius: 5px;
+    }
+
+    .empty-text {
+        color: #777;
+        padding: 15px;
+    }
+</style>
+
+<div class="result-container">
+
+    <div class="result-header no-print">
+        <h2>Patient Report Entry</h2>
+
+        <a href="{% url 'pathology_report_entry' %}" class="btn-back">
+            Back to Receipt List
+        </a>
+
+        <a href="{% url 'pathology_report_print' receipt.id %}"
+           class="btn-back"
+           target="_blank">
+            Print Report
+        </a>
+    </div>
+
+    <div class="result-card">
+
+        <h3>Patient Information</h3>
+
+        <div class="patient-grid">
+
+            <div>
+                <div class="info-label">Receipt Number</div>
+                <div class="info-value">{{ receipt.receipt_no }}</div>
+            </div>
+
+            <div>
+                <div class="info-label">Patient ID</div>
+                <div class="info-value">{{ patient.patient_code }}</div>
+            </div>
+
+            <div>
+                <div class="info-label">Patient Name</div>
+                <div class="info-value">{{ patient.patient_name }}</div>
+            </div>
+
+            <div>
+                <div class="info-label">Age / Gender</div>
+                <div class="info-value">
+                    {{ patient.age|default:"-" }} /
+                    {{ patient.gender|default:"-" }}
+                </div>
+            </div>
+
+            <div>
+                <div class="info-label">Phone</div>
+                <div class="info-value">{{ patient.phone|default:"-" }}</div>
+            </div>
+
+            <div>
+                <div class="info-label">Receipt Date</div>
+                <div class="info-value">
+                    {{ receipt.receipt_date|date:"d-m-Y" }}
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <form method="post" id="report-result-form">
+
+        {% csrf_token %}
+
+        {% for item in report_data %}
+
+        <div class="result-card test-card"
+             data-test-name="{{ item.receipt_test.test_name|default:''|lower }}">
+
+            <div class="test-title">
+                <strong>
+                    {{ forloop.counter }}. {{ item.receipt_test.test_name }}
+                </strong>
+
+                {% if item.receipt_test.test_code %}
+                    <span> ({{ item.receipt_test.test_code }})</span>
+                {% endif %}
+            </div>
+
+            {% if item.parameter_rows %}
+
+                <div class="table-responsive">
+
+                    <table class="result-table">
+
+                        <thead>
+                            <tr>
+                                <th>Parameter</th>
+                                <th>Result</th>
+                                <th>Unit</th>
+                                <th>Normal Range</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for row in item.parameter_rows %}
+
+                            {% with parameter=row.parameter old_result=row.result %}
+
+<tr>
+    <td>{{ parameter.parameter_name }}</td>
+
+    <td>
+        <input
+            type="text"
+            class="result-input"
+            data-parameter-name="{{ parameter.parameter_name|lower }}"
+            data-auto-calculated="{% if old_result.is_auto_calculated %}true{% else %}false{% endif %}"
+            name="result_{{ item.receipt_test.id }}_{{ parameter.id }}"
+            value="{{ old_result.result_value|default:'' }}"
+            placeholder="Enter Result"
+            autocomplete="off"
+        >
+
+        <input
+            type="hidden"
+            class="auto-calculated-marker"
+            name="auto_calculated_{{ item.receipt_test.id }}_{{ parameter.id }}"
+            value="{% if old_result.is_auto_calculated %}1{% else %}0{% endif %}"
+        >
+
+        {% if old_result.is_auto_calculated %}
+            <div class="calculation-note">Auto Calculated</div>
+        {% endif %}
+    </td>
+
+    <td>{{ parameter.unit|default:"-" }}</td>
+
+    <td>{{ parameter.normal_range|default:"-" }}</td>
+</tr>
+
+{% endwith %}
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <div class="dlc-status" style="display:none;"></div>
+
+            {% else %}
+
+                <div class="table-responsive">
+
+                    <table class="result-table">
+
+                        <thead>
+                            <tr>
+                                <th>Parameter</th>
+                                <th>Result</th>
+                                <th>Unit</th>
+                                <th>Normal Range</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            <tr>
+                                <td>{{ item.receipt_test.test_name }}</td>
+
+                                <td>
+                                    <input
+                                        type="text"
+                                        class="result-input"
+                                        name="result_{{ item.receipt_test.id }}_none"
+                                        value="{{ item.single_result.result_value|default:'' }}"
+                                        placeholder="Enter Result"
+                                        autocomplete="off"
+                                    >
+                                </td>
+
+                                <td>-</td>
+
+                                <td>
+                                    {{ item.receipt_test.test.normal_values|default:"-" }}
+                                </td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+        {% empty %}
+
+            <div class="result-card empty-text">
+                No tests found in this receipt.
+            </div>
+
+        {% endfor %}
+
+        <div class="result-card no-print">
+
+            <button type="submit"
+                    id="save-report-button"
+                    class="btn-save">
+                Save Report Results
+            </button>
+
+            <div id="report-validation-message"
+                 style="margin-top:12px;"
+                 role="alert">
+            </div>
+
+        </div>
+
+    </form>
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const form = document.getElementById("report-result-form");
+
+    if (!form) return;
+
+    const resultFields = Array.from(
+        form.querySelectorAll(".result-input")
+    );
+
+    const saveButton = document.getElementById("save-report-button");
+
+    const validationMessage = document.getElementById(
+        "report-validation-message"
+    );
+
+    function normalizeName(value) {
+        return (value || "")
+            .toLowerCase()
+            .replace(/\s+/g, " ")
+            .trim();
+    }
+
+    function getParameterInput(card, parameterName) {
+
+        const target = normalizeName(parameterName);
+
+        return Array.from(
+            card.querySelectorAll("[data-parameter-name]")
+        ).find(function (field) {
+            return normalizeName(field.dataset.parameterName) === target;
+        });
+    }
+
+    function getNumericValue(field) {
+
+        if (!field || !field.value.trim()) {
+            return null;
+        }
+
+        const cleaned = field.value.trim().replace(/,/g, "");
+
+        if (!/^-?\d+(\.\d+)?$/.test(cleaned)) {
+            return null;
+        }
+
+        const number = Number(cleaned);
+
+        return Number.isFinite(number) ? number : null;
+    }
+
+    function setCalculatedValue(card, targetName, value) {
+
+        const target = getParameterInput(card, targetName);
+
+        if (!target) return;
+
+        // Manual result ko overwrite nahi karna.
+        if (target.dataset.manual === "true") return;
+
+        // Existing manually saved value ko bhi overwrite nahi karna.
+        if (
+            target.value.trim() &&
+            target.dataset.autoCalculated !== "true"
+        ) {
+            return;
+        }
+
+        target.value = Number(value).toFixed(2);
+        target.dataset.autoCalculated = "true";
+        target.dataset.manual = "false";
+        target.classList.add("calculated-input");
+
+        const marker = target.parentElement.querySelector(
+        ".auto-calculated-marker"
+        );
+
+       if (marker) {
+        marker.value = "1";
+       }
+
+        let note = target.parentElement.querySelector(
+            ".calculation-note"
+        );
+
+        if (!note) {
+            note = document.createElement("div");
+            note.className = "calculation-note";
+            note.textContent = "Auto Calculated";
+            target.parentElement.appendChild(note);
+        }
+    }
+
+    function calculateProfiles() {
+
+        const cards = form.querySelectorAll(".test-card");
+
+        cards.forEach(function (card) {
+
+            const testName = normalizeName(card.dataset.testName);
+
+            // CBC calculations
+            if (testName.includes("complete blood count") ||
+                testName.includes("(cbc)") ||
+                testName === "cbc") {
+
+                const hb = getNumericValue(
+                    getParameterInput(card, "Haemoglobin")
+                );
+
+                const rbc = getNumericValue(
+                    getParameterInput(card, "RBC Count")
+                );
+
+                const pcv = getNumericValue(
+                    getParameterInput(card, "Haematocrit / PCV")
+                );
+
+                if (hb !== null && rbc !== null && rbc !== 0) {
+                    setCalculatedValue(card, "MCH", (hb * 10) / rbc);
+                }
+
+                if (pcv !== null && rbc !== null && rbc !== 0) {
+                    setCalculatedValue(card, "MCV", (pcv * 10) / rbc);
+                }
+
+                if (hb !== null && pcv !== null && pcv !== 0) {
+                    setCalculatedValue(card, "MCHC", (hb * 100) / pcv);
+                }
+            }
+
+            // LFT calculations
+            if (testName.includes("liver function")) {
+
+                const totalBilirubin = getNumericValue(
+                    getParameterInput(card, "Bilirubin Total")
+                );
+
+                const directBilirubin = getNumericValue(
+                    getParameterInput(card, "Bilirubin Direct")
+                );
+
+                const totalProtein = getNumericValue(
+                    getParameterInput(card, "Total Protein")
+                );
+
+                const albumin = getNumericValue(
+                    getParameterInput(card, "Albumin")
+                );
+
+                if (
+                    totalBilirubin !== null &&
+                    directBilirubin !== null
+                ) {
+                    const indirect = totalBilirubin - directBilirubin;
+
+                    if (indirect >= 0) {
+                        setCalculatedValue(
+                            card,
+                            "Bilirubin Indirect",
+                            indirect
+                        );
+                    }
+                }
+
+                if (
+                    totalProtein !== null &&
+                    albumin !== null
+                ) {
+                    const globulin = totalProtein - albumin;
+
+                    if (globulin > 0) {
+                        setCalculatedValue(card, "Globulin", globulin);
+
+                        if (albumin >= 0) {
+                            setCalculatedValue(
+                                card,
+                                "A/G Ratio",
+                                albumin / globulin
+                            );
+                        }
+                    }
+                }
+            }
+
+            // Lipid Profile calculations
+            if (testName.includes("lipid profile")) {
+
+                const triglycerides = getNumericValue(
+                    getParameterInput(card, "Triglycerides")
+                );
+
+                const cholesterol = getNumericValue(
+                    getParameterInput(card, "Total Cholesterol")
+                );
+
+                const hdl = getNumericValue(
+                    getParameterInput(card, "HDL Cholesterol")
+                );
+
+                if (triglycerides !== null && triglycerides >= 0) {
+                    setCalculatedValue(
+                        card,
+                        "VLDL Cholesterol",
+                        triglycerides / 5
+                    );
+                }
+
+                if (
+                    cholesterol !== null &&
+                    hdl !== null &&
+                    hdl > 0
+                ) {
+                    setCalculatedValue(
+                        card,
+                        "Total Cholesterol / HDL Ratio",
+                        cholesterol / hdl
+                    );
+                }
+            }
+
+        });
+    }
+
+    function validateDLC() {
+
+        const cards = form.querySelectorAll(".test-card");
+
+        let hasDLCError = false;
+
+        cards.forEach(function (card) {
+
+            const testName = normalizeName(card.dataset.testName);
+
+            if (
+                !testName.includes("complete blood count") &&
+                !testName.includes("(cbc)") &&
+                testName !== "cbc"
+            ) {
+                return;
+            }
+
+            const names = [
+                "Neutrophils",
+                "Lymphocytes",
+                "Monocytes",
+                "Eosinophils",
+                "Basophils"
+            ];
+
+            const values = names.map(function (name) {
+                return getNumericValue(getParameterInput(card, name));
+            });
+
+            const statusBox = card.querySelector(".dlc-status");
+
+            if (!statusBox) return;
+
+            statusBox.style.display = "block";
+            statusBox.className = "dlc-status";
+
+            if (values.some(function (value) {
+                return value === null;
+            })) {
+
+                statusBox.classList.add("dlc-warning");
+                statusBox.textContent =
+                    "⚠ DLC incomplete: Neutrophils, Lymphocytes, " +
+                    "Monocytes, Eosinophils aur Basophils ke sabhi " +
+                    "results enter karein.";
+
+                return;
+            }
+
+            const total = values.reduce(function (sum, value) {
+                return sum + value;
+            }, 0);
+
+            const roundedTotal = Math.round(total * 100) / 100;
+
+            if (roundedTotal > 100) {
+
+                statusBox.classList.add("dlc-error");
+
+                statusBox.textContent =
+                    "⛔ DLC Total: " + roundedTotal +
+                    "% — 100% se zyada hai. Results correct karein.";
+
+                hasDLCError = true;
+
+            } else if (roundedTotal < 100) {
+
+                const remaining = 100 - roundedTotal;
+
+                statusBox.classList.add("dlc-warning");
+
+                statusBox.textContent =
+                    "⚠ DLC Total: " + roundedTotal +
+                    "% — " + remaining.toFixed(2) +
+                    "% remaining hai. Total 100% hona chahiye.";
+
+            } else {
+
+                statusBox.classList.add("dlc-valid");
+
+                statusBox.textContent =
+                    "✓ DLC Total: 100% — Valid.";
+            }
+
+        });
+
+        saveButton.disabled = hasDLCError;
+
+        if (hasDLCError) {
+            validationMessage.style.color = "#b02a37";
+            validationMessage.textContent =
+                "DLC total 100% se zyada hai. Report save nahi ho sakti.";
+        } else {
+            validationMessage.textContent = "";
+        }
+
+        return !hasDLCError;
+    }
+
+    // User manually edits a calculated result:
+    // uske baad automatic calculation us field ko overwrite nahi karegi.
+    resultFields.forEach(function (field) {
+
+        field.addEventListener("input", function () {
+            const marker = field.parentElement.querySelector(
+    ".auto-calculated-marker"
+);
+
+if (marker) {
+    marker.value = "0";
+}
+
+            if (field.dataset.autoCalculated === "true") {
+                field.dataset.autoCalculated = "false";
+                field.dataset.manual = "true";
+                field.classList.remove("calculated-input");
+
+                const note = field.parentElement.querySelector(
+                    ".calculation-note"
+                );
+
+                if (note) note.remove();
+            }
+
+            calculateProfiles();
+            validateDLC();
+        });
+
+        field.addEventListener("keydown", function (event) {
+
+            if (event.key === "Enter") {
+
+                event.preventDefault();
+
+                const index = resultFields.indexOf(field);
+
+                if (index < resultFields.length - 1) {
+                    resultFields[index + 1].focus();
+                } else {
+                    saveButton.focus();
+                }
+            }
+
+        });
+
+    });
+
+    calculateProfiles();
+    validateDLC();
+
+    form.addEventListener("submit", function (event) {
+
+        calculateProfiles();
+
+        if (!validateDLC()) {
+            event.preventDefault();
+
+            const firstCBC = form.querySelector(
+                ".dlc-error"
+            );
+
+            if (firstCBC) {
+                firstCBC.scrollIntoView({
+                    behavior: "smooth",
+                    block: "center"
+                });
+            }
+        }
+
+    });
+
+});
+</script>
+
+{% endblock %}

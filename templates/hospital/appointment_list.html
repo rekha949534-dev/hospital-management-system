@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Appointment Management</title>
+
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#f3f6fb;color:#263449;margin:0;padding:25px}
+.container{max-width:1250px;margin:auto}
+.header{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:22px}
+h1{color:#172b4d;font-size:25px;margin:0 0 6px}
+.subtitle{color:#8995a7;font-size:13px}
+.btn{display:inline-block;text-decoration:none;border:0;border-radius:7px;padding:11px 16px;background:#2563eb;color:white;font-weight:bold;cursor:pointer;font-size:13px}
+.btn.secondary{background:#64748b}
+.btn.green{background:#16a34a}
+.btn.red{background:#dc2626}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-bottom:20px}
+.stat,.panel{background:white;border:1px solid #e8edf5;border-radius:11px;padding:19px;box-shadow:0 3px 12px rgba(0,0,0,.035)}
+.stat strong{display:block;font-size:25px;color:#172b4d;margin-top:8px}
+.stat span{font-size:13px;color:#8995a7}
+.filters{display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:10px;margin-bottom:18px}
+input,select{width:100%;padding:11px;border:1px solid #d9e0ea;border-radius:7px;background:white}
+table{width:100%;border-collapse:collapse;min-width:850px}
+th,td{padding:13px 11px;text-align:left;border-bottom:1px solid #edf0f5;font-size:13px}
+th{background:#f8fafc;color:#536176}
+.table-wrap{overflow-x:auto}
+.status{display:inline-block;padding:5px 9px;border-radius:20px;font-size:11px;font-weight:bold;background:#eaf1ff;color:#2563eb}
+.status-CANCELLED{background:#fee2e2;color:#b91c1c}
+.status-COMPLETED{background:#dcfce7;color:#15803d}
+.status-CONFIRMED{background:#dbeafe;color:#1d4ed8}
+.status-NO_SHOW{background:#fef3c7;color:#92400e}
+.actions{display:flex;gap:6px;flex-wrap:wrap}
+.actions a{font-size:11px;padding:7px 9px}
+.messages{margin-bottom:15px}
+.message{background:#eaf7ee;padding:11px;border-radius:7px;margin-bottom:7px;font-size:13px}
+.empty{text-align:center;padding:35px;color:#8995a7}
+@media(max-width:800px){body{padding:14px}.stats{grid-template-columns:1fr}.filters{grid-template-columns:1fr 1fr}.filters input:first-child{grid-column:1/-1}}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+    <div class="header">
+        <div>
+            <h1>Appointment Management</h1>
+            <div class="subtitle">Manage patient appointments and doctor schedules</div>
+        </div>
+
+        <div>
+            <a href="{% url 'hospital_dashboard' %}" class="btn secondary">Dashboard</a>
+            <a href="{% url 'add_appointment' %}" class="btn">+ Book Appointment</a>
+            <a href="{% url 'doctor_appointment_schedule' %}" class="btn btn-primary"> 📅 Appointment Schedule</a>
+        </div>
+    </div>
+
+    {% if messages %}
+    <div class="messages">
+        {% for message in messages %}
+        <div class="message">{{ message }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="stats">
+        <div class="stat">
+            <span>Today's Appointments</span>
+            <strong>{{ today_count }}</strong>
+        </div>
+        <div class="stat">
+            <span>Pending Appointments</span>
+            <strong>{{ pending_count }}</strong>
+        </div>
+        <div class="stat">
+            <span>Confirmed Appointments</span>
+            <strong>{{ confirmed_count }}</strong>
+        </div>
+    </div>
+
+    <div class="panel">
+
+        <form method="GET" class="filters">
+            <input type="text" name="search" value="{{ search }}"
+                   placeholder="Search appointment no, patient, mobile or doctor">
+
+            <input type="date" name="date" value="{{ selected_date }}">
+
+            <select name="doctor">
+                <option value="">All Doctors</option>
+                {% for doctor in doctors %}
+                <option value="{{ doctor.id }}"
+                    {% if selected_doctor == doctor.id|stringformat:"s" %}selected{% endif %}>
+                    {{ doctor.doctor_name }}
+                </option>
+                {% endfor %}
+            </select>
+
+            <select name="status">
+                <option value="">All Status</option>
+                <option value="PENDING" {% if selected_status == "PENDING" %}selected{% endif %}>Pending</option>
+                <option value="CONFIRMED" {% if selected_status == "CONFIRMED" %}selected{% endif %}>Confirmed</option>
+                <option value="COMPLETED" {% if selected_status == "COMPLETED" %}selected{% endif %}>Completed</option>
+                <option value="CANCELLED" {% if selected_status == "CANCELLED" %}selected{% endif %}>Cancelled</option>
+                <option value="NO_SHOW" {% if selected_status == "NO_SHOW" %}selected{% endif %}>No Show</option>
+            </select>
+
+            <button type="submit" class="btn">Filter</button>
+        </form>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Appointment No.</th>
+                        <th>Date & Time</th>
+                        <th>Patient</th>
+                        <th>Mobile</th>
+                        <th>Doctor</th>
+                        <th>Fee</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                {% for appointment in appointments %}
+                    <tr>
+                        <td><strong>{{ appointment.appointment_number }}</strong></td>
+                        <td>
+                            {{ appointment.appointment_date|date:"d-m-Y" }}<br>
+                            {{ appointment.appointment_time|time:"h:i A" }}
+                        </td>
+                        <td>{{ appointment.patient.patient_name }}</td>
+                        <td>{{ appointment.patient.phone|default:"-" }}</td>
+                        <td>{{ appointment.doctor.doctor_name }}</td>
+                        <td>₹ {{ appointment.consultation_fee }}</td>
+                        <td>
+                            <span class="status status-{{ appointment.status }}">
+                                {{ appointment.get_status_display }}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="actions">
+                                <a class="btn secondary" href="{% url 'appointment_detail' appointment.id %}">View</a>
+                                {% if appointment.status != "CANCELLED" and appointment.status != "COMPLETED" %}
+                                <a class="btn" href="{% url 'edit_appointment' appointment.id %}">Edit</a>
+                                {% endif %}
+                                <a class="btn green" href="{% url 'print_appointment' appointment.id %}" target="_blank">Print</a>
+                            </div>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="8" class="empty">No appointments found.</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+</div>
+</body>
+</html>

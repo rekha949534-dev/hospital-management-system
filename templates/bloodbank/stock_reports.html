@@ -1,0 +1,388 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    .report-page {
+        max-width: 1450px;
+        margin: 20px auto;
+        padding: 20px;
+        color: #243247;
+    }
+
+    .report-header {
+        background: linear-gradient(135deg, #123b68, #1976a8);
+        color: white;
+        padding: 25px 30px;
+        border-radius: 15px;
+        margin-bottom: 22px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        box-shadow: 0 5px 15px rgba(0,0,0,.12);
+    }
+
+    .report-header h2 {
+        margin: 0 0 7px;
+        font-size: 25px;
+        font-weight: 700;
+    }
+
+    .report-header p {
+        margin: 0;
+        opacity: .9;
+    }
+
+    .report-icon {
+        font-size: 45px;
+    }
+
+    .report-card {
+        background: #fff;
+        border: 1px solid #e4eaf1;
+        border-radius: 14px;
+        padding: 22px;
+        margin-bottom: 22px;
+        box-shadow: 0 3px 12px rgba(0,0,0,.05);
+    }
+
+    .section-title {
+        font-size: 18px;
+        font-weight: 700;
+        color: #173d63;
+        margin: 0 0 20px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid #e8edf3;
+    }
+
+    .filter-grid {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(150px, 1fr));
+        gap: 16px;
+    }
+
+    .field-group label {
+        display: block;
+        font-weight: 600;
+        margin-bottom: 7px;
+        color: #34465b;
+        font-size: 14px;
+    }
+
+    .field-group select,
+    .field-group input {
+        width: 100%;
+        min-height: 43px;
+        border: 1px solid #ccd6e2;
+        border-radius: 8px;
+        padding: 9px 11px;
+        background: #fff;
+        color: #26384d;
+        box-sizing: border-box;
+    }
+
+    .field-group select:focus,
+    .field-group input:focus {
+        outline: none;
+        border-color: #2383bd;
+        box-shadow: 0 0 0 3px rgba(35,131,189,.12);
+    }
+
+    .button-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 20px;
+    }
+
+    .action-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        border: none;
+        border-radius: 8px;
+        padding: 11px 18px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        font-size: 14px;
+        transition: .2s;
+    }
+
+    .action-btn:hover {
+        transform: translateY(-2px);
+        opacity: .92;
+    }
+
+    .btn-filter { background: #1769aa; color: white; }
+    .btn-reset { background: #687789; color: white; }
+    .btn-print { background: #16834a; color: white; }
+    .btn-dashboard { background: #263b50; color: white; }
+
+    .summary-card {
+        background: linear-gradient(135deg, #e8f3ff, #f5faff);
+        border: 1px solid #c9e0f6;
+        border-radius: 12px;
+        padding: 18px 22px;
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        margin-bottom: 20px;
+    }
+
+    .summary-icon {
+        width: 55px;
+        height: 55px;
+        border-radius: 12px;
+        background: #d1e8ff;
+        color: #1769aa;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 27px;
+    }
+
+    .summary-label {
+        color: #53677c;
+        font-size: 14px;
+        margin-bottom: 4px;
+    }
+
+    .summary-number {
+        font-size: 27px;
+        font-weight: 800;
+        color: #164c7b;
+    }
+
+    .table-responsive {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .report-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 950px;
+    }
+
+    .report-table th {
+        background: #edf3f8;
+        color: #29435d;
+        padding: 13px 11px;
+        text-align: left;
+        font-size: 13px;
+        white-space: nowrap;
+        border-bottom: 2px solid #d9e3ec;
+    }
+
+    .report-table td {
+        padding: 13px 11px;
+        border-bottom: 1px solid #edf0f4;
+        font-size: 13px;
+        color: #34465b;
+    }
+
+    .report-table tbody tr:hover {
+        background: #f7fbff;
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+        background: #edf0f3;
+        color: #4b5968;
+        white-space: nowrap;
+    }
+
+    .status-available { background: #d9f5e5; color: #14733b; }
+    .status-quarantine { background: #fff0cc; color: #946000; }
+    .status-rejected { background: #ffe0e0; color: #b42318; }
+    .status-issued { background: #dceaff; color: #1757a6; }
+    .status-expired { background: #eeeeee; color: #555; }
+
+    .empty-state {
+        text-align: center;
+        padding: 35px 15px !important;
+        color: #788797 !important;
+        font-size: 15px !important;
+    }
+
+    .empty-state span {
+        display: block;
+        font-size: 35px;
+        margin-bottom: 8px;
+    }
+
+    @media(max-width: 1000px) {
+        .filter-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media(max-width: 600px) {
+        .report-page { padding: 10px; }
+        .report-header { padding: 20px; }
+        .filter-grid { grid-template-columns: 1fr; }
+        .button-row .action-btn { flex: 1 1 100%; }
+    }
+
+    @media print {
+        body { background: white !important; }
+        .no-print, .report-header .report-icon { display: none !important; }
+        .report-page { max-width: 100%; margin: 0; padding: 0; }
+        .report-card { box-shadow: none; border: none; padding: 5px; }
+        .report-header {
+            background: white !important;
+            color: black !important;
+            border: 1px solid #999;
+            box-shadow: none;
+        }
+        .report-table th { background: #e8e8e8 !important; }
+        .report-table { min-width: 0; }
+    }
+</style>
+
+<div class="report-page">
+
+    <!-- Page Header -->
+    <div class="report-header">
+        <div>
+            <h2>🩸 Blood Stock Reports</h2>
+            <p>Filter, review and monitor blood inventory records</p>
+        </div>
+        <div class="report-icon">📊</div>
+    </div>
+
+    <!-- Filter Section -->
+    <div class="report-card no-print">
+        <h3 class="section-title">🔎 Stock Report Filters</h3>
+
+        <form method="get">
+            <div class="filter-grid">
+
+                <div class="field-group">
+                    <label>🩸 Blood Group</label>
+                    {{ form.blood_group }}
+                </div>
+
+                <div class="field-group">
+                    <label>🧪 Component</label>
+                    {{ form.component }}
+                </div>
+
+                <div class="field-group">
+                    <label>📌 Status</label>
+                    {{ form.status }}
+                </div>
+
+                <div class="field-group">
+                    <label>📅 From Date</label>
+                    {{ form.from_date }}
+                </div>
+
+                <div class="field-group">
+                    <label>📅 To Date</label>
+                    {{ form.to_date }}
+                </div>
+
+            </div>
+
+            <div class="button-row">
+                <button type="submit" class="action-btn btn-filter">
+                    🔍 Apply Filters
+                </button>
+
+                <a href="{% url 'bloodbank:stock_reports' %}" class="action-btn btn-reset">
+                    ↻ Reset
+                </a>
+
+                <button type="button" onclick="window.print()" class="action-btn btn-print">
+                    🖨️ Print Report
+                </button>
+
+                <a href="/hospital/bloodbank/" class="action-btn btn-dashboard">
+                    🏠 Dashboard
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Report Table -->
+    <div class="report-card">
+        <h3 class="section-title">📋 Blood Stock Report</h3>
+
+        <div class="summary-card">
+            <div class="summary-icon">🩸</div>
+            <div>
+                <div class="summary-label">Total Units Found</div>
+                <div class="summary-number">{{ total_units|default:0 }}</div>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="report-table">
+                <thead>
+                    <tr>
+                        <th>Collection No.</th>
+                        <th>Bag No.</th>
+                        <th>Donor</th>
+                        <th>Component</th>
+                        <th>Volume (ML)</th>
+                        <th>Collection Date</th>
+                        <th>Expiry Date</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for unit in units %}
+                    <tr>
+                        <td><strong>{{ unit.collection_no }}</strong></td>
+                        <td>{{ unit.bag_no }}</td>
+                        <td>
+                            {{ unit.donor.donor_name }}
+                            <br>
+                            <small>{{ unit.donor.donor_code }}</small>
+                        </td>
+                        <td>{{ unit.get_component_display }}</td>
+                        <td>{{ unit.volume_ml }}</td>
+                        <td>{{ unit.collection_date|date:"d-m-Y" }}</td>
+                        <td>{{ unit.expiry_date|date:"d-m-Y" }}</td>
+                        <td>
+                            <span class="status-badge
+                                {% if unit.status == 'Available' %}status-available
+                                {% elif unit.status == 'Quarantine' %}status-quarantine
+                                {% elif unit.status == 'Rejected' %}status-rejected
+                                {% elif unit.status == 'Issued' %}status-issued
+                                {% elif unit.status == 'Expired' %}status-expired
+                                {% endif %}">
+                                {{ unit.get_status_display }}
+                            </span>
+                        </td>
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" class="empty-state">
+                            <span>📭</span>
+                            No records found for selected filters.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="button-row no-print">
+        <a href="/hospital/bloodbank/" class="action-btn btn-dashboard">
+            ← Back 
+        </a>
+    </div>
+
+</div>
+{% endblock %}

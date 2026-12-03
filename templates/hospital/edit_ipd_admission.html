@@ -1,0 +1,71 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Edit IPD Admission</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f4f7fb;color:#263449}
+.topbar{background:#172554;color:white;padding:18px 25px;display:flex;justify-content:space-between;align-items:center}
+.topbar h2{margin:0;font-size:21px}
+.container{max-width:950px;margin:30px auto;padding:0 15px}
+.card{background:white;border-radius:12px;padding:25px;box-shadow:0 4px 18px rgba(0,0,0,.07)}
+.card h3{margin:0 0 22px;color:#1e40af;border-bottom:1px solid #e5e7eb;padding-bottom:14px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.field{margin-bottom:5px}
+.field label{display:block;font-weight:bold;margin-bottom:7px;font-size:14px}
+.field input,.field select,.field textarea{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:7px;font-size:14px;background:white}
+.field textarea{resize:vertical}
+.full{grid-column:1/-1}
+.errors{color:#dc2626;font-size:13px;margin-top:5px}
+.error-box{background:#fee2e2;color:#991b1b;padding:12px;border-radius:7px;margin-bottom:15px}
+.actions{display:flex;gap:10px;margin-top:25px;flex-wrap:wrap}
+.btn{border:0;border-radius:7px;padding:11px 20px;text-decoration:none;font-weight:bold;cursor:pointer;font-size:14px}
+.save{background:#2563eb;color:white}
+.cancel{background:#64748b;color:white}
+.back{color:white;text-decoration:none;font-size:14px}
+@media(max-width:650px){.form-grid{grid-template-columns:1fr}.full{grid-column:auto}.topbar{padding:15px}}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+    <h2>Edit IPD Admission</h2>
+    <a class="back" href="{% url 'ipd_admission_detail' admission.id %}">← Back to Details</a>
+</div>
+
+<div class="container">
+<div class="card">
+    <h3>Admission Information — {{ admission.admission_number }}</h3>
+
+    {% if form.non_field_errors %}
+    <div class="error-box">{{ form.non_field_errors }}</div>
+    {% endif %}
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <div class="form-grid">
+            {% for field in form %}
+            <div class="field {% if field.name == 'admission_reason' or field.name == 'diagnosis' or field.name == 'notes' %}full{% endif %}">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% for error in field.errors %}
+                    <div class="errors">{{ error }}</div>
+                {% endfor %}
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="actions">
+            <button type="submit" class="btn save">Save Changes</button>
+            <a href="{% url 'ipd_admission_detail' admission.id %}" class="btn cancel">Cancel</a>
+        </div>
+    </form>
+</div>
+</div>
+
+</body>
+</html>

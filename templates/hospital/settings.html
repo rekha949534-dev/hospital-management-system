@@ -1,0 +1,153 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+.settings-page {
+    background: #f3f6fb;
+    min-height: 85vh;
+    padding: 30px 15px;
+}
+.settings-container {
+    max-width: 1000px;
+    margin: auto;
+}
+.settings-heading {
+    background: linear-gradient(120deg, #173b70, #2878c8);
+    color: white;
+    padding: 28px 32px;
+    border-radius: 14px;
+    margin-bottom: 25px;
+}
+.settings-heading h2 {
+    margin: 0 0 8px;
+    font-size: 25px;
+}
+.settings-heading p {
+    margin: 0;
+    opacity: .9;
+}
+.settings-card {
+    background: white;
+    border-radius: 14px;
+    padding: 25px;
+    box-shadow: 0 5px 22px rgba(25,50,90,.08);
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 18px;
+}
+.settings-icon {
+    width: 65px;
+    height: 65px;
+    border-radius: 13px;
+    background: #eaf2fc;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 30px;
+    flex-shrink: 0;
+}
+.settings-info {
+    flex: 1;
+}
+.settings-info h3 {
+    color: #233b5c;
+    font-size: 19px;
+    margin: 0 0 7px;
+}
+.settings-info p {
+    color: #718096;
+    margin: 0;
+    font-size: 14px;
+}
+.settings-link {
+    background: #1769bd;
+    color: white;
+    padding: 11px 20px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+    white-space: nowrap;
+}
+.settings-link:hover {
+    background: #10569e;
+    color: white;
+}
+@media(max-width:600px) {
+    .settings-card {
+        flex-wrap: wrap;
+    }
+    .settings-link {
+        width: 100%;
+        text-align: center;
+    }
+}
+</style>
+
+<div class="settings-page">
+    <div class="settings-container">
+
+        <div class="settings-heading">
+            <h2>⚙️ Hospital Settings</h2>
+            <p>Manage hospital profile and printing preferences.</p>
+        </div>
+
+        <!-- Hospital Profile -->
+        <div class="settings-card">
+            <div class="settings-icon">🏥</div>
+            <div class="settings-info">
+                <h3>Hospital</h3>
+                <p>Manage hospital name, address, phone number, email and logo.</p>
+            </div>
+            <a href="{% url 'hospital_profile' %}" class="settings-link">
+                Edit →
+            </a>
+        </div>
+
+        <!-- Prescription Settings -->
+        <div class="settings-card">
+            <div class="settings-icon">🖨️</div>
+            <div class="settings-info">
+                <h3>Prescription Header & Footer</h3>
+                <p>Manage prescription header, footer and printing images.</p>
+            </div>
+            <a href="{% url 'patient_print_settings' %}" class="settings-link">
+                Change →
+            </a>
+        </div>
+
+        <!-- Radiology Settings -->
+        <div class="settings-card">
+            <div class="settings-icon">🩻</div>
+            <div class="settings-info">
+                <h3>Radiology Report Settings</h3>
+                <p>Manage Radiology report header, footer, Reporting Radiologist and Verified By signatures.</p>
+            </div>
+            <a href="{% url 'radiology_print_settings' %}" class="settings-link">
+                Change →
+            </a>
+        </div>
+
+        <!-- Pathology Settings -->
+        <div class="settings-card">
+            <div class="settings-icon">🧪</div>
+            <div class="settings-info">
+                <h3>Pathology Settings</h3>
+                <p>Manage pathology receipt and report header and footer images.</p>
+            </div>
+            <a href="{% url 'pathology_settings' %}" class="settings-link">
+                Change →
+            </a>
+        </div>
+
+        <a href="{% url 'hospital_dashboard' %}"
+           style="display:inline-block;margin-top:10px;color:#1769bd;text-decoration:none;font-weight:600;">
+            ← Back to Dashboard
+        </a>
+
+    </div>
+</div>
+
+{% endblock %}

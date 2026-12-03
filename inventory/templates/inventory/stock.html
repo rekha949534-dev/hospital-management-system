@@ -1,0 +1,245 @@
+
+{% extends "inventory/base.html" %}
+
+{% block inventory_content %}
+
+<style>
+.stock-page {
+    max-width: 1200px;
+    margin: 25px auto;
+    padding: 20px;
+    color: #26364a;
+}
+
+.stock-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    background: linear-gradient(135deg, #123f75, #2478bd);
+    color: white;
+    padding: 28px 30px;
+    border-radius: 16px;
+    margin-bottom: 25px;
+    box-shadow: 0 5px 16px rgba(20,65,110,.16);
+}
+
+.stock-header h2 {
+    margin: 0 0 8px;
+    font-size: 25px;
+}
+
+.stock-header p {
+    margin: 0;
+    opacity: .9;
+    font-size: 14px;
+}
+
+.stock-back {
+    display: inline-block;
+    background: white;
+    color: #15518b;
+    text-decoration: none;
+    padding: 11px 17px;
+    border-radius: 8px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.stock-back:hover {
+    background: #eaf2fb;
+}
+
+.stock-card {
+    background: white;
+    border: 1px solid #e1e9f2;
+    border-radius: 15px;
+    padding: 25px;
+    box-shadow: 0 5px 20px rgba(30,60,90,.06);
+}
+
+.stock-card-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.stock-card-heading h3 {
+    margin: 0;
+    color: #174b7e;
+    font-size: 19px;
+}
+
+.stock-count {
+    background: #eaf3fc;
+    color: #1766a8;
+    padding: 7px 13px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.stock-table-wrap {
+    overflow-x: auto;
+}
+
+.stock-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 750px;
+}
+
+.stock-table thead th {
+    background: #edf4fb;
+    color: #174b7e;
+    text-align: left;
+    padding: 15px 13px;
+    font-size: 13px;
+    font-weight: 700;
+    border-bottom: 1px solid #dce7f2;
+}
+
+.stock-table tbody td {
+    padding: 15px 13px;
+    border-bottom: 1px solid #edf1f5;
+    font-size: 14px;
+    color: #40566d;
+}
+
+.stock-table tbody tr:hover {
+    background: #f7fbff;
+}
+
+.stock-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.stock-code {
+    color: #1766a8;
+    font-weight: 700;
+}
+
+.stock-status {
+    display: inline-block;
+    padding: 6px 11px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.stock-status.normal {
+    background: #e3f5eb;
+    color: #187344;
+}
+
+.stock-status.low {
+    background: #fff3d9;
+    color: #946000;
+}
+
+.stock-status.out {
+    background: #fde8e8;
+    color: #b42318;
+}
+
+.stock-empty {
+    text-align: center;
+    padding: 45px 15px !important;
+    color: #718096 !important;
+}
+
+.stock-empty-icon {
+    font-size: 38px;
+    display: block;
+    margin-bottom: 12px;
+}
+
+@media(max-width:650px) {
+    .stock-page {
+        padding: 12px;
+    }
+
+    .stock-header {
+        padding: 22px;
+    }
+
+    .stock-card {
+        padding: 16px;
+    }
+}
+</style>
+
+<div class="stock-page">
+
+    <div class="stock-header">
+        <div>
+            <h2>📦 Current Stock</h2>
+            <p>Monitor available inventory, reorder levels and stock status.</p>
+        </div>
+
+        <a href="/hospital/inventory/" class="stock-back">
+            ← Back
+        </a>
+    </div>
+
+    <div class="stock-card">
+
+        <div class="stock-card-heading">
+            <h3>📋 Item-wise Stock Details</h3>
+            <span class="stock-count">Inventory Overview</span>
+        </div>
+
+        <div class="stock-table-wrap">
+            <table class="stock-table">
+                <thead>
+                    <tr>
+                        <th>Item Code</th>
+                        <th>Item</th>
+                        <th>Category</th>
+                        <th>Balance</th>
+                        <th>Reorder Level</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for x in rows %}
+                    <tr>
+                        <td class="stock-code">{{ x.item.code }}</td>
+                        <td><strong>{{ x.item.name }}</strong></td>
+                        <td>{{ x.item.category|default:"—" }}</td>
+                        <td>{{ x.balance }}</td>
+                        <td>{{ x.item.reorder_level }}</td>
+                        <td>
+                            {% if x.balance <= 0 %}
+                                <span class="stock-status out">Out of Stock</span>
+                            {% elif x.balance <= x.item.reorder_level %}
+                                <span class="stock-status low">Low Stock</span>
+                            {% else %}
+                                <span class="stock-status normal">In Stock</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="stock-empty">
+                            <span class="stock-empty-icon">📦</span>
+                            <strong>No stock items found</strong>
+                            <br>
+                            <small>Purchase entries will appear here when stock is recorded.</small>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,301 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+    .radiology-page {
+        max-width: 1100px;
+        margin: 25px auto;
+        padding: 0 15px 35px;
+    }
+
+    .page-banner {
+        background: linear-gradient(120deg, #123c69, #1976d2);
+        color: white;
+        padding: 28px 30px;
+        border-radius: 16px;
+        margin-bottom: 25px;
+        box-shadow: 0 8px 22px rgba(25, 118, 210, .18);
+    }
+
+    .page-banner h2 {
+        margin: 0 0 7px;
+        font-size: 25px;
+        font-weight: 700;
+    }
+
+    .page-banner p {
+        margin: 0;
+        opacity: .88;
+        font-size: 14px;
+    }
+
+    .form-card {
+        background: white;
+        border-radius: 16px;
+        padding: 28px;
+        border: 1px solid #e8edf4;
+        box-shadow: 0 5px 22px rgba(30, 50, 80, .07);
+    }
+
+    .section-heading {
+        font-size: 17px;
+        font-weight: 700;
+        color: #183b60;
+        padding-bottom: 13px;
+        margin-bottom: 22px;
+        border-bottom: 1px solid #e8edf4;
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px 24px;
+    }
+
+    .form-field {
+        min-width: 0;
+    }
+
+    .form-field label {
+        display: block;
+        color: #34465a;
+        font-size: 13px;
+        font-weight: 650;
+        margin-bottom: 8px;
+    }
+
+    .form-field input:not([type="checkbox"]),
+    .form-field select,
+    .form-field textarea {
+        width: 100%;
+        box-sizing: border-box;
+        min-height: 44px;
+        padding: 10px 13px;
+        border: 1px solid #dce3ec;
+        border-radius: 9px;
+        background: #fbfcfe;
+        color: #26384b;
+        font-size: 14px;
+        outline: none;
+        transition: .2s;
+    }
+
+    .form-field textarea {
+        min-height: 95px;
+        resize: vertical;
+    }
+
+    .form-field input:focus,
+    .form-field select:focus,
+    .form-field textarea:focus {
+        border-color: #2684df;
+        background: white;
+        box-shadow: 0 0 0 3px rgba(38, 132, 223, .10);
+    }
+
+    .form-field:has(textarea) {
+        grid-column: span 2;
+    }
+
+    .form-field:has(input[type="checkbox"]) {
+        grid-column: span 2;
+        background: #f1f8ff;
+        border: 1px solid #d8eaff;
+        border-radius: 10px;
+        padding: 15px;
+    }
+
+    .form-field:has(input[type="checkbox"]) label {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        margin: 0;
+        cursor: pointer;
+    }
+
+    .form-field input[type="checkbox"] {
+        width: 19px;
+        height: 19px;
+        accent-color: #1675d1;
+    }
+
+    .field-error {
+        color: #dc3545;
+        font-size: 12px;
+        margin-top: 5px;
+    }
+
+    .help-text {
+        color: #7b8795;
+        font-size: 12px;
+        margin-top: 5px;
+    }
+
+    .form-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 12px;
+        border-top: 1px solid #e8edf4;
+        margin-top: 28px;
+        padding-top: 22px;
+    }
+
+    .action-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 11px 22px;
+        border-radius: 9px;
+        font-size: 14px;
+        font-weight: 650;
+        text-decoration: none;
+        border: none;
+        cursor: pointer;
+        transition: .2s;
+    }
+
+    .save-btn {
+        color: white;
+        background: linear-gradient(120deg, #1267bd, #2188e5);
+        box-shadow: 0 4px 10px rgba(25, 118, 210, .2);
+    }
+
+    .save-btn:hover {
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    .cancel-btn {
+        color: #43546a;
+        background: #edf1f5;
+    }
+
+    .cancel-btn:hover {
+        background: #dfe6ee;
+        color: #24364b;
+    }
+
+    .required-note {
+        color: #788697;
+        font-size: 12px;
+        margin-bottom: 20px;
+    }
+
+    @media(max-width: 650px) {
+        .form-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .form-field:has(textarea),
+        .form-field:has(input[type="checkbox"]) {
+            grid-column: span 1;
+        }
+
+        .form-card {
+            padding: 19px;
+        }
+
+        .page-banner {
+            padding: 22px;
+        }
+
+        .form-actions {
+            flex-direction: column;
+        }
+
+        .action-btn {
+            width: 100%;
+            box-sizing: border-box;
+        }
+    }
+</style>
+
+<div class="radiology-page">
+
+    <div class="page-banner">
+        <h2>🩻 {{ heading|default:"Add Radiology Test" }}</h2>
+        <p>Manage imaging test information, modality, preparation and charges</p>
+    </div>
+
+    <div class="form-card">
+
+        <div class="section-heading">
+            <span>📋</span> Test Information
+        </div>
+
+        <p class="required-note">
+            Enter the radiology test details below.
+        </p>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            {% for hidden in form.hidden_fields %}
+                {{ hidden }}
+            {% endfor %}
+
+            {% if form.non_field_errors %}
+                <div class="field-error">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <div class="form-grid">
+
+                {% for field in form.visible_fields %}
+                <div class="form-field">
+
+                    {% if field.field.widget.input_type == "checkbox" %}
+
+                        <label for="{{ field.id_for_label }}">
+                            {{ field }}
+                            {{ field.label }}
+                        </label>
+
+                    {% else %}
+
+                        <label for="{{ field.id_for_label }}">
+                            {{ field.label }}
+                            {% if field.field.required %}
+                                <span style="color:#dc3545;">*</span>
+                            {% endif %}
+                        </label>
+
+                        {{ field }}
+
+                    {% endif %}
+
+                    {% for error in field.errors %}
+                        <div class="field-error">{{ error }}</div>
+                    {% endfor %}
+
+                    {% if field.help_text %}
+                        <div class="help-text">{{ field.help_text }}</div>
+                    {% endif %}
+
+                </div>
+                {% endfor %}
+
+            </div>
+
+            <div class="form-actions">
+
+                <a href="{% url 'radiology:test_list' %}"
+                   class="action-btn cancel-btn">
+                    ✖ Cancel
+                </a>
+
+                <button type="submit" class="action-btn save-btn">
+    💾 {% if heading == "Edit Radiology Test" %}Update Test{% else %}Save Test{% endif %}
+</button>
+            </div>
+
+        </form>
+    </div>
+
+</div>
+
+{% endblock %}

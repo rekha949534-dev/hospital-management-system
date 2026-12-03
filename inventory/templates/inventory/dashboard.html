@@ -1,0 +1,500 @@
+
+{% extends "inventory/base.html" %}
+
+{% block inventory_content %}
+
+<style>
+.inv-dashboard {
+    max-width: 1450px;
+    margin: 0 auto;
+    padding: 24px;
+    color: #26364a;
+    background: #f4f7fb;
+    min-height: 85vh;
+}
+
+/* HEADER */
+.inv-hero {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    padding: 32px;
+    border-radius: 20px;
+    color: white;
+    background: linear-gradient(120deg, #102f58 0%, #1766a8 55%, #3195d2 100%);
+    box-shadow: 0 10px 28px rgba(20, 72, 125, .20);
+    margin-bottom: 27px;
+    position: relative;
+    overflow: hidden;
+}
+
+.inv-hero:after {
+    content: "📦";
+    position: absolute;
+    right: 240px;
+    top: -35px;
+    font-size: 150px;
+    opacity: .09;
+    transform: rotate(-15deg);
+}
+
+.inv-hero-content {
+    position: relative;
+    z-index: 1;
+}
+
+.inv-hero h2 {
+    font-size: 29px;
+    margin: 0 0 9px;
+    font-weight: 800;
+}
+
+.inv-hero p {
+    margin: 0;
+    color: #e1efff;
+    font-size: 14px;
+}
+
+.inv-hero-back {
+    position: relative;
+    z-index: 2;
+    text-decoration: none;
+    color: #15518b;
+    background: white;
+    padding: 12px 19px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    transition: .2s;
+}
+
+.inv-hero-back:hover {
+    background: #e9f3ff;
+    transform: translateY(-2px);
+}
+
+/* SUMMARY */
+.inv-summary {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 19px;
+    margin-bottom: 32px;
+}
+
+.inv-stat {
+    background: white;
+    border: 1px solid #e5edf5;
+    border-radius: 16px;
+    padding: 22px;
+    display: flex;
+    align-items: center;
+    gap: 17px;
+    box-shadow: 0 4px 15px rgba(30, 60, 90, .045);
+    transition: .25s;
+}
+
+.inv-stat:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 9px 22px rgba(30, 60, 90, .10);
+}
+
+.inv-stat-icon {
+    width: 55px;
+    height: 55px;
+    min-width: 55px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 14px;
+    font-size: 25px;
+}
+
+.inv-stat:nth-child(1) .inv-stat-icon { background: #e6f1ff; }
+.inv-stat:nth-child(2) .inv-stat-icon { background: #e8f7ef; }
+.inv-stat:nth-child(3) .inv-stat-icon { background: #fff2df; }
+.inv-stat:nth-child(4) .inv-stat-icon { background: #f0eaff; }
+
+.inv-stat-label {
+    color: #718096;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 5px;
+}
+
+.inv-stat-value {
+    font-size: 27px;
+    line-height: 1.1;
+    font-weight: 800;
+    color: #183b60;
+}
+
+/* SECTION */
+.inv-section-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 5px 0 18px;
+    gap: 12px;
+}
+
+.inv-section-title h3 {
+    margin: 0;
+    color: #173e68;
+    font-size: 21px;
+    font-weight: 800;
+}
+
+.inv-section-title span {
+    color: #7b8da2;
+    font-size: 13px;
+}
+
+/* OPERATION CARDS */
+.inv-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.inv-card {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    background: white;
+    border: 1px solid #e5edf5;
+    border-radius: 15px;
+    padding: 21px;
+    text-decoration: none;
+    color: inherit;
+    min-height: 105px;
+    box-shadow: 0 3px 13px rgba(30, 60, 90, .04);
+    transition: all .25s ease;
+}
+
+.inv-card:hover {
+    transform: translateY(-5px);
+    border-color: #9dc9ed;
+    box-shadow: 0 10px 24px rgba(28, 92, 150, .11);
+    background: #fbfdff;
+}
+
+.inv-card-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 51px;
+    height: 51px;
+    min-width: 51px;
+    border-radius: 13px;
+    background: #eaf3fc;
+    font-size: 24px;
+}
+
+.inv-card-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.inv-card-content strong {
+    display: block;
+    font-size: 15px;
+    color: #174b7e;
+    margin: 3px 0 7px;
+}
+
+.inv-card-content span {
+    display: block;
+    color: #75869a;
+    font-size: 12.5px;
+    line-height: 1.5;
+}
+
+.inv-card-arrow {
+    color: #8aa9c5;
+    font-size: 22px;
+    font-weight: 700;
+    margin-left: auto;
+}
+
+/* LOW STOCK */
+.inv-low-stock {
+    margin-top: 27px;
+    padding: 21px 24px;
+    background: linear-gradient(110deg, #fff8e9, #fffdf7);
+    border: 1px solid #f5dfb3;
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    gap: 17px;
+}
+
+.inv-low-icon {
+    width: 49px;
+    height: 49px;
+    min-width: 49px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 13px;
+    background: #ffedc7;
+    font-size: 24px;
+}
+
+.inv-low-content {
+    flex: 1;
+}
+
+.inv-low-content strong {
+    display: block;
+    color: #875600;
+    font-size: 15px;
+    margin-bottom: 5px;
+}
+
+.inv-low-content span {
+    color: #9a783f;
+    font-size: 13px;
+}
+
+.inv-low-count {
+    background: #fff0d0;
+    color: #925b00;
+    padding: 9px 16px;
+    border-radius: 10px;
+    font-size: 21px;
+    font-weight: 800;
+}
+
+/* FOOTER */
+.inv-footer {
+    text-align: center;
+    color: #91a0b1;
+    font-size: 12px;
+    padding: 25px 0 5px;
+}
+
+@media(max-width:1000px) {
+    .inv-summary {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    .inv-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media(max-width:600px) {
+    .inv-dashboard {
+        padding: 12px;
+    }
+    .inv-hero {
+        padding: 23px;
+    }
+    .inv-hero h2 {
+        font-size: 23px;
+    }
+    .inv-summary {
+        gap: 10px;
+    }
+    .inv-stat {
+        padding: 14px;
+        gap: 10px;
+    }
+    .inv-stat-icon {
+        width: 42px;
+        height: 42px;
+        min-width: 42px;
+        font-size: 20px;
+    }
+    .inv-stat-value {
+        font-size: 22px;
+    }
+    .inv-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+}
+</style>
+
+<div class="inv-dashboard">
+
+    <!-- HERO HEADER -->
+    <div class="inv-hero">
+        <div class="inv-hero-content">
+            <h2>📦 Inventory Management</h2>
+            <p>Manage hospital items, suppliers, purchases and stock efficiently</p>
+        </div>
+
+        <a href="/hospital/" class="inv-hero-back">
+            ← Back to Hospital Dashboard
+        </a>
+    </div>
+
+    <!-- SUMMARY CARDS -->
+    <div class="inv-summary">
+
+        <div class="inv-stat">
+            <div class="inv-stat-icon">📋</div>
+            <div>
+                <div class="inv-stat-label">Active Items</div>
+                <div class="inv-stat-value">{{ items_count|default:0 }}</div>
+            </div>
+        </div>
+
+        <div class="inv-stat">
+            <div class="inv-stat-icon">🗂️</div>
+            <div>
+                <div class="inv-stat-label">Categories</div>
+                <div class="inv-stat-value">{{ categories_count|default:0 }}</div>
+            </div>
+        </div>
+
+        <div class="inv-stat">
+            <div class="inv-stat-icon">🚚</div>
+            <div>
+                <div class="inv-stat-label">Suppliers</div>
+                <div class="inv-stat-value">{{ suppliers_count|default:0 }}</div>
+            </div>
+        </div>
+
+        <div class="inv-stat">
+            <div class="inv-stat-icon">🏥</div>
+            <div>
+                <div class="inv-stat-label">Departments</div>
+                <div class="inv-stat-value">{{ departments_count|default:0 }}</div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- OPERATIONS -->
+    <div class="inv-section-title">
+        <h3>⚙️ Inventory Operations</h3>
+        <span>Manage your inventory activities</span>
+    </div>
+
+    <div class="inv-grid">
+
+        <a class="inv-card" href="{% url 'inventory:items' %}">
+            <div class="inv-card-icon">📋</div>
+            <div class="inv-card-content">
+                <strong>Item Master</strong>
+                <span>Add and manage hospital inventory items</span>
+            </div>
+            <div class="inv-card-arrow">›</div>
+        </a>
+
+        <a class="inv-card" href="{% url 'inventory:categories' %}">
+            <div class="inv-card-icon">🗂️</div>
+            <div class="inv-card-content">
+                <strong>Item Categories</strong>
+                <span>Manage inventory item categories</span>
+            </div>
+            <div class="inv-card-arrow">›</div>
+        </a>
+
+        <a class="inv-card" href="{% url 'inventory:suppliers' %}">
+            <div class="inv-card-icon">🚚</div>
+            <div class="inv-card-content">
+                <strong>Suppliers</strong>
+                <span>Manage supplier details and contacts</span>
+            </div>
+            <div class="inv-card-arrow">›</div>
+        </a>
+
+        <a class="inv-card" href="{% url 'inventory:departments' %}">
+            <div class="inv-card-icon">🏥</div>
+            <div class="inv-card-content">
+                <strong>Departments</strong>
+                <span>Manage hospital departments</span>
+            </div>
+            <div class="inv-card-arrow">›</div>
+        </a>
+
+        <a class="inv-card" href="{% url 'inventory:purchase' %}">
+            <div class="inv-card-icon">➕</div>
+            <div class="inv-card-content">
+                <strong>Purchase Entry</strong>
+                <span>Record supplier invoices and stock inward</span>
+            </div>
+            <div class="inv-card-arrow">›</div>
+        </a>
+
+        <a class="inv-card" href="{% url 'inventory:stock' %}">
+            <div class="inv-card-icon">📦</div>
+            <div class="inv-card-content">
+                <strong>Current Stock</strong>
+                <span>View item-wise available quantity</span>
+            </div>
+            <div class="inv-card-arrow">›</div>
+        </a>
+
+        <a class="inv-card" href="{% url 'inventory:issue' %}">
+            <div class="inv-card-icon">↗️</div>
+            <div class="inv-card-content">
+                <strong>Department Issue</strong>
+                <span>Issue stock to hospital departments</span>
+            </div>
+            <div class="inv-card-arrow">›</div>
+        </a>
+
+        <a class="inv-card" href="{% url 'inventory:purchase_return' %}">
+            <div class="inv-card-icon">↩️</div>
+            <div class="inv-card-content">
+                <strong>Purchase Return</strong>
+                <span>Return items to suppliers</span>
+            </div>
+            <div class="inv-card-arrow">›</div>
+        </a>
+
+        <a class="inv-card" href="{% url 'inventory:adjustment' %}">
+            <div class="inv-card-icon">⚖️</div>
+            <div class="inv-card-content">
+                <strong>Stock Adjustment</strong>
+                <span>Adjust stock with a recorded reason</span>
+            </div>
+            <div class="inv-card-arrow">›</div>
+        </a>
+
+        <a class="inv-card" href="{% url 'inventory:expiry' %}">
+            <div class="inv-card-icon">⏰</div>
+            <div class="inv-card-content">
+                <strong>Expiry Report</strong>
+                <span>Review expired and near-due batches</span>
+            </div>
+            <div class="inv-card-arrow">›</div>
+        </a>
+
+        <a class="inv-card" href="{% url 'inventory:transactions' %}">
+            <div class="inv-card-icon">📑</div>
+            <div class="inv-card-content">
+                <strong>Stock Transactions</strong>
+                <span>Review inventory movement history</span>
+            </div>
+            <div class="inv-card-arrow">›</div>
+        </a>
+        <a class="inv-card" href="{% url 'inventory:low_stock' %}">
+    <div class="inv-card-icon">⚠️</div>
+    <div class="inv-card-content">
+        <strong>Low Stock & Reorder Report</strong>
+        <span>View low stock, out of stock and reorder requirements</span>
+    </div>
+    <div class="inv-card-arrow">›</div>
+</a>
+
+
+    </div>
+
+    <!-- LOW STOCK ALERT -->
+   
+
+
+    <div class="inv-footer">
+        Hospital Inventory Management System
+    </div>
+
+</div>
+
+{% endblock %}

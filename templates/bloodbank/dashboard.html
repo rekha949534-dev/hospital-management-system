@@ -1,0 +1,537 @@
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Blood Bank Dashboard{% endblock %}
+
+{% block content %}
+
+<style>
+.bb-dashboard {
+    padding: 22px;
+    background: #f3f6fa;
+    min-height: 90vh;
+    color: #26364a;
+}
+
+/* Hero */
+.bb-hero {
+    position: relative;
+    overflow: hidden;
+    padding: 32px;
+    border-radius: 17px;
+    background: linear-gradient(120deg, #751d32, #bd354b 65%, #e66b72);
+    color: white;
+    box-shadow: 0 7px 22px rgba(120, 20, 40, .17);
+}
+
+.bb-hero-content {
+    position: relative;
+    z-index: 1;
+    padding-right: 220px;
+}
+
+.bb-hero small {
+    font-weight: 700;
+    letter-spacing: 1.3px;
+    opacity: .85;
+}
+
+.bb-hero h1 {
+    font-size: 34px;
+    font-weight: 850;
+    margin: 12px 0 8px;
+}
+
+.bb-hero p {
+    margin: 0;
+    opacity: .92;
+    font-size: 14px;
+}
+
+.bb-hero-icon {
+    position: absolute;
+    right: 45px;
+    top: 20px;
+    font-size: 105px;
+    opacity: .17;
+}
+
+/* Back Button - Right Side */
+.bb-bottom {
+    display: flex;
+    justify-content: flex-end;
+    width: 100%;
+    margin-top: 22px;
+    position: relative;
+    z-index: 2;
+}
+
+.bb-back {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 19px;
+    border: 1px solid rgba(255,255,255,.55);
+    border-radius: 8px;
+    color: white !important;
+    text-decoration: none !important;
+    background: rgba(255,255,255,.14);
+    font-size: 13px;
+    font-weight: 700;
+    transition: .2s;
+}
+
+.bb-back:hover {
+    background: white;
+    color: #8d263d !important;
+}
+
+/* Summary Cards */
+.bb-summary-section {
+    margin-top: 23px;
+}
+
+.bb-summary-heading {
+    font-size: 18px;
+    font-weight: 800;
+    color: #28384d;
+    margin-bottom: 15px;
+}
+
+.bb-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 14px;
+}
+
+.bb-summary-card {
+    background: white;
+    border: 1px solid #e5eaf0;
+    border-radius: 13px;
+    padding: 18px;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    box-shadow: 0 3px 11px rgba(0,0,0,.035);
+    transition: .2s;
+}
+
+.bb-summary-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 7px 17px rgba(0,0,0,.07);
+}
+
+.bb-summary-icon {
+    width: 48px;
+    height: 48px;
+    min-width: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    font-size: 24px;
+}
+
+.bb-summary-info {
+    min-width: 0;
+}
+
+.bb-summary-info small {
+    display: block;
+    color: #778496;
+    font-size: 11px;
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+
+.bb-summary-info strong {
+    display: block;
+    color: #28384d;
+    font-size: 25px;
+    font-weight: 850;
+    line-height: 1.2;
+}
+
+.summary-donor .bb-summary-icon { background: #e9eaff; }
+.summary-collection .bb-summary-icon { background: #ffe6e9; }
+.summary-available .bb-summary-icon { background: #dcfce7; }
+.summary-quarantine .bb-summary-icon { background: #fff1d6; }
+.summary-issued .bb-summary-icon { background: #dceaff; }
+.summary-expired .bb-summary-icon { background: #eeeeee; }
+
+/* Section */
+.bb-section {
+    margin-top: 28px;
+}
+
+.bb-section-heading {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    margin-bottom: 15px;
+}
+
+.bb-section-icon {
+    width: 39px;
+    height: 39px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #ffe5e8;
+    font-size: 20px;
+}
+
+.bb-section-heading h4 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 800;
+    color: #28384d;
+}
+
+.bb-section-heading p {
+    margin: 3px 0 0;
+    font-size: 12px;
+    color: #8490a0;
+}
+
+/* Cards */
+.bb-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+    gap: 16px;
+}
+
+.bb-card {
+    display: block;
+    position: relative;
+    background: white;
+    padding: 21px;
+    min-height: 155px;
+    border-radius: 13px;
+    border: 1px solid #e4eaf0;
+    text-decoration: none !important;
+    color: #28384d !important;
+    box-shadow: 0 3px 12px rgba(0,0,0,.035);
+    transition: all .22s ease;
+}
+
+.bb-card:hover {
+    transform: translateY(-5px);
+    border-color: #e9a9b2;
+    box-shadow: 0 9px 22px rgba(130,30,50,.10);
+}
+
+.bb-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.bb-card-icon {
+    width: 49px;
+    height: 49px;
+    border-radius: 13px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 25px;
+    background: #fff0f1;
+}
+
+.bb-card-arrow {
+    color: #a7b0bb;
+    font-size: 21px;
+    transition: .2s;
+}
+
+.bb-card:hover .bb-card-arrow {
+    color: #a52c42;
+    transform: translateX(4px);
+}
+
+.bb-card h5 {
+    font-size: 15px;
+    font-weight: 800;
+    margin: 0 0 7px;
+}
+
+.bb-card p {
+    color: #788494;
+    font-size: 12px;
+    line-height: 1.65;
+    margin: 0;
+}
+
+/* Color variations */
+.bb-donor .bb-card-icon { background: #e9eaff; }
+.bb-collection .bb-card-icon { background: #ffe6e9; }
+.bb-stock .bb-card-icon { background: #e2f5ff; }
+.bb-issue .bb-card-icon { background: #e9f7ed; }
+.bb-report .bb-card-icon { background: #fff2df; }
+.bb-history .bb-card-icon { background: #eee8ff; }
+.bb-screening .bb-card-icon { background: #e0f5ef; }
+
+/* Safety Notice */
+.bb-safety {
+    margin-top: 28px;
+    padding: 19px 21px;
+    border-radius: 12px;
+    background: #fff8e8;
+    border: 1px solid #f5dfaa;
+    border-left: 5px solid #d69b22;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+}
+
+.bb-safety-icon {
+    font-size: 27px;
+}
+
+.bb-safety h5 {
+    font-size: 14px;
+    font-weight: 800;
+    color: #855b0c;
+    margin: 0 0 5px;
+}
+
+.bb-safety p {
+    font-size: 12px;
+    line-height: 1.7;
+    color: #776443;
+    margin: 0;
+}
+
+/* Footer */
+.bb-footer {
+    text-align: center;
+    color: #929cab;
+    font-size: 11px;
+    padding: 22px 5px 5px;
+}
+
+/* Mobile */
+@media(max-width: 600px) {
+    .bb-dashboard { padding: 11px; }
+    .bb-hero { padding: 24px 20px; }
+    .bb-hero h1 { font-size: 27px; }
+    .bb-hero-content { padding-right: 0; }
+    .bb-hero-icon { right: 10px; font-size: 75px; }
+    .bb-grid { grid-template-columns: 1fr; }
+    .bb-bottom { justify-content: flex-end; }
+}
+</style>
+
+<div class="bb-dashboard">
+
+    <!-- Welcome Header -->
+    <div class="bb-hero">
+
+        <div class="bb-hero-content">
+            <small>HOSPITAL MANAGEMENT SYSTEM</small>
+            <h1>🩸 Blood Bank Management</h1>
+            <p>Manage donors, collections, blood inventory, screening, issue and reports.</p>
+        </div>
+
+        <div class="bb-bottom">
+            <a href="/hospital/" class="bb-back">
+                ← Back to Hospital Dashboard
+            </a>
+        </div>
+
+        <div class="bb-hero-icon">🩸</div>
+
+    </div>
+
+    <!-- Blood Bank Overview -->
+    <div class="bb-summary-section">
+
+        <h4 class="bb-summary-heading">
+            📊 Blood Bank Overview
+        </h4>
+
+        <div class="bb-summary-grid">
+
+            <div class="bb-summary-card summary-donor">
+                <div class="bb-summary-icon">👥</div>
+                <div class="bb-summary-info">
+                    <small>Total Registered Donors</small>
+                    <strong>{{ total_donors|default:0 }}</strong>
+                </div>
+            </div>
+
+            <div class="bb-summary-card summary-collection">
+                <div class="bb-summary-icon">🩸</div>
+                <div class="bb-summary-info">
+                    <small>Total Collections</small>
+                    <strong>{{ total_collections|default:0 }}</strong>
+                </div>
+            </div>
+
+            <div class="bb-summary-card summary-available">
+                <div class="bb-summary-icon">✅</div>
+                <div class="bb-summary-info">
+                    <small>Available Units</small>
+                    <strong>{{ available_units|default:0 }}</strong>
+                </div>
+            </div>
+
+            <div class="bb-summary-card summary-quarantine">
+                <div class="bb-summary-icon">⏳</div>
+                <div class="bb-summary-info">
+                    <small>Quarantine Units</small>
+                    <strong>{{ quarantine_units|default:0 }}</strong>
+                </div>
+            </div>
+
+            <div class="bb-summary-card summary-issued">
+                <div class="bb-summary-icon">🔄</div>
+                <div class="bb-summary-info">
+                    <small>Issued Units</small>
+                    <strong>{{ issued_units|default:0 }}</strong>
+                </div>
+            </div>
+
+            <div class="bb-summary-card summary-expired">
+                <div class="bb-summary-icon">⚠️</div>
+                <div class="bb-summary-info">
+                    <small>Expired Units</small>
+                    <strong>{{ expired_units|default:0 }}</strong>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Donor Management -->
+    <div class="bb-section">
+        <div class="bb-section-heading">
+            <div class="bb-section-icon">👥</div>
+            <div>
+                <h4>Donor Management</h4>
+                <p>Register and manage blood donors</p>
+            </div>
+        </div>
+
+        <div class="bb-grid">
+
+            <a href="{% url 'bloodbank:donor_registration' %}" class="bb-card bb-donor">
+                <div class="bb-card-top">
+                    <div class="bb-card-icon">➕</div>
+                    <div class="bb-card-arrow">›</div>
+                </div>
+                <h5>Donor Registration</h5>
+                <p>Register new donors and complete their health questionnaire.</p>
+            </a>
+
+            <a href="{% url 'bloodbank:donor_list' %}" class="bb-card bb-donor">
+                <div class="bb-card-top">
+                    <div class="bb-card-icon">📋</div>
+                    <div class="bb-card-arrow">›</div>
+                </div>
+                <h5>Donor List</h5>
+                <p>Search, view, update and manage registered donors.</p>
+            </a>
+
+        </div>
+    </div>
+
+    <!-- Blood Bank Operations -->
+    <div class="bb-section">
+        <div class="bb-section-heading">
+            <div class="bb-section-icon">🩸</div>
+            <div>
+                <h4>Blood Bank Operations</h4>
+                <p>Manage collection, stock, screening and blood issue</p>
+            </div>
+        </div>
+
+        <div class="bb-grid">
+
+            <a href="{% url 'bloodbank:blood_collection' %}" class="bb-card bb-collection">
+                <div class="bb-card-top">
+                    <div class="bb-card-icon">🩸</div>
+                    <div class="bb-card-arrow">›</div>
+                </div>
+                <h5>Blood Collection</h5>
+                <p>Record donor collection, bag number, component and expiry date.</p>
+            </a>
+
+            <a href="{% url 'bloodbank:blood_stock' %}" class="bb-card bb-stock">
+                <div class="bb-card-top">
+                    <div class="bb-card-icon">❄️</div>
+                    <div class="bb-card-arrow">›</div>
+                </div>
+                <h5>Blood Stock</h5>
+                <p>Monitor available, quarantine, rejected, issued and expired units.</p>
+            </a>
+
+            <a href="{% url 'bloodbank:issue_blood' %}" class="bb-card bb-issue">
+                <div class="bb-card-top">
+                    <div class="bb-card-icon">🔄</div>
+                    <div class="bb-card-arrow">›</div>
+                </div>
+                <h5>Issue Blood</h5>
+                <p>Record authorized crossmatch and blood issue details.</p>
+            </a>
+
+        </div>
+    </div>
+
+    <!-- Reports and Records -->
+    <div class="bb-section">
+        <div class="bb-section-heading">
+            <div class="bb-section-icon">📊</div>
+            <div>
+                <h4>Reports & Records</h4>
+                <p>Review blood inventory and transaction records</p>
+            </div>
+        </div>
+
+        <div class="bb-grid">
+
+            <a href="{% url 'bloodbank:stock_reports' %}" class="bb-card bb-report">
+                <div class="bb-card-top">
+                    <div class="bb-card-icon">📊</div>
+                    <div class="bb-card-arrow">›</div>
+                </div>
+                <h5>Blood Stock Reports</h5>
+                <p>Filter inventory by blood group, component, status and date.</p>
+            </a>
+
+            <a href="{% url 'bloodbank:transaction_history' %}" class="bb-card bb-history">
+                <div class="bb-card-top">
+                    <div class="bb-card-icon">📑</div>
+                    <div class="bb-card-arrow">›</div>
+                </div>
+                <h5>Transaction History</h5>
+                <p>Review collection, screening approval, issue and stock transactions.</p>
+            </a>
+
+        </div>
+    </div>
+
+    <!-- Safety Notice -->
+    <div class="bb-safety">
+        <div class="bb-safety-icon">⚠️</div>
+        <div>
+            <h5>Blood Safety & Authorization</h5>
+            <p>
+                All newly collected blood units remain in Quarantine.
+                Blood screening, blood group confirmation, crossmatch and release
+                must be completed and authorized by qualified staff before issue.
+            </p>
+        </div>
+    </div>
+
+    <div class="bb-footer">
+        Blood Bank Management System · Hospital Management System
+    </div>
+
+</div>
+
+{% endblock %}

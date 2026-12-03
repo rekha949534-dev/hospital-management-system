@@ -1,0 +1,147 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Edit OPD Visit</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+    margin:0;
+    font-family:Arial,sans-serif;
+    background:#f3f6fb;
+    color:#263449;
+}
+.header{
+    background:#172b4d;
+    color:white;
+    padding:18px 30px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+.header h2{margin:0;font-size:20px}
+.container{
+    max-width:1000px;
+    margin:30px auto;
+    padding:0 15px;
+}
+.card{
+    background:white;
+    padding:28px;
+    border-radius:12px;
+    box-shadow:0 3px 15px rgba(0,0,0,.07);
+}
+.card h2{margin-top:0;color:#172b4d}
+.patient-info{
+    background:#eef4ff;
+    padding:15px;
+    border-radius:8px;
+    margin-bottom:22px;
+}
+.form-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:18px;
+}
+.form-grid p{margin:0}
+label{
+    display:block;
+    font-weight:bold;
+    margin-bottom:7px;
+}
+input,select,textarea{
+    width:100%;
+    padding:11px;
+    border:1px solid #ccd5e2;
+    border-radius:6px;
+    font-size:14px;
+}
+textarea{min-height:90px;resize:vertical}
+.full{grid-column:1/-1}
+.errorlist{color:#c62828}
+.buttons{
+    display:flex;
+    gap:12px;
+    margin-top:25px;
+}
+.btn{
+    padding:12px 22px;
+    border:0;
+    border-radius:6px;
+    text-decoration:none;
+    cursor:pointer;
+    font-weight:bold;
+    font-size:14px;
+}
+.save{background:#1769d2;color:white}
+.cancel{background:#e8edf5;color:#263449}
+.messages{
+    background:#fff3cd;
+    padding:12px;
+    margin-bottom:15px;
+    border-radius:6px;
+}
+@media(max-width:650px){
+    .form-grid{grid-template-columns:1fr}
+    .full{grid-column:auto}
+    .header{padding:15px}
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+    <h2>PATHOLOGY / HOSPITAL MANAGEMENT</h2>
+    <a href="{% url 'logout' %}" style="color:white">Logout</a>
+</div>
+
+<div class="container">
+<div class="card">
+
+<h2>Edit OPD Visit</h2>
+
+<div class="patient-info">
+    <strong>Patient:</strong>
+    {{ patient.title }} {{ patient.patient_name }}
+    <br>
+    <strong>Patient ID:</strong> {{ patient.patient_code }}
+    <br>
+    <strong>OPD Number:</strong> {{ opd.opd_number }}
+</div>
+
+{% if messages %}
+    {% for message in messages %}
+        <div class="messages">{{ message }}</div>
+    {% endfor %}
+{% endif %}
+
+<form method="POST">
+    {% csrf_token %}
+
+    <div class="form-grid">
+        {% for field in form %}
+            <div class="{% if field.name == 'chief_complaint' or field.name == 'symptoms' or field.name == 'diagnosis' or field.name == 'treatment' or field.name == 'advice' %}full{% endif %}">
+                <label>{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}
+                    <div class="errorlist">{{ field.errors }}</div>
+                {% endif %}
+            </div>
+        {% endfor %}
+    </div>
+
+    <div class="buttons">
+        <button type="submit" class="btn save">Update OPD</button>
+        <a href="{% url 'opd_detail' opd.id %}" class="btn cancel">Cancel</a>
+    </div>
+</form>
+
+</div>
+</div>
+
+</body>
+</html>

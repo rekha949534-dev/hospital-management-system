@@ -1,0 +1,81 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Test Categories</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f1f5f9;color:#263449}
+.topbar{background:#172554;color:white;padding:18px 25px;font-size:21px;font-weight:bold}
+.container{max-width:1000px;margin:25px auto;padding:0 15px}
+.card{background:white;padding:22px;border-radius:12px;box-shadow:0 2px 12px #0000000d;margin-bottom:20px}
+h2{color:#1e3a8a;margin-top:0}
+.btn{display:inline-block;padding:10px 15px;background:#2563eb;color:white;text-decoration:none;border-radius:6px;font-size:14px}
+.green{background:#059669}
+.gray{background:#475569}
+table{width:100%;border-collapse:collapse;min-width:500px}
+th,td{padding:13px;border-bottom:1px solid #e2e8f0;text-align:left}
+th{background:#eff6ff;color:#1e3a8a}
+.table-wrap{overflow-x:auto}
+.active{color:#15803d;font-weight:bold}
+.inactive{color:#dc2626;font-weight:bold}
+.empty{text-align:center;color:#64748b;padding:25px}
+</style>
+</head>
+<body>
+
+<div class="topbar">PATHOLOGY LAB MANAGEMENT — TEST CATEGORIES</div>
+
+<div class="container">
+
+<div class="card">
+    <a href="{% url 'pathology_category_add' %}" class="btn green">+ Add Category</a>
+    <a href="{% url 'pathology_dashboard' %}" class="btn gray">← Pathology Dashboard</a>
+</div>
+
+<div class="card">
+    <h2>Test Categories</h2>
+
+    <div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Sr.</th>
+                <th>Category Name</th>
+                <th>Description</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for category in categories %}
+            <tr>
+                <td>{{ forloop.counter }}</td>
+                <td><strong>{{ category.category_name }}</strong></td>
+                <td>{{ category.description|default:"—" }}</td>
+                <td>
+                    {% if category.is_active %}
+                    <span class="active">Active</span>
+                    {% else %}
+                    <span class="inactive">Inactive</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <a href="{% url 'pathology_category_edit' category.id %}" class="btn">Edit</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" class="empty">No categories found. Add your first category.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    </div>
+</div>
+
+</div>
+</body>
+</html>

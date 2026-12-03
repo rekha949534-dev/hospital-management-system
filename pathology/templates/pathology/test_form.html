@@ -1,0 +1,253 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+.test-page{max-width:1150px;margin:20px auto;padding:20px}
+.test-card{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:22px;margin-bottom:20px;box-shadow:0 3px 12px rgba(0,0,0,.04)}
+.test-heading{font-size:23px;font-weight:700;color:#1e293b;margin-bottom:5px}
+.test-subtitle{color:#64748b;margin-bottom:20px}
+.section-title{font-size:18px;font-weight:700;color:#1e40af;margin-bottom:18px}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.field-box label{display:block;font-weight:600;margin-bottom:6px;color:#334155}
+.field-box input,.field-box select,.field-box textarea{width:100%;padding:10px 12px;border:1px solid #cbd5e1;border-radius:7px;box-sizing:border-box}
+.field-box textarea{min-height:75px}
+.field-error{color:#dc2626;font-size:13px}
+.parameter-row{display:grid;grid-template-columns:2fr 1fr 2fr 1fr auto;gap:12px;align-items:end;padding:14px;margin-bottom:12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:9px}
+.parameter-row label{display:block;font-weight:600;margin-bottom:6px}
+.parameter-row input{width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:6px;box-sizing:border-box}
+.btn{border:0;border-radius:7px;padding:10px 18px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-block}
+.btn-primary{background:#2563eb;color:white}
+.btn-success{background:#059669;color:white}
+.btn-danger{background:#dc2626;color:white}
+.btn-secondary{background:#64748b;color:white}
+.form-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.delete-control{display:none}
+@media(max-width:800px){.parameter-row{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.form-grid,.parameter-row{grid-template-columns:1fr}.test-card{padding:15px}}
+</style>
+
+<div class="test-page">
+    <div class="test-card">
+
+        <div class="test-heading">
+            {% if form.instance.pk %}Edit Test{% else %}Add New Test{% endif %}
+        </div>
+
+        <div class="test-subtitle">
+            Manage test details and report parameters
+        </div>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="post">
+            {% csrf_token %}
+
+            <div class="section-title">Test Information</div>
+
+            {{ form.non_field_errors }}
+
+            <div class="form-grid">
+                {% for field in form %}
+                    <div class="field-box">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+
+                        {% if field.help_text %}
+                            <small>{{ field.help_text }}</small>
+                        {% endif %}
+
+                        {% for error in field.errors %}
+                            <div class="field-error">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                {% endfor %}
+            </div>
+
+            <hr style="margin:25px 0;border-color:#e2e8f0;">
+
+            <div class="section-title">Test Parameters</div>
+
+            <p style="color:#64748b;">
+                Add parameters that should appear in the patient's report.
+                Example: Hemoglobin, WBC Count, RBC Count, Platelet Count.
+            </p>
+
+            {{ parameter_formset.management_form }}
+
+            {% if parameter_formset.non_form_errors %}
+                <div class="field-error">
+                    {{ parameter_formset.non_form_errors }}
+                </div>
+            {% endif %}
+
+            <div id="parameter-container">
+                {% for parameter_form in parameter_formset %}
+                    <div class="parameter-row">
+
+                        {% for hidden in parameter_form.hidden_fields %}
+                            {{ hidden }}
+                        {% endfor %}
+
+                        <div class="field-box">
+                            <label>Parameter Name</label>
+                            {{ parameter_form.parameter_name }}
+                            {% for error in parameter_form.parameter_name.errors %}
+                                <div class="field-error">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="field-box">
+                            <label>Unit</label>
+                            {{ parameter_form.unit }}
+                            {% for error in parameter_form.unit.errors %}
+                                <div class="field-error">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="field-box">
+                            <label>Normal Range</label>
+                            {{ parameter_form.normal_range }}
+                            {% for error in parameter_form.normal_range.errors %}
+                                <div class="field-error">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="field-box">
+                            <label>Display Order</label>
+                            {{ parameter_form.display_order }}
+                            {% for error in parameter_form.display_order.errors %}
+                                <div class="field-error">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div>
+                            {% if parameter_form.DELETE %}
+                                <div class="delete-control">
+                                    {{ parameter_form.DELETE }}
+                                </div>
+                                <button type="button" class="btn btn-danger remove-parameter">
+                                    Remove
+                                </button>
+                            {% endif %}
+                        </div>
+
+                        {% for error in parameter_form.non_field_errors %}
+                            <div class="field-error">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                {% endfor %}
+            </div>
+
+            <template id="empty-parameter-form">
+                <div class="parameter-row">
+
+                    {% for hidden in parameter_formset.empty_form.hidden_fields %}
+                        {{ hidden }}
+                    {% endfor %}
+
+                    <div class="field-box">
+                        <label>Parameter Name</label>
+                        {{ parameter_formset.empty_form.parameter_name }}
+                    </div>
+
+                    <div class="field-box">
+                        <label>Unit</label>
+                        {{ parameter_formset.empty_form.unit }}
+                    </div>
+
+                    <div class="field-box">
+                        <label>Normal Range</label>
+                        {{ parameter_formset.empty_form.normal_range }}
+                    </div>
+
+                    <div class="field-box">
+                        <label>Display Order</label>
+                        {{ parameter_formset.empty_form.display_order }}
+                    </div>
+
+                    <div>
+                        <div class="delete-control">
+                            {{ parameter_formset.empty_form.DELETE }}
+                        </div>
+                        <button type="button" class="btn btn-danger remove-parameter">
+                            Remove
+                        </button>
+                    </div>
+                </div>
+            </template>
+
+            <button type="button" id="add-parameter" class="btn btn-success">
+                + Add Parameter
+            </button>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">
+                    Save Test
+                </button>
+
+                <a href="{% url 'pathology_test_list' %}" class="btn btn-secondary">
+                    Back to Test List
+                </a>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+<script>
+(function () {
+    const container = document.getElementById("parameter-container");
+    const addButton = document.getElementById("add-parameter");
+    const template = document.getElementById("empty-parameter-form");
+
+    // Read the actual formset prefix from Django's management form.
+    const totalForms = document.querySelector(
+        'input[name$="-TOTAL_FORMS"]'
+    );
+
+    if (!container || !addButton || !template || !totalForms) {
+        console.error("Parameter formset management field not found.");
+        return;
+    }
+
+    addButton.addEventListener("click", function () {
+        const currentCount = parseInt(totalForms.value, 10);
+
+        if (currentCount >= 50) {
+            alert("Maximum 50 parameters can be added.");
+            return;
+        }
+
+        const html = template.innerHTML.replace(/__prefix__/g, currentCount);
+
+        container.insertAdjacentHTML("beforeend", html);
+        totalForms.value = currentCount + 1;
+    });
+
+    container.addEventListener("click", function (event) {
+        const button = event.target.closest(".remove-parameter");
+
+        if (!button) return;
+
+        const row = button.closest(".parameter-row");
+        const deleteCheckbox = row.querySelector(
+            'input[type="checkbox"][name$="-DELETE"]'
+        );
+        const idField = row.querySelector('input[name$="-id"]');
+
+        if (deleteCheckbox && idField && idField.value) {
+            deleteCheckbox.checked = true;
+            row.style.display = "none";
+        } else {
+            row.remove();
+        }
+    });
+})();
+</script>
+
+{% endblock %}

@@ -1,0 +1,420 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+    .settings-wrapper {
+        max-width: 1050px;
+        margin: 30px auto;
+    }
+
+    .settings-header {
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 25px;
+        margin-bottom: 25px;
+    }
+
+    .settings-section {
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        margin-bottom: 24px;
+        overflow: hidden;
+    }
+
+    .section-title {
+        background: #f1f5f9;
+        padding: 18px 22px;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .section-body {
+        padding: 25px;
+    }
+
+    .field-group {
+        margin-bottom: 22px;
+    }
+
+    .field-group label {
+        display: block;
+        font-weight: 600;
+        color: #334155;
+        margin-bottom: 8px;
+    }
+
+    .field-group input[type="text"],
+    .field-group input[type="file"] {
+        width: 100%;
+        min-height: 43px;
+        padding: 9px 12px;
+        border: 1px solid #cbd5e1;
+        border-radius: 7px;
+        background: #fff;
+    }
+
+    .field-group input:focus {
+        outline: none;
+        border-color: #2563eb;
+        box-shadow: 0 0 0 3px rgba(37,99,235,.10);
+    }
+
+    .preview-box {
+        background: #f8fafc;
+        border: 1px dashed #cbd5e1;
+        border-radius: 9px;
+        padding: 15px;
+        margin-top: 12px;
+    }
+
+    .header-footer-preview {
+        width: 100%;
+        max-height: 160px;
+        object-fit: contain;
+        background: #fff;
+        margin-top: 10px;
+    }
+
+    .signature-preview {
+        width: 100%;
+        max-width: 300px;
+        height: 120px;
+        object-fit: contain;
+        background: #fff;
+        margin-top: 10px;
+    }
+
+    .signature-card {
+        height: 100%;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 22px;
+        background: #fff;
+    }
+
+    .save-button {
+        min-width: 250px;
+        padding: 13px 25px;
+        font-size: 16px;
+        font-weight: 600;
+        border-radius: 8px;
+    }
+
+    .help-text {
+        font-size: 13px;
+        color: #64748b;
+        margin-top: 6px;
+    }
+
+    @media(max-width: 600px) {
+        .section-body {
+            padding: 16px;
+        }
+
+        .settings-header {
+            padding: 18px;
+        }
+    }
+</style>
+
+<div class="container settings-wrapper">
+
+    <!-- PAGE HEADING -->
+    <div class="settings-header">
+
+        <h2 class="mb-3">Pathology Settings</h2>
+
+        <a href="{% url 'hospital_dashboard' %}"
+           style="display:inline-block;margin-top:10px;color:#1769bd;text-decoration:none;font-weight:600;">
+            ← Back to Dashboard
+        </a>
+
+        
+
+    </div>
+
+    <!-- SUCCESS / ERROR MESSAGES -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+                {{ message }}
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <!-- HEADER AND FOOTER -->
+        <div class="settings-section">
+
+            <div class="section-title">
+                <h5 class="mb-1">Receipt & Report Header / Footer</h5>
+                <small class="text-muted">
+                    Upload your laboratory header and footer images.
+                </small>
+            </div>
+
+            <div class="section-body">
+
+                <div class="row g-4">
+
+                    <!-- HEADER IMAGE -->
+                    <div class="col-md-6">
+
+                        <div class="field-group">
+
+                            <label>Header Image</label>
+
+                            {{ form.header_image }}
+
+                            {% if form.header_image.errors %}
+                                <div class="text-danger">
+                                    {{ form.header_image.errors }}
+                                </div>
+                            {% endif %}
+
+                            <div class="help-text">
+                                Upload laboratory header image.
+                            </div>
+
+                            {% if settings.header_image %}
+                                <div class="preview-box">
+                                    <strong>Current Header Image</strong>
+
+                                    <img src="{{ settings.header_image.url }}"
+                                         class="header-footer-preview"
+                                         alt="Header Image">
+                                </div>
+                            {% else %}
+                                <div class="preview-box text-muted">
+                                    No Header Image Uploaded
+                                </div>
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+                    <!-- FOOTER IMAGE -->
+                    <div class="col-md-6">
+
+                        <div class="field-group">
+
+                            <label>Footer Image</label>
+
+                            {{ form.footer_image }}
+
+                            {% if form.footer_image.errors %}
+                                <div class="text-danger">
+                                    {{ form.footer_image.errors }}
+                                </div>
+                            {% endif %}
+
+                            <div class="help-text">
+                                Upload laboratory footer image.
+                            </div>
+
+                            {% if settings.footer_image %}
+                                <div class="preview-box">
+                                    <strong>Current Footer Image</strong>
+
+                                    <img src="{{ settings.footer_image.url }}"
+                                         class="header-footer-preview"
+                                         alt="Footer Image">
+                                </div>
+                            {% else %}
+                                <div class="preview-box text-muted">
+                                    No Footer Image Uploaded
+                                </div>
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+
+        <!-- SIGNATURE SETTINGS -->
+        <div class="settings-section">
+
+            <div class="section-title">
+                <h5 class="mb-1">Report Signature Settings</h5>
+
+                <small class="text-muted">
+                    Enter names and upload signature images for pathology reports.
+                </small>
+            </div>
+
+            <div class="section-body">
+
+                <div class="row g-4">
+
+                    <!-- TECHNICIAN -->
+                    <div class="col-md-6">
+
+                        <div class="signature-card">
+
+                            <h5 class="text-primary mb-4">
+                                Technician Details
+                            </h5>
+
+                            <div class="field-group">
+
+                                <label>Technician Name</label>
+
+                                {{ form.technician_name }}
+
+                                {% if form.technician_name.errors %}
+                                    <div class="text-danger">
+                                        {{ form.technician_name.errors }}
+                                    </div>
+                                {% endif %}
+
+                            </div>
+
+                            <div class="field-group">
+
+                                <label>Technician Signature Image</label>
+
+                                {{ form.technician_signature }}
+
+                                {% if form.technician_signature.errors %}
+                                    <div class="text-danger">
+                                        {{ form.technician_signature.errors }}
+                                    </div>
+                                {% endif %}
+
+                                <div class="help-text">
+                                    Upload Technician Signature.
+                                </div>
+
+                            </div>
+
+                            {% if settings.technician_signature %}
+                                <div class="preview-box">
+
+                                    <strong>Current Technician Signature</strong>
+
+                                    <img src="{{ settings.technician_signature.url }}"
+                                         class="signature-preview"
+                                         alt="Technician Signature">
+
+                                </div>
+                            {% else %}
+                                <div class="preview-box text-muted">
+                                    No Technician Signature Uploaded
+                                </div>
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+                    <!-- AUTHORIZED SIGNATORY -->
+                    <div class="col-md-6">
+
+                        <div class="signature-card">
+
+                            <h5 class="text-success mb-4">
+                                Authorized Signatory Details
+                            </h5>
+
+                            <div class="field-group">
+
+                                <label>Authorized Signatory Name</label>
+
+                                {{ form.authorized_signatory_name }}
+
+                                {% if form.authorized_signatory_name.errors %}
+                                    <div class="text-danger">
+                                        {{ form.authorized_signatory_name.errors }}
+                                    </div>
+                                {% endif %}
+
+                            </div>
+
+                            <div class="field-group">
+
+                                <label>Authorized Signature Image</label>
+
+                                {{ form.authorized_signature }}
+
+                                {% if form.authorized_signature.errors %}
+                                    <div class="text-danger">
+                                        {{ form.authorized_signature.errors }}
+                                    </div>
+                                {% endif %}
+
+                                <div class="help-text">
+                                    Upload Authorized Signatory Signature.
+                                </div>
+
+                            </div>
+
+                            {% if settings.authorized_signature %}
+                                <div class="preview-box">
+
+                                    <strong>Current Authorized Signature</strong>
+
+                                    <img src="{{ settings.authorized_signature.url }}"
+                                         class="signature-preview"
+                                         alt="Authorized Signature">
+
+                                </div>
+                            {% else %}
+                                <div class="preview-box text-muted">
+                                    No Authorized Signature Uploaded
+                                </div>
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+
+        <!-- UPLOAD INSTRUCTIONS -->
+        <div class="alert alert-info">
+
+            <h6 class="fw-bold">Image Upload Instructions</h6>
+
+            <ul class="mb-0">
+                <li>Allowed formats: JPG, JPEG, PNG and BMP.</li>
+                <li>Transparent PNG is recommended for signatures.</li>
+                <li>Use clear signature images.</li>
+                <li>Use Clear checkbox only when you want to remove an existing image.</li>
+            </ul>
+
+        </div>
+
+        <!-- SAVE BUTTON -->
+        <div class="text-center mb-5">
+
+            <button type="submit"
+                    class="btn btn-primary save-button">
+
+                <span aria-hidden="true">💾</span>
+                Save Pathology Settings
+
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

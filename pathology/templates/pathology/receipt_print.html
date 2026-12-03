@@ -1,0 +1,245 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    .receipt-page {
+        max-width: 850px;
+        margin: 20px auto;
+        background: white;
+        padding: 25px;
+        color: #222;
+        font-family: Arial, sans-serif;
+    }
+
+    .print-image {
+        width: 100%;
+        max-height: 150px;
+        object-fit: contain;
+        display: block;
+    }
+
+    .receipt-title {
+        text-align: center;
+        margin: 20px 0;
+        font-size: 25px;
+        font-weight: bold;
+    }
+
+    .receipt-info {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-bottom: 20px;
+    }
+
+    .receipt-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 15px;
+    }
+
+    .receipt-table th,
+    .receipt-table td {
+        border: 1px solid #999;
+        padding: 9px;
+        text-align: left;
+    }
+
+    .receipt-table th {
+        background: #f1f1f1;
+    }
+
+    .amount-section {
+        width: 300px;
+        margin: 20px 0 20px auto;
+    }
+
+    .amount-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 5px;
+    }
+
+    .footer-image {
+        width: 100%;
+        max-height: 130px;
+        object-fit: contain;
+        margin-top: 30px;
+    }
+
+    .print-button {
+        padding: 10px 25px;
+        background: #0d6efd;
+        color: white;
+        border: 0;
+        border-radius: 5px;
+        cursor: pointer;
+        margin-bottom: 15px;
+    }
+
+    @media print {
+        body {
+            background: white !important;
+        }
+
+        .no-print {
+            display: none !important;
+        }
+
+        .receipt-page {
+            margin: 0;
+            padding: 10px;
+            max-width: 100%;
+        }
+
+        @page {
+            size: A4;
+            margin: 10mm;
+        }
+    }
+    .btn-back {
+    display: inline-block;
+    background: #2563eb;
+    color: white;
+    padding: 10px 16px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 14px;
+    margin-right: 10px;
+}
+
+.btn-back:hover {
+    background: #1d4ed8;
+}
+</style>
+
+<div class="receipt-page">
+
+    <div class="no-print text-end">
+        <button class="print-button" onclick="window.print()">
+            Print Receipt
+        </button>
+        <a href="{% url 'pathology_add_more_tests' receipt.id %}"
+       class="btn-back"
+       style="background:#198754;">
+        + Add More Tests
+    </a>
+
+          <a href="{% url 'pathology_dashboard' %}"
+   class="btn-back no-print">
+    ← Back to Pathology Dashboard
+</a>
+
+    </div>
+  
+    {% if print_settings.header_image %}
+        <img src="{{ print_settings.header_image.url }}" class="print-image">
+    {% endif %}
+
+    <div class="receipt-title">PATHOLOGY RECEIPT</div>
+
+    <div class="receipt-info">
+        <div><strong>Receipt No:</strong> {{ receipt.receipt_no }}</div>
+        <div><strong>Date:</strong> {{ receipt.receipt_date|date:"d-m-Y" }}</div>
+        <div><strong>Patient ID:</strong> {{ patient.patient_code }}</div>
+        <div><strong>Patient Name:</strong> {{ patient.patient_name }}</div>
+        <div><strong>Age:</strong> {{ patient.age }}</div>
+        <div><strong>Gender:</strong> {{ patient.gender }}</div>
+        <div><strong>Phone:</strong> {{ patient.phone }}</div>
+        <div><strong>Referred Doctor:</strong>
+            {% if patient.referred_doctor %}
+                {{ patient.referred_doctor.doctor_name }}
+            {% elif patient.hospital_referred_doctor %}
+                {{ patient.hospital_referred_doctor }}
+            {% else %}
+                -
+            {% endif %}
+        </div>
+    </div>
+
+    <table class="receipt-table">
+        <thead>
+            <tr>
+                <th>Sr. No.</th>
+                <th>Test Name</th>
+                <th>Test Code</th>
+                <th>Amount (₹)</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in receipt_tests %}
+            <tr>
+                <td>{{ forloop.counter }}</td>
+                <td>{{ item.test_name }}</td>
+                <td>{{ item.test_code }}</td>
+                <td>{{ item.test_charge }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="4">No tests found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="amount-section">
+        <div class="amount-row">
+            <strong>Total Amount:</strong>
+            <span>₹ {{ receipt.total_amount }}</span>
+        </div>
+        <div class="amount-row">
+            <strong>Discount:</strong>
+            <span>₹ {{ receipt.discount }}</span>
+        </div>
+        <div class="amount-row">
+            <strong>Net Amount:</strong>
+            <span>₹ {{ net_amount|floatformat:2 }}</span>
+        </div>
+        <div class="amount-row">
+            <strong>Paid Amount:</strong>
+            <span>₹ {{ receipt.paid_amount }}</span>
+        </div>
+        <div class="amount-row">
+            <strong>Due Amount:</strong>
+            <span>₹ {{ receipt.due_amount }}</span>
+        </div>
+        <div class="amount-row">
+            <strong>Payment Status:</strong>
+            <span>{{ receipt.get_payment_status_display|default:receipt.payment_status }}</span>
+        </div>
+    </div>
+
+    <h4>Payment Details</h4>
+
+    <table class="receipt-table">
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Payment Method</th>
+                <th>Transaction ID</th>
+                <th>Amount (₹)</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for payment in payments %}
+            <tr>
+                <td>{{ payment.payment_date|date:"d-m-Y" }}</td>
+                <td>{{ payment.payment_method }}</td>
+                <td>{{ payment.transaction_id|default:"-" }}</td>
+                <td>{{ payment.amount }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="4">No payment recorded.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    {% if print_settings.footer_image %}
+        <img src="{{ print_settings.footer_image.url }}" class="footer-image">
+    {% endif %}
+
+</div>
+{% endblock %}

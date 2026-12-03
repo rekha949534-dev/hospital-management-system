@@ -1,0 +1,87 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IPD Patient History</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f4f7fb;color:#263449}
+.topbar{background:#172554;color:white;padding:18px 25px;font-size:21px;font-weight:bold}
+.container{max-width:1200px;margin:25px auto;padding:0 15px}
+.nav{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+.nav a{background:#2563eb;color:white;text-decoration:none;padding:10px 15px;border-radius:6px;font-size:14px}
+.card{background:white;padding:22px;border-radius:12px;box-shadow:0 3px 15px #0000000d;margin-bottom:20px}
+h2{margin-top:0;color:#172554}
+.search{display:flex;gap:10px;flex-wrap:wrap}
+.search input{flex:1;min-width:220px;padding:11px;border:1px solid #cbd5e1;border-radius:6px}
+button{background:#2563eb;color:white;border:0;padding:11px 20px;border-radius:6px;cursor:pointer}
+table{width:100%;border-collapse:collapse;min-width:750px}
+th,td{padding:12px;border-bottom:1px solid #e2e8f0;text-align:left;font-size:14px}
+th{background:#eff6ff;color:#172554}
+.table-wrap{overflow-x:auto}
+.view{background:#0f766e;color:white;text-decoration:none;padding:7px 12px;border-radius:5px}
+.empty{text-align:center;padding:25px;color:#64748b}
+</style>
+</head>
+<body>
+
+<div class="topbar">IPD MANAGEMENT — PATIENT HISTORY</div>
+
+<div class="container">
+    <div class="nav">
+        <a href="{% url 'ipd_dashboard' %}">IPD Dashboard</a>
+        <a href="{% url 'ipd_admission_list' %}">IPD Admissions</a>
+        <a href="{% url 'ipd_bed_transfer' %}">Bed Transfer</a>
+        <a href="{% url 'ipd_transfer_history' %}">Transfer History</a>
+    </div>
+
+    <div class="card">
+        <h2>Patient History Records</h2>
+        <form method="GET" class="search">
+            <input type="text" name="q" value="{{ request.GET.q }}" placeholder="Search patient name, phone or patient code">
+            <button type="submit">Search</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Patient Code</th>
+                        <th>Patient Name</th>
+                        <th>Age</th>
+                        <th>Gender</th>
+                        <th>Phone</th>
+                        <th>Total IPD Admissions</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for patient in patients %}
+                    <tr>
+                        <td>{{ patient.patient_code|default:"—" }}</td>
+                        <td>{{ patient.patient_name }}</td>
+                        <td>{{ patient.age|default:"—" }}</td>
+                        <td>{{ patient.gender|default:"—" }}</td>
+                        <td>{{ patient.phone|default:"—" }}</td>
+                        <td>{{ patient.total_ipd_admissions|default:0 }}</td>
+                        <td>
+                            <a class="view" href="{% url 'ipd_patient_history_detail' patient.id %}">View History</a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="empty">No patient records found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body>
+</html>
+

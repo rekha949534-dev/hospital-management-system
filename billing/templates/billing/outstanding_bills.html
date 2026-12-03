@@ -1,0 +1,473 @@
+
+{% extends "base.html" %}
+
+{% block title %}Due / Outstanding Bills | Central Billing{% endblock %}
+
+{% block content %}
+
+<style>
+.outstanding-page {
+    background: #f3f7fc;
+    min-height: 90vh;
+    padding: 25px;
+    color: #26384e;
+}
+
+.outstanding-container {
+    max-width: 1500px;
+    margin: auto;
+}
+
+.outstanding-header {
+    background: linear-gradient(120deg, #123c69, #1676bd);
+    color: white;
+    padding: 25px;
+    border-radius: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.outstanding-header h2 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 800;
+}
+
+.outstanding-header p {
+    margin: 7px 0 0;
+    color: #dcecff;
+}
+
+/* BACK BUTTON */
+.outstanding-back {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    color: #14558c;
+    background: #ffffff;
+    text-decoration: none;
+    padding: 11px 19px;
+    border: 1px solid #d7e8f8;
+    border-radius: 9px;
+    font-weight: 800;
+    font-size: 14px;
+    white-space: nowrap;
+    box-shadow: 0 3px 10px rgba(0,0,0,.12);
+    transition: all .2s ease;
+}
+
+.outstanding-back:hover {
+    background: #eaf4ff;
+    color: #103f70;
+    transform: translateY(-2px);
+    text-decoration: none;
+}
+
+.outstanding-summary {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.summary-card {
+    background: white;
+    border: 1px solid #e3eaf3;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 4px 14px rgba(30,60,90,.04);
+}
+
+.summary-card small {
+    color: #718198;
+    font-weight: 700;
+}
+
+.summary-card h3 {
+    margin: 10px 0 0;
+    font-size: 23px;
+    color: #1b4f7c;
+}
+
+.summary-card.due h3 {
+    color: #c0392b;
+}
+
+.filter-card,
+.table-card {
+    background: white;
+    border: 1px solid #e3eaf3;
+    border-radius: 13px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 14px rgba(30,60,90,.04);
+}
+
+.filter-form {
+    display: grid;
+    grid-template-columns: 2fr 1fr auto auto;
+    gap: 12px;
+    align-items: end;
+}
+
+.filter-group label {
+    display: block;
+    color: #52677f;
+    font-size: 12px;
+    font-weight: 800;
+    margin-bottom: 7px;
+}
+
+.filter-group input,
+.filter-group select {
+    height: 43px;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 9px 12px;
+    border: 1px solid #d8e2ed;
+    border-radius: 8px;
+    background: #fbfdff;
+    color: #26384e;
+}
+
+.filter-btn,
+.reset-btn {
+    height: 43px;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    padding: 0 18px;
+    border-radius: 8px;
+    font-weight: 800;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.filter-btn {
+    background: #1767a8;
+    color: white;
+    border: 0;
+}
+
+.reset-btn {
+    background: #eef3f8;
+    color: #425a72;
+}
+
+.table-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 17px;
+}
+
+.table-heading h3 {
+    margin: 0;
+    color: #203b59;
+}
+
+.record-count {
+    background: #fdecea;
+    color: #c0392b;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+.outstanding-table {
+    width: 100%;
+    min-width: 1050px;
+    border-collapse: collapse;
+}
+
+.outstanding-table th {
+    background: #edf4fc;
+    color: #355574;
+    padding: 14px 12px;
+    text-align: left;
+    font-size: 12px;
+}
+
+.outstanding-table td {
+    padding: 13px 12px;
+    border-bottom: 1px solid #edf1f6;
+    font-size: 13px;
+}
+
+.outstanding-table tbody tr:hover {
+    background: #f8fbff;
+}
+
+.department-tag {
+    display: inline-block;
+    background: #e8f2ff;
+    color: #1767a8;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.due-amount {
+    color: #c0392b;
+    font-weight: 800;
+}
+
+.collect-btn {
+    display: inline-block;
+    background: #13804a;
+    color: white;
+    text-decoration: none;
+    padding: 8px 12px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.collect-btn:hover {
+    background: #0c6639;
+    color: white;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 40px !important;
+    color: #8290a3;
+}
+
+@media(max-width: 850px) {
+    .outstanding-summary {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .filter-form {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+@media(max-width: 550px) {
+    .outstanding-page {
+        padding: 12px;
+    }
+
+    .outstanding-summary,
+    .filter-form {
+        grid-template-columns: 1fr;
+    }
+
+    .outstanding-header h2 {
+        font-size: 21px;
+    }
+
+    .outstanding-back {
+        width: 100%;
+        box-sizing: border-box;
+    }
+}
+</style>
+
+<div class="outstanding-page">
+<div class="outstanding-container">
+
+    <!-- HEADER -->
+    <div class="outstanding-header">
+        <div>
+            <h2>⚠️ Due / Outstanding Bills</h2>
+            <p>Track unpaid and partially paid bills across departments</p>
+        </div>
+
+        <!-- BACK BUTTON -->
+        <a
+            href="{% url 'billing:dashboard' %}"
+            class="outstanding-back"
+            onclick="
+                if (
+                    document.referrer &&
+                    new URL(document.referrer).origin === window.location.origin
+                ) {
+                    event.preventDefault();
+                    window.history.back();
+                }
+            "
+        >
+            <span style="font-size:19px;">←</span>
+            Back
+        </a>
+    </div>
+
+    <!-- SUMMARY -->
+    <div class="outstanding-summary">
+
+        <div class="summary-card">
+            <small>Outstanding Records</small>
+            <h3>{{ total_records }}</h3>
+        </div>
+
+        <div class="summary-card">
+            <small>Total Billing (Outstanding Bills)</small>
+            <h3>₹{{ total_billing|floatformat:2 }}</h3>
+        </div>
+
+        <div class="summary-card due">
+            <small>Total Pending Amount</small>
+            <h3>₹{{ total_due|floatformat:2 }}</h3>
+        </div>
+
+    </div>
+
+    <!-- FILTER -->
+    <div class="filter-card">
+
+        <h3 style="margin-top:0;">Search Outstanding Bills</h3>
+
+        <form method="get" class="filter-form">
+
+            <div class="filter-group">
+                <label>Search Patient / Bill Number</label>
+                <input
+                    type="text"
+                    name="q"
+                    value="{{ search }}"
+                    placeholder="Enter patient name, code or bill number"
+                >
+            </div>
+
+            <div class="filter-group">
+                <label>Department</label>
+                <select name="department">
+                    <option value="">All Departments</option>
+
+                    <option value="hospital"
+                        {% if selected_department == "hospital" %}selected{% endif %}>
+                        Hospital
+                    </option>
+
+                    <option value="pathology"
+                        {% if selected_department == "pathology" %}selected{% endif %}>
+                        Pathology
+                    </option>
+
+                    <option value="radiology"
+                        {% if selected_department == "radiology" %}selected{% endif %}>
+                        Radiology
+                    </option>
+
+                    <option value="pharmacy"
+                        {% if selected_department == "pharmacy" %}selected{% endif %}>
+                        Pharmacy
+                    </option>
+                </select>
+            </div>
+
+            <button type="submit" class="filter-btn">
+                🔍 Search
+            </button>
+
+            <a href="{% url 'billing:outstanding_bills' %}" class="reset-btn">
+                Reset
+            </a>
+
+        </form>
+
+    </div>
+
+    <!-- OUTSTANDING TABLE -->
+    <div class="table-card">
+
+        <div class="table-heading">
+            <h3>Outstanding Bill Records</h3>
+            <span class="record-count">
+                {{ total_records }} Pending
+            </span>
+        </div>
+
+        <div class="table-wrap">
+
+            <table class="outstanding-table">
+
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Bill Number</th>
+                        <th>Department</th>
+                        <th>Patient Name</th>
+                        <th>Patient Code</th>
+                        <th>Total</th>
+                        <th>Paid</th>
+                        <th>Due Amount</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for bill in due_bills %}
+                    <tr>
+                        <td>{{ bill.bill_date|date:"d-m-Y" }}</td>
+
+                        <td>
+                            <strong>{{ bill.bill_number }}</strong>
+                        </td>
+
+                        <td>
+                            <span class="department-tag">
+                                {{ bill.department }}
+                            </span>
+                        </td>
+
+                        <td>{{ bill.patient_name }}</td>
+
+                        <td>{{ bill.patient_code|default:"—" }}</td>
+
+                        <td>₹{{ bill.total_amount|floatformat:2 }}</td>
+
+                        <td>₹{{ bill.paid_amount|floatformat:2 }}</td>
+
+                        <td class="due-amount">
+                            ₹{{ bill.due_amount|floatformat:2 }}
+                        </td>
+
+                        <td>
+                            <a
+                                class="collect-btn"
+                                href="{% url 'billing:payment_collection' %}?department={{ bill.source_module|urlencode }}&source_id={{ bill.source_id|urlencode }}"
+                            >
+                                Collect Payment
+                            </a>
+                        </td>
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="9" class="empty-state">
+                            <div style="font-size:35px;">✓</div>
+                            <strong>No Outstanding Bills Found</strong>
+                            <p>There are no pending bills matching your search.</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+</div>
+
+{% endblock %}

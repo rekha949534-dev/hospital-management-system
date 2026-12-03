@@ -1,0 +1,225 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+.opd-page {
+    padding: 22px;
+    background: #f4f7fb;
+    min-height: 85vh;
+}
+
+.opd-card {
+    background: #ffffff;
+    padding: 22px;
+    border-radius: 12px;
+    box-shadow: 0 3px 15px rgba(0,0,0,0.07);
+}
+
+.opd-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.opd-header h2 {
+    margin: 0;
+    color: #17365d;
+    font-weight: 700;
+}
+
+.opd-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.opd-search {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+
+.opd-search input {
+    max-width: 350px;
+    min-width: 200px;
+}
+
+.opd-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.opd-table th {
+    background: #17365d;
+    color: white;
+    padding: 12px;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.opd-table td {
+    padding: 11px;
+    border-bottom: 1px solid #e5eaf0;
+    vertical-align: middle;
+}
+
+.opd-table tr:hover {
+    background: #f5f9ff;
+}
+
+.opd-count {
+    color: #64748b;
+    margin-bottom: 14px;
+}
+
+.empty-message {
+    padding: 35px;
+    text-align: center;
+    color: #64748b;
+}
+
+.select-btn {
+    background: #087f5b;
+    color: white;
+    border: none;
+    padding: 7px 16px;
+    border-radius: 6px;
+    text-decoration: none;
+    display: inline-block;
+}
+
+.select-btn:hover {
+    background: #066747;
+    color: white;
+}
+
+@media(max-width: 768px) {
+    .opd-table-wrapper {
+        overflow-x: auto;
+    }
+}
+</style>
+
+<div class="opd-page">
+
+    <div class="opd-card">
+
+        <div class="opd-header">
+
+            <h2>Hospital OPD Patients</h2>
+
+            <div class="opd-actions">
+
+                <a href="{% url 'pathology_patient_add' %}"
+                   class="btn btn-primary">
+                    New Patient
+                </a>
+
+                <a href="{% url 'pathology_dashboard' %}"
+                   class="btn btn-secondary">
+                    Back to Dashboard
+                </a>
+
+            </div>
+
+        </div>
+
+        <p class="opd-count">
+            Available Patients: <strong>{{ total_patients }}</strong>
+        </p>
+
+        <form method="GET" class="opd-search">
+
+            <input
+                type="text"
+                name="q"
+                class="form-control"
+                placeholder="Search by patient name, ID or mobile"
+                value="{{ search }}"
+            >
+
+            <button type="submit" class="btn btn-primary">
+                Search
+            </button>
+
+            <a href="{% url 'pathology_opd_patient_list' %}"
+               class="btn btn-outline-secondary">
+                Reset
+            </a>
+
+        </form>
+
+        <div class="opd-table-wrapper">
+
+            <table class="opd-table">
+
+                <thead>
+                    <tr>
+                        <th>Sr. No.</th>
+                        <th>Patient ID</th>
+                        <th>Patient Name</th>
+                        <th>Age</th>
+                        <th>Gender</th>
+                        <th>Mobile</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for patient in patients %}
+
+                    <tr>
+
+                        <td>{{ forloop.counter }}</td>
+
+                        <td>{{ patient.patient_code }}</td>
+
+                        <td>
+                            <strong>{{ patient.title }} {{ patient.patient_name }}</strong>
+                        </td>
+
+                        <td>{{ patient.age|default:"-" }}</td>
+
+                        <td>{{ patient.gender|default:"-"|title }}</td>
+
+                        <td>{{ patient.phone }}</td>
+
+                        <td>
+                            <a
+                                href="{% url 'pathology_opd_patient_select' patient.id %}"
+                                class="select-btn"
+                            >
+                                Select
+                            </a>
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="7" class="empty-message">
+                            No Hospital OPD Patients found.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

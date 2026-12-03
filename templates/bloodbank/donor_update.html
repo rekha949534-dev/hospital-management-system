@@ -1,0 +1,154 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+.edit-page {
+    max-width: 1100px;
+    margin: 25px auto;
+    padding: 15px;
+}
+
+.edit-heading {
+    background: #8b0000;
+    color: white;
+    padding: 20px;
+    border-radius: 10px;
+}
+
+.edit-card {
+    background: white;
+    padding: 22px;
+    border-radius: 10px;
+    margin-top: 20px;
+    box-shadow: 0 2px 8px #00000015;
+}
+
+.edit-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 15px;
+}
+
+.form-field label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 6px;
+}
+
+.form-field input,
+.form-field select,
+.form-field textarea {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+}
+
+.btn-blood {
+    background: #8b0000;
+    color: white;
+    border: none;
+    padding: 11px 20px;
+    border-radius: 6px;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+}
+
+/* Health questionnaire styling */
+.form-field ul {
+    list-style: none;
+    padding: 0;
+    margin: 10px 0;
+}
+
+.form-field ul li {
+    display: inline-block;
+    margin-right: 20px;
+}
+
+.form-field ul li label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: normal;
+    cursor: pointer;
+}
+
+.form-field ul input[type="radio"] {
+    width: auto;
+    margin: 0;
+}
+
+.form-field:has(input[type="radio"]) {
+    background: #fff8f8;
+    padding: 12px;
+    border: 1px solid #eadada;
+    border-radius: 7px;
+}
+
+</style>
+
+<div class="edit-page">
+
+    <div class="edit-heading">
+        <h2>Edit Donor</h2>
+        <p>Donor Code: {{ donor.donor_code }}</p>
+    </div>
+
+    <div class="edit-card">
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div style="color:red;">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <div class="edit-grid">
+
+                {% for field in form %}
+
+                    <div class="form-field">
+
+                        <label>{{ field.label }}</label>
+
+                        {{ field }}
+
+                        {% for error in field.errors %}
+                            <div style="color:red;font-size:13px;">
+                                {{ error }}
+                            </div>
+                        {% endfor %}
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+            <hr>
+
+            <button type="submit" class="btn-blood">
+                Update Donor
+            </button>
+
+            <a href="{% url 'bloodbank:donor_detail' donor.id %}"
+               class="btn-blood"
+               style="background:#555;">
+                Cancel
+            </a>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}
+

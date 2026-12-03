@@ -1,0 +1,264 @@
+
+{% extends "base.html" %}
+{% block content %}
+
+<style>
+.print-settings-container {
+    max-width: 950px;
+    margin: 25px auto;
+    padding: 25px;
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 3px 15px rgba(0,0,0,.08);
+}
+
+.print-settings-container h2 {
+    margin-bottom: 8px;
+    color: #1e293b;
+}
+
+.subtitle {
+    color: #64748b;
+    margin-bottom: 25px;
+}
+
+.image-section {
+    border: 1px solid #e2e8f0;
+    padding: 20px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+}
+
+.image-section h3 {
+    margin-top: 0;
+    color: #334155;
+}
+
+.form-control {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    box-sizing: border-box;
+}
+
+.preview-image {
+    display: block;
+    max-width: 100%;
+    max-height: 160px;
+    object-fit: contain;
+    margin-top: 15px;
+    border: 1px solid #ddd;
+    padding: 5px;
+}
+
+.remove-option {
+    display: block;
+    margin-top: 12px;
+    color: #dc2626;
+}
+
+.field-label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: #334155;
+}
+
+.save-btn {
+    background: #2563eb;
+    color: white;
+    border: 0;
+    padding: 11px 25px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.back-btn {
+    display: inline-block;
+    margin-left: 10px;
+    padding: 11px 20px;
+    background: #64748b;
+    color: white;
+    text-decoration: none;
+    border-radius: 6px;
+}
+</style>
+
+<div class="print-settings-container">
+
+    <h2>Radiology Report Print Settings</h2>
+
+    <p class="subtitle">
+        Configure report header, footer and authorized signatures
+        for Radiology reports.
+    </p>
+
+    {% if messages %}
+        {% for message in messages %}
+            <p>{{ message }}</p>
+        {% endfor %}
+    {% endif %}
+
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <!-- Report Header -->
+        <div class="image-section">
+
+            <h3>Report Header</h3>
+            <p>Upload hospital letterhead or Radiology report header image.</p>
+
+            {{ form.header_image }}
+
+            {% if print_settings.header_image %}
+                <img
+                    src="{{ print_settings.header_image.url }}"
+                    class="preview-image"
+                    alt="Radiology Header"
+                >
+
+                <label class="remove-option">
+                    <input type="checkbox" name="remove_header" value="yes">
+                    Remove Header Image
+                </label>
+            {% endif %}
+
+            {% for error in form.header_image.errors %}
+                <p style="color:red;">{{ error }}</p>
+            {% endfor %}
+
+        </div>
+
+        <!-- Report Footer -->
+        <div class="image-section">
+
+            <h3>Report Footer</h3>
+            <p>Upload footer image for Radiology reports.</p>
+
+            {{ form.footer_image }}
+
+            {% if print_settings.footer_image %}
+                <img
+                    src="{{ print_settings.footer_image.url }}"
+                    class="preview-image"
+                    alt="Radiology Footer"
+                >
+
+                <label class="remove-option">
+                    <input type="checkbox" name="remove_footer" value="yes">
+                    Remove Footer Image
+                </label>
+            {% endif %}
+
+            {% for error in form.footer_image.errors %}
+                <p style="color:red;">{{ error }}</p>
+            {% endfor %}
+
+        </div>
+
+        <!-- Reporting Radiologist -->
+        <div class="image-section">
+
+            <h3>Reporting Radiologist</h3>
+
+            <label class="field-label">
+                Reporting Radiologist Name
+            </label>
+
+            {{ form.reporting_radiologist_name }}
+
+            {% for error in form.reporting_radiologist_name.errors %}
+                <p style="color:red;">{{ error }}</p>
+            {% endfor %}
+
+            <br><br>
+
+            <label class="field-label">
+                Reporting Radiologist Signature
+            </label>
+
+            {{ form.reporting_radiologist_signature }}
+
+            {% if print_settings.reporting_radiologist_signature %}
+                <img
+                    src="{{ print_settings.reporting_radiologist_signature.url }}"
+                    class="preview-image"
+                    alt="Reporting Radiologist Signature"
+                >
+
+                <label class="remove-option">
+                    <input
+                        type="checkbox"
+                        name="remove_radiologist_signature"
+                        value="yes"
+                    >
+                    Remove Radiologist Signature
+                </label>
+            {% endif %}
+
+            {% for error in form.reporting_radiologist_signature.errors %}
+                <p style="color:red;">{{ error }}</p>
+            {% endfor %}
+
+        </div>
+
+        <!-- Verified By -->
+        <div class="image-section">
+
+            <h3>Verified By</h3>
+
+            <label class="field-label">
+                Verified By Name
+            </label>
+
+            {{ form.verified_by_name }}
+
+            {% for error in form.verified_by_name.errors %}
+                <p style="color:red;">{{ error }}</p>
+            {% endfor %}
+
+            <br><br>
+
+            <label class="field-label">
+                Verified By Signature
+            </label>
+
+            {{ form.verified_by_signature }}
+
+            {% if print_settings.verified_by_signature %}
+                <img
+                    src="{{ print_settings.verified_by_signature.url }}"
+                    class="preview-image"
+                    alt="Verified By Signature"
+                >
+
+                <label class="remove-option">
+                    <input
+                        type="checkbox"
+                        name="remove_verified_signature"
+                        value="yes"
+                    >
+                    Remove Verified By Signature
+                </label>
+            {% endif %}
+
+            {% for error in form.verified_by_signature.errors %}
+                <p style="color:red;">{{ error }}</p>
+            {% endfor %}
+
+        </div>
+
+        <button type="submit" class="save-btn">
+            Save Radiology Settings
+        </button>
+
+        <a href="{% url 'hospital_dashboard' %}" class="back-btn">
+            Back to Dashboard
+        </a>
+
+    </form>
+
+</div>
+
+{% endblock %}

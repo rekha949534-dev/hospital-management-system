@@ -1,0 +1,458 @@
+
+{% extends "base.html" %}
+
+{% block title %}Radiology Report{% endblock %}
+
+{% block content %}
+
+<style>
+.report-paper {
+    width: 100%;
+    max-width: 850px;
+    min-height: 277mm;
+    margin: 20px auto;
+    padding: 25px 30px;
+    background: #fff;
+    color: #111;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 2px 12px rgba(0,0,0,.10);
+    font-family: Arial, sans-serif;
+}
+
+.report-head {
+    text-align: center;
+    border-bottom: 2px solid #123b70;
+    padding-bottom: 12px;
+}
+
+.report-header-image {
+    width: 100%;
+    max-height: 100px;
+    object-fit: contain;
+    margin-bottom: 8px;
+}
+
+.report-logo {
+    max-height: 75px;
+    max-width: 160px;
+    object-fit: contain;
+    margin-bottom: 5px;
+}
+
+.report-head h2 {
+    margin: 5px 0;
+    font-size: 22px;
+}
+
+.report-head p {
+    margin: 3px 0;
+    font-size: 12px;
+}
+
+.report-head h3 {
+    margin: 12px 0 0;
+    font-size: 18px;
+    letter-spacing: 1px;
+}
+
+.report-section {
+    margin-top: 17px;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.report-section h4 {
+    font-size: 14px;
+    border-bottom: 1px solid #ccc;
+    padding-bottom: 5px;
+    margin: 0 0 8px;
+}
+
+.patient-details {
+    margin-top: 15px;
+}
+
+.patient-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    font-size: 13px;
+}
+
+.patient-table td {
+    width: 50%;
+    padding: 7px 5px;
+    vertical-align: top;
+    text-align: left;
+    border: none;
+}
+
+.patient-table strong {
+    font-weight: 700;
+}
+
+.report-content {
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.report-content p {
+    margin: 4px 0;
+}
+
+.report-sign {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    width: 100%;
+    margin-top: auto;
+    padding-top: 30px;
+    page-break-inside: avoid;
+}
+
+.signature-box {
+    width: 45%;
+    text-align: left;
+}
+
+.signature-box.right {
+    text-align: right;
+}
+
+.signature-image {
+    display: block;
+    max-width: 150px;
+    max-height: 60px;
+    object-fit: contain;
+    margin-bottom: 4px;
+}
+
+.signature-box.right .signature-image {
+    margin-left: auto;
+}
+
+.signature-name {
+    font-weight: bold;
+    border-top: 1px solid #000;
+    display: inline-block;
+    min-width: 150px;
+    padding-top: 5px;
+    text-align: center;
+}
+
+.signature-date {
+    font-size: 11px;
+    margin-top: 4px;
+}
+
+.report-footer {
+    width: 100%;
+    margin-top: 8px;
+    flex-shrink: 0;
+}
+
+.report-footer-image {
+    display: block;
+    width: 100%;
+    height: 65px;
+    object-fit: contain;
+}
+
+.end-report {
+    text-align: center;
+    font-size: 11px;
+    margin-top: 12px;
+}
+
+.print-btn {
+    background: #123b70;
+    color: #fff;
+    padding: 10px 18px;
+    border: 0;
+    border-radius: 5px;
+    cursor: pointer;
+    margin-right: 10px;
+}
+
+.back-link {
+    color: #123b70;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+@media print {
+    @page {
+        size: A4;
+        margin: 10mm;
+    }
+
+    body {
+        background: #fff !important;
+    }
+
+    header,
+    footer,
+    nav,
+    .no-print {
+        display: none !important;
+    }
+
+    main {
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+
+    .report-paper {
+        width: 100%;
+        max-width: none;
+        min-height: 277mm;
+        margin: 0;
+        padding: 0;
+        box-shadow: none;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .patient-table {
+        font-size: 12px;
+    }
+
+    .patient-table td {
+        padding: 6px 4px;
+    }
+
+    .report-section {
+        font-size: 12px;
+    }
+
+    .report-sign {
+        margin-top: auto;
+        padding-top: 25px;
+        break-inside: avoid;
+    }
+
+    .report-footer {
+        margin-top: 5px;
+        break-inside: avoid;
+    }
+
+    .report-footer-image {
+        height: 60px;
+    }
+}
+</style>
+
+
+<!-- Print Buttons -->
+<div class="no-print" style="text-align:center; margin:15px;">
+    <button class="print-btn" onclick="window.print()">
+        Print Report
+    </button>
+
+    <a href="{% url 'radiology:booking_detail' booking.pk %}"
+       class="back-link">
+        Back to Booking
+    </a>
+</div>
+
+
+<div class="report-paper">
+
+    <!-- REPORT HEADER -->
+    <div class="report-head">
+
+        {% if radiology_settings and radiology_settings.header_image %}
+            <img
+                src="{{ radiology_settings.header_image.url }}"
+                class="report-header-image"
+                alt="Report Header"
+            >
+        {% elif profile and profile.logo %}
+            <img
+                src="{{ profile.logo.url }}"
+                class="report-logo"
+                alt="Hospital Logo"
+            >
+        {% endif %}
+
+   
+        <p>{{ profile.address|default:"" }}</p>
+
+        <p>
+            {{ profile.phone|default:"" }}
+            {% if profile.email %}
+                | {{ profile.email }}
+            {% endif %}
+        </p>
+
+     
+
+    </div>
+
+
+    <!-- PATIENT DETAILS -->
+    <div class="patient-details">
+
+        <table class="patient-table">
+
+            <tr>
+                <td>
+                    <strong>Patient ID:</strong>
+                    {{ booking.patient.patient_code|default:"-" }}
+                </td>
+
+                <td>
+                    <strong>Patient Name:</strong>
+                    {{ booking.patient.patient_name }}
+                </td>
+            </tr>
+
+            <tr>
+                <td>
+                    <strong>Age / Gender:</strong>
+                    {{ booking.patient.age|default:"-" }} /
+                    {{ booking.patient.get_gender_display|default:booking.patient.gender }}
+                </td>
+
+                <td>
+                    <strong>Guardian Name:</strong>
+
+                    {% if booking.patient.guardian_name %}
+                        {{ booking.patient.guardian_relation }}
+                        - {{ booking.patient.guardian_name }}
+                    {% else %}
+                        -
+                    {% endif %}
+                </td>
+            </tr>
+
+            <tr>
+                <td>
+                    <strong>Study:</strong>
+
+                    {% if report.booking_test_id %}
+                        {{ report.booking_test.test.test_name }}
+                    {% else %}
+                        {{ booking.test.test_name }}
+                    {% endif %}
+                </td>
+
+                <td>
+                    <strong>Study Date:</strong>
+                    {{ booking.booking_date|date:"d-m-Y" }}
+                </td>
+            </tr>
+
+            <tr>
+                <td colspan="2">
+                    <strong>Referring Doctor:</strong>
+                    {{ booking.referring_doctor|default:"-" }}
+                </td>
+            </tr>
+
+        </table>
+
+    </div>
+
+<div class="report-head">   <h3>RADIOLOGY REPORT</h3></div>
+    <!-- REPORT CONTENT -->
+    <div class="report-content">
+
+        <div class="report-section">
+            <h4>Clinical Details</h4>
+            {{ report.clinical_details|linebreaks }}
+        </div>
+
+        <div class="report-section">
+            <h4>Technique</h4>
+            {{ report.technique|linebreaks }}
+        </div>
+
+        <div class="report-section">
+            <h4>Findings</h4>
+            {{ report.findings|linebreaks }}
+        </div>
+
+        <div class="report-section">
+            <h4>Impression / Conclusion</h4>
+            {{ report.impression|linebreaks }}
+        </div>
+
+        <div class="report-section">
+            <h4>Recommendation</h4>
+            {{ report.recommendation|linebreaks }}
+        </div>
+
+    </div>
+
+<div class="end-report">
+        *** End of Report ***
+    </div>
+    <!-- SIGNATURES -->
+    <div class="report-sign">
+
+        <!-- LEFT SIGNATURE -->
+        <div class="signature-box">
+
+            {% if radiology_settings and radiology_settings.reporting_radiologist_signature %}
+                <img
+                    src="{{ radiology_settings.reporting_radiologist_signature.url }}"
+                    class="signature-image"
+                    alt="Reporting Radiologist Signature"
+                >
+            {% endif %}
+
+            <div class="signature-name">
+                Radiology
+            </div>
+
+        </div>
+
+
+        <!-- RIGHT SIGNATURE -->
+        <div class="signature-box right">
+
+            {% if radiology_settings and radiology_settings.verified_by_signature %}
+                <img
+                    src="{{ radiology_settings.verified_by_signature.url }}"
+                    class="signature-image"
+                    alt="Verified By Signature"
+                >
+            {% endif %}
+
+            <div class="signature-name">
+                Verify By
+            </div>
+
+            {% if report.verified_at %}
+                <div class="signature-date">
+                    {{ report.verified_at|date:"d-m-Y H:i" }}
+                </div>
+            {% endif %}
+
+        </div>
+
+    </div>
+
+
+    <!-- FOOTER IMAGE -->
+    {% if radiology_settings and radiology_settings.footer_image %}
+        <div class="report-footer">
+
+            <img
+                src="{{ radiology_settings.footer_image.url }}"
+                class="report-footer-image"
+                alt="Report Footer"
+            >
+
+        </div>
+    {% endif %}
+
+
+    
+
+</div>
+
+{% endblock %}

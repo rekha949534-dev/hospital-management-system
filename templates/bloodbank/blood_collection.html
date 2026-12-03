@@ -1,0 +1,253 @@
+
+{% extends "base.html" %}
+{% block title %}Blood Collection Entry{% endblock %}
+
+{% block content %}
+
+<style>
+.collection-page {
+    background: #f4f6fa;
+    min-height: 85vh;
+    padding: 25px 15px;
+}
+.collection-box {
+    max-width: 1000px;
+    margin: auto;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    box-shadow: 0 4px 18px rgba(0,0,0,.06);
+    overflow: hidden;
+}
+.collection-header {
+    background: linear-gradient(110deg,#991b1b,#dc2626);
+    color: white;
+    padding: 22px 28px;
+}
+.collection-header h3 {
+    font-size: 22px;
+    font-weight: 750;
+    margin: 0 0 5px;
+}
+.collection-header p {
+    margin: 0;
+    font-size: 13px;
+    color: #ffe4e4;
+}
+.collection-body {
+    padding: 28px;
+}
+.section-title {
+    font-size: 15px;
+    font-weight: 750;
+    color: #991b1b;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 10px;
+    margin-bottom: 20px;
+}
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 5px 22px;
+}
+.collection-body label {
+    display: block;
+    font-weight: 650;
+    color: #374151;
+    font-size: 13px;
+    margin-bottom: 6px;
+}
+.collection-body input,
+.collection-body select,
+.collection-body textarea {
+    width: 100%;
+    border: 1px solid #d1d5db;
+    border-radius: 7px;
+    padding: 10px 12px;
+    font-size: 13px;
+    background: #fff;
+    margin-bottom: 17px;
+    outline: none;
+}
+.collection-body input:focus,
+.collection-body select:focus,
+.collection-body textarea:focus {
+    border-color: #dc2626;
+    box-shadow: 0 0 0 3px rgba(220,38,38,.10);
+}
+.collection-body textarea {
+    min-height: 85px;
+}
+.collection-body .helptext {
+    display: block;
+    font-size: 11px;
+    color: #777;
+    margin-top: -12px;
+    margin-bottom: 12px;
+}
+.collection-body ul.errorlist {
+    color: #dc2626;
+    font-size: 12px;
+    padding-left: 18px;
+}
+.collection-alert {
+    background: #fff7ed;
+    border: 1px solid #fed7aa;
+    border-radius: 8px;
+    padding: 13px 15px;
+    color: #92400e;
+    font-size: 12px;
+    margin-top: 8px;
+}
+.collection-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    border-top: 1px solid #eee;
+    margin-top: 22px;
+    padding-top: 20px;
+}
+.btn-save {
+    background: #b91c1c;
+    color: white;
+    border: 0;
+    padding: 10px 22px;
+    border-radius: 7px;
+    font-weight: 650;
+    font-size: 13px;
+}
+.btn-save:hover {
+    background: #7f1d1d;
+    color: white;
+}
+.btn-back {
+    background: #f3f4f6;
+    color: #374151;
+    border: 1px solid #d1d5db;
+    padding: 10px 20px;
+    border-radius: 7px;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 650;
+}
+.btn-back:hover {
+    background: #e5e7eb;
+    color: #111827;
+    text-decoration: none;
+}
+@media(max-width:650px) {
+    .form-grid { grid-template-columns: 1fr; }
+    .collection-body { padding: 18px; }
+    .collection-header { padding: 20px; }
+}
+</style>
+
+<div class="collection-page">
+
+    <div class="collection-box">
+
+        <div class="collection-header">
+            <h3>🩸 Blood Collection Entry</h3>
+            <p>Register and maintain new blood collection records</p>
+        </div>
+
+        <div class="collection-body">
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <form method="post">
+                {% csrf_token %}
+
+                {{ form.non_field_errors }}
+
+                <div class="section-title">
+                    <i class="fas fa-vial"></i>
+                    Collection Information
+                </div>
+
+                <div class="form-grid">
+
+                    <div>
+                        <label>{{ form.donor.label }}</label>
+                        {{ form.donor }}
+                        {{ form.donor.errors }}
+                    </div>
+
+                    <div>
+                        <label>{{ form.bag_no.label }}</label>
+                        {{ form.bag_no }}
+                        {{ form.bag_no.errors }}
+                    </div>
+
+                    <div>
+                        <label>{{ form.component.label }}</label>
+                        {{ form.component }}
+                        {{ form.component.errors }}
+                    </div>
+
+                    <div>
+                        <label>{{ form.volume_ml.label }}</label>
+                        {{ form.volume_ml }}
+                        {{ form.volume_ml.errors }}
+                    </div>
+
+                    <div>
+                        <label>{{ form.collection_date.label }}</label>
+                        {{ form.collection_date }}
+                        {{ form.collection_date.errors }}
+                    </div>
+
+                    <div>
+                        <label>{{ form.expiry_date.label }}</label>
+                        {{ form.expiry_date }}
+                        {{ form.expiry_date.errors }}
+                    </div>
+
+                </div>
+
+                <div class="section-title mt-2">
+                    <i class="fas fa-comment-medical"></i>
+                    Additional Information
+                </div>
+
+                <label>{{ form.remarks.label }}</label>
+                {{ form.remarks }}
+                {{ form.remarks.errors }}
+
+                <div class="collection-alert">
+                    <strong>⚠ Important:</strong>
+                    Newly collected blood units remain in Quarantine.
+                    Screening and authorized approval are required before
+                    a unit can become available for issue.
+                </div>
+
+                <div class="collection-actions">
+
+                    <a href="{% url 'bloodbank:dashboard' %}" class="btn-back">
+                        <i class="fas fa-arrow-left"></i>
+                        Back
+                    </a>
+
+                    <button type="submit" class="btn-save">
+                        <i class="fas fa-save"></i>
+                        Save Collection
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

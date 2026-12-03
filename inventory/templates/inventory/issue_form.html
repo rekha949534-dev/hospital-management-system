@@ -1,0 +1,318 @@
+
+{% extends "inventory/base.html" %}
+
+{% block inventory_content %}
+
+<style>
+.issue-page {
+    max-width: 1150px;
+    margin: 25px auto;
+    padding: 20px;
+    color: #26364a;
+}
+
+/* HEADER */
+.issue-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    background: linear-gradient(120deg, #123f75, #2478bd, #3195d2);
+    color: white;
+    padding: 28px 30px;
+    border-radius: 16px;
+    margin-bottom: 25px;
+    box-shadow: 0 5px 16px rgba(20,65,110,.16);
+}
+
+.issue-header h2 {
+    margin: 0 0 8px;
+    font-size: 25px;
+    font-weight: 800;
+}
+
+.issue-header p {
+    margin: 0;
+    color: #e1efff;
+    font-size: 14px;
+}
+
+.issue-back {
+    display: inline-block;
+    background: white;
+    color: #15518b;
+    padding: 11px 17px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.issue-back:hover {
+    background: #eaf2fb;
+}
+
+/* FORM CARDS */
+.issue-card {
+    background: white;
+    border: 1px solid #e1e9f2;
+    border-radius: 15px;
+    padding: 25px;
+    margin-bottom: 22px;
+    box-shadow: 0 5px 20px rgba(30,60,90,.06);
+}
+
+.issue-card h3 {
+    margin: 0 0 22px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid #e8eef5;
+    color: #174b7e;
+    font-size: 19px;
+}
+
+.issue-page label {
+    display: block;
+    font-weight: 600;
+    color: #344b63;
+    margin-bottom: 8px;
+    font-size: 14px;
+}
+
+.issue-page input,
+.issue-page select,
+.issue-page textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 11px 12px;
+    border: 1px solid #cbd8e6;
+    border-radius: 8px;
+    background: #fbfdff;
+    color: #26364a;
+    font-size: 14px;
+    outline: none;
+    transition: .2s;
+}
+
+.issue-page input:focus,
+.issue-page select:focus,
+.issue-page textarea:focus {
+    border-color: #2682c9;
+    box-shadow: 0 0 0 3px rgba(38,130,201,.12);
+    background: white;
+}
+
+.issue-page textarea {
+    min-height: 85px;
+    resize: vertical;
+}
+
+.issue-page p {
+    margin: 0 0 17px;
+}
+
+.issue-page .errorlist {
+    color: #c62828;
+    font-size: 13px;
+    margin: 5px 0;
+    padding-left: 18px;
+}
+
+.issue-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 20px;
+}
+
+/* LINE ITEMS */
+.issue-lines {
+    overflow-x: auto;
+}
+
+.issue-lines table {
+    width: 100%;
+    min-width: 600px;
+    border-collapse: collapse;
+}
+
+.issue-lines th {
+    background: #edf4fb;
+    color: #174b7e;
+    text-align: left;
+    padding: 14px 12px;
+    font-size: 13px;
+    border-bottom: 1px solid #dce7f2;
+}
+
+.issue-lines td {
+    padding: 13px 10px;
+    border-bottom: 1px solid #e8eef5;
+    vertical-align: middle;
+}
+
+.issue-lines td input,
+.issue-lines td select {
+    min-width: 120px;
+}
+
+.issue-lines td:first-child select {
+    min-width: 190px;
+}
+
+.issue-lines input[type="checkbox"] {
+    width: auto;
+    min-width: auto;
+    transform: scale(1.15);
+}
+
+.issue-delete {
+    text-align: center;
+}
+
+/* ACTIONS */
+.issue-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 22px;
+    padding-top: 20px;
+    border-top: 1px solid #e8eef5;
+}
+
+.issue-save {
+    border: none;
+    background: linear-gradient(135deg,#1766a8,#2589cf);
+    color: white;
+    padding: 12px 28px;
+    border-radius: 9px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.issue-save:hover {
+    background: #124f87;
+    transform: translateY(-1px);
+}
+
+.issue-cancel {
+    display: inline-block;
+    text-decoration: none;
+    background: #edf2f7;
+    color: #40566d;
+    padding: 12px 24px;
+    border-radius: 9px;
+    font-weight: 600;
+}
+
+@media(max-width:700px) {
+    .issue-page {
+        padding: 12px;
+    }
+
+    .issue-header {
+        padding: 22px;
+    }
+
+    .issue-header h2 {
+        font-size: 22px;
+    }
+
+    .issue-card {
+        padding: 17px;
+    }
+
+    .issue-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+<div class="issue-page">
+
+    <!-- HEADER -->
+    <div class="issue-header">
+        <div>
+            <h2>↗️ Department Stock Issue</h2>
+            <p>Issue inventory items to hospital departments and maintain stock records.</p>
+        </div>
+
+        <a href="/hospital/inventory/" class="issue-back">
+            ← Back
+        </a>
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+
+        <!-- DEPARTMENT DETAILS -->
+        <div class="issue-card">
+            <h3>🏥 Department Issue Details</h3>
+
+            <div class="issue-grid">
+                {% for field in form %}
+                    <div>
+                        {{ field.label_tag }}
+                        {{ field }}
+                        {% if field.help_text %}
+                            <small>{{ field.help_text }}</small>
+                        {% endif %}
+                        {{ field.errors }}
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- LINE ITEMS -->
+        <div class="issue-card">
+            <h3>📦 Issue Line Items</h3>
+
+            {{ formset.management_form }}
+
+            <div class="issue-lines">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Item</th>
+                            <th>Quantity</th>
+                            <th>Delete</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for line_form in formset %}
+                        <tr>
+                            {% for hidden in line_form.hidden_fields %}
+                                {{ hidden }}
+                            {% endfor %}
+
+                            {% for field in line_form.visible_fields %}
+                                <td class="{% if field.name == 'DELETE' %}issue-delete{% endif %}">
+                                    {{ field }}
+                                    {{ field.errors }}
+                                </td>
+                            {% endfor %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="issue-actions">
+                <button type="submit" class="issue-save">
+                    ✓ Save Department Issue
+                </button>
+
+                <a href="/hospital/inventory/" class="issue-cancel">
+                    Cancel
+                </a>
+            </div>
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

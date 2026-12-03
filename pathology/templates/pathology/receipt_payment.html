@@ -1,0 +1,520 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+.payment-page {
+    background: #f3f6fb;
+    min-height: 100vh;
+    padding: 24px;
+    font-family: Arial, sans-serif;
+    color: #26364a;
+}
+
+.payment-header {
+    background: linear-gradient(120deg, #123b70, #1976b9);
+    color: white;
+    padding: 25px 28px;
+    border-radius: 13px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 22px;
+    box-shadow: 0 5px 18px rgba(20,65,110,.14);
+}
+
+.payment-header h2 {
+    font-size: 24px;
+    margin: 0 0 7px;
+}
+
+.payment-header p {
+    color: #dcecff;
+    font-size: 13px;
+    margin: 0;
+}
+
+.back-btn {
+    background: white;
+    color: #174d82;
+    text-decoration: none;
+    padding: 11px 17px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.back-btn:hover {
+    background: #eaf3ff;
+    color: #123b70;
+}
+
+.payment-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    align-items: start;
+}
+
+.panel {
+    background: white;
+    padding: 23px;
+    border-radius: 12px;
+    border: 1px solid #e6ebf2;
+    box-shadow: 0 3px 13px rgba(0,0,0,.04);
+    margin-bottom: 20px;
+}
+
+.panel-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: #253b55;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #edf1f5;
+    margin-bottom: 18px;
+}
+
+.patient-name {
+    font-size: 20px;
+    font-weight: 700;
+    color: #174d82;
+    margin-bottom: 5px;
+}
+
+.patient-id {
+    color: #8290a1;
+    font-size: 12px;
+    margin-bottom: 18px;
+}
+
+.details-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 13px;
+}
+
+.detail-box {
+    background: #f7f9fc;
+    padding: 13px;
+    border-radius: 8px;
+    border: 1px solid #edf1f5;
+}
+
+.detail-label {
+    color: #77869a;
+    font-size: 11px;
+    font-weight: 700;
+    margin-bottom: 7px;
+}
+
+.detail-value {
+    color: #26384c;
+    font-size: 15px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.due-highlight {
+    background: #fff6e7;
+    border: 1px solid #f7dfb1;
+    border-radius: 10px;
+    padding: 17px;
+    margin-top: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.due-highlight span {
+    color: #96610d;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.due-highlight strong {
+    font-size: 23px;
+    color: #c47b0b;
+}
+
+.payment-form .field {
+    margin-bottom: 17px;
+}
+
+.payment-form label {
+    display: block;
+    color: #465970;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 7px;
+}
+
+.payment-form input,
+.payment-form select,
+.payment-form textarea {
+    width: 100%;
+    border: 1px solid #dce3ec;
+    border-radius: 7px;
+    padding: 11px 12px;
+    font-size: 13px;
+    color: #26384c;
+    background: white;
+    outline: none;
+    box-sizing: border-box;
+}
+
+.payment-form input:focus,
+.payment-form select:focus,
+.payment-form textarea:focus {
+    border-color: #2581bd;
+    box-shadow: 0 0 0 3px rgba(37,129,189,.10);
+}
+
+.payment-form textarea {
+    min-height: 85px;
+    resize: vertical;
+}
+
+.field-error {
+    color: #c03939;
+    font-size: 12px;
+    margin-top: 5px;
+}
+
+.form-error {
+    background: #fff0f0;
+    border: 1px solid #f4cccc;
+    color: #b42323;
+    padding: 11px;
+    border-radius: 7px;
+    font-size: 12px;
+    margin-bottom: 15px;
+}
+
+.save-payment-btn {
+    width: 100%;
+    border: none;
+    background: linear-gradient(120deg, #147a57, #19a16e);
+    color: white;
+    padding: 13px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 5px;
+}
+
+.save-payment-btn:hover {
+    background: #116d4d;
+}
+
+.history-panel {
+    margin-top: 2px;
+}
+
+.table-responsive {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.payment-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 650px;
+}
+
+.payment-table th {
+    background: #f1f5fa;
+    color: #586a7f;
+    font-size: 11px;
+    text-transform: uppercase;
+    padding: 14px 12px;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.payment-table td {
+    padding: 14px 12px;
+    font-size: 12px;
+    border-bottom: 1px solid #edf1f5;
+    color: #465970;
+}
+
+.payment-table tbody tr:hover {
+    background: #f8fbff;
+}
+
+.payment-amount {
+    color: #159568 !important;
+    font-weight: 700;
+}
+
+.method-badge {
+    display: inline-block;
+    background: #eaf3ff;
+    color: #1769aa;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.empty-history {
+    text-align: center;
+    padding: 25px;
+    color: #8290a1;
+    font-size: 13px;
+}
+
+@media(max-width: 850px) {
+    .payment-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media(max-width: 600px) {
+    .payment-page {
+        padding: 12px;
+    }
+
+    .payment-header {
+        padding: 20px;
+    }
+
+    .payment-header h2 {
+        font-size: 20px;
+    }
+
+    .panel {
+        padding: 16px;
+    }
+
+    .details-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .due-highlight strong {
+        font-size: 20px;
+    }
+}
+</style>
+
+<div class="payment-page">
+
+    <!-- HEADER -->
+    <div class="payment-header">
+        <div>
+            <h2>Receipt Due Payment</h2>
+            <p>Collect pending patient payments and view payment history</p>
+        </div>
+
+        <a href="{% url 'pathology_receipt_list' %}" class="back-btn">
+            ← Back to Receipt List
+        </a>
+    </div>
+
+    <div class="payment-grid">
+
+        <!-- PATIENT AND RECEIPT DETAILS -->
+        <div class="panel">
+
+            <div class="panel-title">Patient & Receipt Details</div>
+
+            <div class="patient-name">
+                {{ patient.patient_name }}
+            </div>
+
+            <div class="patient-id">
+                Patient ID: {{ patient.patient_code }}
+            </div>
+
+            <div class="details-grid">
+
+                <div class="detail-box">
+                    <div class="detail-label">RECEIPT NO.</div>
+                    <div class="detail-value">{{ receipt.receipt_no }}</div>
+                </div>
+
+                <div class="detail-box">
+                    <div class="detail-label">RECEIPT DATE</div>
+                    <div class="detail-value">
+                        {{ receipt.receipt_date|date:"d-m-Y" }}
+                    </div>
+                </div>
+
+                <div class="detail-box">
+                    <div class="detail-label">TOTAL AMOUNT</div>
+                    <div class="detail-value">
+                        ₹{{ receipt.total_amount|floatformat:2 }}
+                    </div>
+                </div>
+
+                <div class="detail-box">
+                    <div class="detail-label">DISCOUNT</div>
+                    <div class="detail-value">
+                        ₹{{ receipt.discount|floatformat:2 }}
+                    </div>
+                </div>
+
+                <div class="detail-box">
+                    <div class="detail-label">NET AMOUNT</div>
+                    <div class="detail-value">
+                        ₹{{ net_amount|floatformat:2 }}
+                    </div>
+                </div>
+
+                <div class="detail-box">
+                    <div class="detail-label">PAID AMOUNT</div>
+                    <div class="detail-value" style="color:#159568;">
+                        ₹{{ receipt.paid_amount|floatformat:2 }}
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="due-highlight">
+                <span>REMAINING DUE</span>
+                <strong>₹{{ due_amount|floatformat:2 }}</strong>
+            </div>
+
+        </div>
+
+        <!-- COLLECT PAYMENT FORM -->
+        <div class="panel">
+
+            <div class="panel-title">Collect Payment</div>
+
+            <form method="POST" class="payment-form">
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="form-error">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                <div class="field">
+                    <label for="{{ form.amount.id_for_label }}">Payment Amount (₹)</label>
+                    {{ form.amount }}
+
+                    {% for error in form.amount.errors %}
+                        <div class="field-error">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="field">
+                    <label for="{{ form.payment_method.id_for_label }}">Payment Method</label>
+                    {{ form.payment_method }}
+
+                    {% for error in form.payment_method.errors %}
+                        <div class="field-error">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="field">
+                    <label for="{{ form.transaction_id.id_for_label }}">Transaction ID</label>
+                    {{ form.transaction_id }}
+
+                    {% for error in form.transaction_id.errors %}
+                        <div class="field-error">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="field">
+                    <label for="{{ form.remarks.id_for_label }}">Remarks</label>
+                    {{ form.remarks }}
+
+                    {% for error in form.remarks.errors %}
+                        <div class="field-error">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                {% if due_amount > 0 %}
+                    <button type="submit" class="save-payment-btn">
+                        ✓ Save Payment
+                    </button>
+                {% else %}
+                    <div class="empty-history">
+                        This receipt is fully paid. No pending amount.
+                    </div>
+                {% endif %}
+
+            </form>
+
+        </div>
+
+    </div>
+
+    <!-- PAYMENT HISTORY -->
+    <div class="panel history-panel">
+
+        <div class="panel-title">Payment History</div>
+
+        <div class="table-responsive">
+
+            <table class="payment-table">
+
+                <thead>
+                    <tr>
+                        <th>Date & Time</th>
+                        <th>Amount</th>
+                        <th>Payment Method</th>
+                        <th>Transaction ID</th>
+                        <th>Remarks</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for payment in payments %}
+
+                    <tr>
+                        <td>
+                            {{ payment.payment_date|date:"d-m-Y H:i" }}
+                        </td>
+
+                        <td class="payment-amount">
+                            ₹{{ payment.amount|floatformat:2 }}
+                        </td>
+
+                        <td>
+                            <span class="method-badge">
+                                {{ payment.payment_method }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {{ payment.transaction_id|default:"-" }}
+                        </td>
+
+                        <td>
+                            {{ payment.remarks|default:"-" }}
+                        </td>
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="5">
+                            <div class="empty-history">
+                                No payment history available.
+                            </div>
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

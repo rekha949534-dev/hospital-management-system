@@ -1,0 +1,53 @@
+
+<style>
+.billing-back-wrapper {
+    margin: 0 0 18px 0;
+}
+
+.billing-back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 10px 20px;
+    background: #ffffff;
+    color: #174ea6;
+    border: 1px solid #cbdaf0;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+    transition: all 0.2s ease;
+}
+
+.billing-back-btn:hover {
+    background: #174ea6;
+    color: #ffffff;
+    border-color: #174ea6;
+    transform: translateY(-1px);
+}
+
+.billing-back-btn span {
+    font-size: 18px;
+    line-height: 1;
+}
+</style>
+
+<div class="billing-back-wrapper">
+    <a
+        href="{{ fallback_url|default:'/hospital/billing/' }}"
+        class="billing-back-btn"
+        onclick="
+            if (
+                document.referrer &&
+                new URL(document.referrer).origin === window.location.origin
+            ) {
+                event.preventDefault();
+                window.history.back();
+            }
+        "
+    >
+        <span>←</span> Back
+    </a>
+</div>

@@ -1,0 +1,107 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Manage License</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #f4f6f9;
+            padding: 30px;
+        }
+        .container {
+            max-width: 600px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+        }
+        button {
+            padding: 11px 18px;
+            margin: 6px 4px;
+            border: 0;
+            border-radius: 5px;
+            color: white;
+            cursor: pointer;
+        }
+        .activate { background: #198754; }
+        .suspend { background: #dc3545; }
+        .renew { background: #0d6efd; }
+        a { text-decoration: none; }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <h2>Manage Customer License</h2>
+
+    <p><strong>Customer:</strong> {{ customer.customer_name }}</p>
+    <p><strong>Product:</strong> {{ customer.get_product_display }}</p>
+    <p><strong>License Type:</strong> {{ customer.get_license_type_display }}</p>
+    <p><strong>Status:</strong> {{ customer.get_license_status_display }}</p>
+    <p><strong>Start Date:</strong> {{ customer.license_start_date|default:"Not Set" }}</p>
+    <p><strong>Expiry Date:</strong> {{ customer.license_expiry_date|default:"Lifetime" }}</p>
+
+    <hr>
+
+  
+<form method="post">
+    {% csrf_token %}
+
+    <h3>Renew License</h3>
+
+    <label><strong>Select Renewal Plan:</strong></label>
+
+    <select name="renewal_plan" required
+            style="width:100%;padding:12px;margin:10px 0;">
+        <option value="">-- Select Plan --</option>
+        <option value="15">15 Days</option>
+        <option value="30">30 Days</option>
+        <option value="90">90 Days</option>
+        <option value="6months">6 Months</option>
+        <option value="1year">1 Year</option>
+        <option value="2years">2 Years</option>
+        <option value="lifetime">Lifetime</option>
+    </select>
+
+    <label><strong>License Amount:</strong></label>
+
+    <input type="number"
+           name="license_amount"
+           min="0"
+           step="0.01"
+           value="{{ customer.license_amount }}"
+           required
+           style="width:100%;padding:12px;margin:10px 0;">
+
+    <button class="renew" type="submit"
+            name="action" value="renew">
+        Renew License
+    </button>
+</form>
+
+<hr>
+
+<form method="post">
+    {% csrf_token %}
+
+    <button class="activate" type="submit"
+            name="action" value="activate">
+        Activate License
+    </button>
+
+    <button class="suspend" type="submit"
+            name="action" value="suspend">
+        Suspend License
+    </button>
+</form>
+
+
+    <p style="margin-top:25px;">
+        <a href="{% url 'customer_list' %}">Back to Customer List</a>
+    </p>
+
+</div>
+</body>
+</html>

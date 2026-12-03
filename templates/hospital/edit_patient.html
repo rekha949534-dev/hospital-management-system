@@ -1,0 +1,244 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+.edit-card {
+    background: white;
+    padding: 18px;
+    border-radius: 9px;
+    box-shadow: 0 3px 12px rgba(15,23,42,.08);
+}
+.edit-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 12px;
+    margin-bottom: 16px;
+}
+.edit-header h2 {
+    font-size: 19px;
+    margin: 0;
+}
+.edit-header p {
+    font-size: 12px;
+    color: #64748b;
+    margin: 3px 0 0;
+}
+.edit-section {
+    color: #2563eb;
+    font-size: 15px;
+    font-weight: 700;
+    border-bottom: 1px solid #dbe3ef;
+    padding-bottom: 7px;
+    margin: 15px 0 12px;
+}
+.edit-grid {
+    display: grid;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: 13px;
+}
+.edit-field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 5px;
+}
+.edit-field input,
+.edit-field select,
+.edit-field textarea {
+    width: 100%;
+    box-sizing: border-box;
+    height: 38px;
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+    padding: 7px 9px;
+    font-size: 13px;
+}
+.edit-field textarea {
+    height: 58px;
+}
+.edit-name {
+    display: grid;
+    grid-template-columns: 85px 1fr;
+    gap: 6px;
+}
+.edit-buttons {
+    display: flex;
+    gap: 9px;
+    border-top: 1px solid #e2e8f0;
+    padding-top: 13px;
+    margin-top: 18px;
+}
+.edit-buttons button,
+.edit-buttons a {
+    border: 0;
+    padding: 9px 16px;
+    border-radius: 5px;
+    color: white;
+    text-decoration: none;
+    font-size: 13px;
+    cursor: pointer;
+}
+.update-btn { background: #2563eb; }
+.cancel-btn { background: #64748b; }
+.edit-errors {
+    color: #dc2626;
+    font-size: 11px;
+}
+.edit-status {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-top: 8px;
+}
+.edit-status input { width: auto; height: auto; }
+@media(max-width:700px) {
+    .edit-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:500px) {
+    .edit-grid { grid-template-columns: 1fr; }
+}
+</style>
+
+<div class="edit-card">
+    <div class="edit-header">
+        <div>
+            <h2>Edit Patient</h2>
+            <p>Update patient information</p>
+        </div>
+        <a href="{% url 'patient_list' %}" class="cancel-btn"
+           style="background:#475569;color:white;padding:8px 12px;text-decoration:none;border-radius:5px;font-size:12px;">
+            ← Back
+        </a>
+    </div>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="edit-errors">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        <div class="edit-section">Personal Information</div>
+
+        <div class="edit-grid">
+            <div class="edit-field">
+                <label>Patient Name *</label>
+                <div class="edit-name">
+                    {{ form.title }}
+                    {{ form.patient_name }}
+                </div>
+                <div class="edit-errors">
+                    {{ form.title.errors }} {{ form.patient_name.errors }}
+                </div>
+            </div>
+
+            <div class="edit-field">
+                <label>Date of Birth</label>
+                {{ form.date_of_birth }}
+                <div class="edit-errors">{{ form.date_of_birth.errors }}</div>
+            </div>
+
+            <div class="edit-field">
+                <label>Age</label>
+                {{ form.age }}
+                <div class="edit-errors">{{ form.age.errors }}</div>
+            </div>
+
+            <div class="edit-field">
+                <label>Gender *</label>
+                {{ form.gender }}
+                <div class="edit-errors">{{ form.gender.errors }}</div>
+            </div>
+
+            <div class="edit-field">
+                <label>Referred By Doctor</label>
+                {{ form.referred_doctor }}
+                <div class="edit-errors">{{ form.referred_doctor.errors }}</div>
+            </div>
+
+            <div class="edit-field">
+                <label>Blood Group</label>
+                {{ form.blood_group }}
+                <div class="edit-errors">{{ form.blood_group.errors }}</div>
+            </div>
+        </div>
+
+        <div class="edit-section">Contact Information</div>
+
+        <div class="edit-grid">
+            <div class="edit-field">
+                <label>Phone Number *</label>
+                {{ form.phone }}
+                <div class="edit-errors">{{ form.phone.errors }}</div>
+            </div>
+
+            <div class="edit-field">
+                <label>Email Address</label>
+                {{ form.email }}
+                <div class="edit-errors">{{ form.email.errors }}</div>
+            </div>
+
+            <div class="edit-field">
+                <label>Emergency Contact</label>
+                {{ form.emergency_contact }}
+                <div class="edit-errors">{{ form.emergency_contact.errors }}</div>
+            </div>
+
+            <div class="edit-field" style="grid-column:1/-1;">
+                <label>Address</label>
+                {{ form.address }}
+                <div class="edit-errors">{{ form.address.errors }}</div>
+            </div>
+        </div>
+
+        <div class="edit-section">Medical Information</div>
+
+        <div class="edit-grid">
+            <div class="edit-field">
+                <label>Known Allergies</label>
+                {{ form.allergies }}
+                <div class="edit-errors">{{ form.allergies.errors }}</div>
+            </div>
+
+            <div class="edit-field">
+                <label>Medical History</label>
+                {{ form.medical_history }}
+                <div class="edit-errors">{{ form.medical_history.errors }}</div>
+            </div>
+
+            <div class="edit-field">
+                <label>Patient Status</label>
+                <div class="edit-status">
+                    {{ form.is_active }}
+                    <span>Active</span>
+                </div>
+            </div>
+        </div>
+        
+<div class="edit-section">Security Verification</div>
+
+<div class="edit-field" style="max-width:350px;">
+    <label for="admin_password">
+        Hospital Admin Password *
+    </label>
+
+    <input
+        type="password"
+        id="admin_password"
+        name="admin_password"
+        placeholder="Enter your login password"
+        autocomplete="current-password"
+        required
+    >
+</div>
+
+        <div class="edit-buttons">
+            <button type="submit" class="update-btn">Update Patient</button>
+            <a href="{% url 'patient_list' %}" class="cancel-btn">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

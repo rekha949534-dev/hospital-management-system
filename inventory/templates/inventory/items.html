@@ -1,0 +1,415 @@
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Item Master | Hospital Management System{% endblock %}
+
+{% block content %}
+
+<style>
+.item-page {
+    background: #f3f7fc;
+    min-height: 90vh;
+    padding: 25px;
+    color: #24364b;
+}
+.item-container { max-width: 1350px; margin: auto; }
+
+.item-header {
+    background: linear-gradient(120deg, #123b70, #1674bd);
+    color: white;
+    padding: 25px 30px;
+    border-radius: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    box-shadow: 0 5px 18px rgba(20,65,110,.15);
+}
+.item-header h2 { margin: 0; font-size: 25px; }
+.item-header p { margin: 7px 0 0; color: #dcecff; font-size: 14px; }
+
+.back-btn {
+    background: white;
+    color: #15528d;
+    text-decoration: none;
+    padding: 11px 17px;
+    border-radius: 8px;
+    font-weight: 700;
+}
+
+.item-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 22px;
+}
+.item-toolbar p { color: #687c91; font-size: 14px; margin: 0; }
+
+.add-item-btn {
+    background: linear-gradient(120deg, #1769ad, #2687cf);
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.item-card {
+    background: white;
+    border-radius: 13px;
+    padding: 25px;
+    margin-top: 20px;
+    box-shadow: 0 3px 14px rgba(30,60,90,.07);
+    border: 1px solid #e7edf5;
+}
+
+.section-heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 22px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid #e8eef5;
+}
+.section-icon {
+    width: 39px;
+    height: 39px;
+    background: #e8f3ff;
+    color: #1767ad;
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+}
+.section-heading h3 { margin: 0; font-size: 19px; color: #183b60; }
+
+.item-form-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0,1fr));
+    gap: 18px;
+}
+.form-group { display: flex; flex-direction: column; gap: 7px; }
+.form-group label { font-size: 13px; font-weight: 700; color: #40556d; }
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px solid #d5dfeb;
+    border-radius: 7px;
+    padding: 11px 12px;
+    font-size: 14px;
+    background: white;
+    color: #263b52;
+    outline: none;
+}
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    border-color: #2682cc;
+    box-shadow: 0 0 0 3px rgba(38,130,204,.10);
+}
+.form-group textarea { min-height: 85px; resize: vertical; }
+
+.full-width { grid-column: 1 / -1; }
+
+.rate-box {
+    background: #f5f9ff;
+    border: 1px solid #dce9f7;
+    padding: 13px;
+    border-radius: 10px;
+}
+.rate-box label { color: #174d82; }
+.rate-box input { background: white; }
+
+.active-field {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 10px 0;
+    font-weight: 600;
+    color: #40556d;
+}
+.active-field input { width: 17px; height: 17px; }
+
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 22px;
+}
+.save-btn {
+    border: none;
+    background: #1769ad;
+    color: white;
+    padding: 12px 25px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+}
+.cancel-btn {
+    border: none;
+    background: #edf1f6;
+    color: #40556d;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.search-box { margin-bottom: 18px; }
+.search-box input {
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px solid #d5dfeb;
+    border-radius: 8px;
+    padding: 12px 15px;
+    outline: none;
+    font-size: 14px;
+}
+
+.table-wrap { overflow-x: auto; }
+.item-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 1050px;
+}
+.item-table th {
+    background: #edf4fb;
+    color: #244969;
+    padding: 14px 12px;
+    text-align: left;
+    font-size: 13px;
+    border-bottom: 1px solid #dce7f2;
+    white-space: nowrap;
+}
+.item-table td {
+    padding: 14px 12px;
+    border-bottom: 1px solid #edf1f6;
+    font-size: 13px;
+    color: #43566c;
+}
+.item-table tr:hover td { background: #f8fbff; }
+
+.purchase-rate {
+    color: #176b45;
+    font-weight: 700;
+}
+.sale-rate {
+    color: #1767ad;
+    font-weight: 700;
+}
+.empty-row {
+    text-align: center !important;
+    padding: 35px !important;
+    color: #8291a3 !important;
+}
+
+@media(max-width:900px) {
+    .item-form-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:550px) {
+    .item-page { padding: 12px; }
+    .item-header { padding: 20px; }
+    .item-form-grid { grid-template-columns: 1fr; }
+    .item-card { padding: 17px; }
+    .full-width { grid-column: auto; }
+}
+</style>
+
+<div class="item-page">
+<div class="item-container">
+
+    <div class="item-header">
+        <div>
+            <h2>📦 Item Master</h2>
+            <p>Manage hospital inventory items, categories and pricing details</p>
+        </div>
+        <a href="/hospital/inventory/" class="back-btn">← Back to Inventory</a>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div style="margin-top:15px;padding:12px 16px;border-radius:8px;background:#e8f7ee;color:#176b3a;">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="item-toolbar">
+        <p>Manage item details, purchase prices and sale prices.</p>
+        <button type="button" class="add-item-btn" onclick="toggleItemForm()">
+            ＋ Add New Item
+        </button>
+    </div>
+
+    {% if form.errors %}
+    <div class="item-card" id="itemAddForm" style="display:block;">
+    {% else %}
+    <div class="item-card" id="itemAddForm" style="display:none;">
+    {% endif %}
+
+        <div class="section-heading">
+            <div class="section-icon">＋</div>
+            <h3>Add New Item</h3>
+        </div>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="item-form-grid">
+                {% for field in form %}
+                    <div class="form-group
+                        {% if field.name == 'description' %}full-width{% endif %}
+                        {% if field.name == 'purchase_rate' or field.name == 'sale_rate' %}rate-box{% endif %}">
+
+                        {% if field.field.widget.input_type == "checkbox" %}
+                            <label class="active-field">
+                                {{ field }} {{ field.label }}
+                            </label>
+                        {% else %}
+                            <label for="{{ field.id_for_label }}">
+                                {% if field.name == "purchase_rate" %}
+                                    Purchase Rate (₹)
+                                {% elif field.name == "sale_rate" %}
+                                    Sale Rate (₹)
+                                {% else %}
+                                    {{ field.label }}
+                                {% endif %}
+                                {% if field.field.required %}
+                                    <span style="color:#dc3545;">*</span>
+                                {% endif %}
+                            </label>
+
+                            {{ field }}
+
+                            {% if field.help_text %}
+                                <small>{{ field.help_text }}</small>
+                            {% endif %}
+
+                            {% if field.errors %}
+                                <small style="color:#dc3545;">{{ field.errors|striptags }}</small>
+                            {% endif %}
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+
+            <div class="form-actions">
+                <button type="button" class="cancel-btn" onclick="toggleItemForm()">Cancel</button>
+                <button type="submit" class="save-btn">💾 Save Item</button>
+            </div>
+        </form>
+
+        {{ category_rates|json_script:"category-rates-data" }}
+
+    </div>
+
+    <div class="item-card">
+        <div class="section-heading">
+            <div class="section-icon">☷</div>
+            <h3>Item List</h3>
+        </div>
+
+        <div class="search-box">
+            <input type="text" id="itemSearch"
+                   placeholder="🔍 Search by item name, code or category...">
+        </div>
+
+        <div class="table-wrap">
+            <table class="item-table" id="itemTable">
+                <thead>
+                    <tr>
+                        <th>Item Code</th>
+                        <th>Item Name</th>
+                        <th>Category</th>
+                        <th>Unit</th>
+                        <th>Purchase Rate (₹)</th>
+                        <th>Sale Rate (₹)</th>
+                        <th>Reorder Level</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for item in rows %}
+                    <tr>
+                        <td>{{ item.item_code|default:"—" }}</td>
+                        <td><strong>{{ item.name }}</strong></td>
+                        <td>{{ item.category|default:"—" }}</td>
+                        <td>{{ item.unit|default:"—" }}</td>
+                        <td class="purchase-rate">₹ {{ item.purchase_rate|default:"0.00" }}</td>
+                        <td class="sale-rate">₹ {{ item.sale_rate|default:"0.00" }}</td>
+                        <td>{{ item.reorder_level|default:"0" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="empty-row">
+                            📦 No items found. Please add your first inventory item.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+</div>
+
+<script>
+function toggleItemForm() {
+    const form = document.getElementById("itemAddForm");
+
+    if (form.style.display === "none") {
+        form.style.display = "block";
+        form.scrollIntoView({ behavior: "smooth", block: "start" });
+    } else {
+        form.style.display = "none";
+    }
+}
+
+// Category-wise Purchase Rate and Sale Rate
+const categorySelect = document.getElementById("id_category");
+const purchaseRate = document.getElementById("id_purchase_rate");
+const saleRate = document.getElementById("id_sale_rate");
+const categoryRatesElement = document.getElementById("category-rates-data");
+
+if (categorySelect && purchaseRate && saleRate && categoryRatesElement) {
+    const categoryRates = JSON.parse(categoryRatesElement.textContent);
+
+    categorySelect.addEventListener("change", function () {
+        const selectedCategory = this.value;
+        const rates = categoryRates[selectedCategory];
+
+        if (rates) {
+            purchaseRate.value = rates.purchase_rate;
+            saleRate.value = rates.sale_rate;
+        }
+    });
+}
+
+// Item Search
+const itemSearch = document.getElementById("itemSearch");
+
+if (itemSearch) {
+    itemSearch.addEventListener("keyup", function () {
+        const searchValue = this.value.toLowerCase();
+        const rows = document.querySelectorAll("#itemTable tbody tr");
+
+        rows.forEach(function(row) {
+            row.style.display = row.innerText.toLowerCase().includes(searchValue)
+                ? "" : "none";
+        });
+    });
+}
+</script>
+
+{% endblock %}

@@ -1,0 +1,674 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+    .receipt-management {
+        padding: 22px;
+        background: #f4f7fb;
+        min-height: 100vh;
+        font-family: Arial, sans-serif;
+    }
+
+    .receipt-header {
+        background: linear-gradient(120deg, #123b70, #1976b9);
+        color: white;
+        padding: 25px 28px;
+        border-radius: 14px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        flex-wrap: wrap;
+        box-shadow: 0 5px 18px rgba(20, 65, 110, .15);
+        margin-bottom: 22px;
+    }
+
+    .receipt-header h2 {
+        margin: 0 0 7px;
+        font-size: 25px;
+        font-weight: 700;
+    }
+
+    .receipt-header p {
+        margin: 0;
+        color: #dcecff;
+        font-size: 13px;
+    }
+
+    .dashboard-btn {
+        background: white;
+        color: #174d82;
+        text-decoration: none;
+        padding: 11px 19px;
+        border-radius: 8px;
+        font-weight: 700;
+        font-size: 13px;
+    }
+
+    .dashboard-btn:hover {
+        background: #eaf3ff;
+        color: #123b70;
+    }
+
+    .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 17px;
+        margin-bottom: 22px;
+    }
+
+    .summary-card {
+        background: white;
+        border-radius: 12px;
+        padding: 20px;
+        box-shadow: 0 3px 12px rgba(0,0,0,.045);
+        border: 1px solid #e8edf4;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .summary-card:after {
+        content: "";
+        position: absolute;
+        width: 5px;
+        height: 100%;
+        left: 0;
+        top: 0;
+        background: #1976b9;
+    }
+
+    .summary-card.collection:after {
+        background: #159568;
+    }
+
+    .summary-card.due:after {
+        background: #e49a25;
+    }
+
+    .summary-label {
+        color: #718096;
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 10px;
+    }
+
+    .summary-value {
+        font-size: 27px;
+        font-weight: 800;
+        color: #24364b;
+    }
+
+    .filter-panel,
+    .records-panel {
+        background: white;
+        border: 1px solid #e8edf4;
+        border-radius: 13px;
+        padding: 22px;
+        margin-bottom: 22px;
+        box-shadow: 0 3px 12px rgba(0,0,0,.035);
+    }
+
+    .panel-heading {
+        font-size: 17px;
+        font-weight: 700;
+        color: #253b55;
+        margin-bottom: 18px;
+    }
+
+    .filter-grid {
+        display: grid;
+        grid-template-columns: 2fr 1fr 1fr 1fr;
+        gap: 14px;
+        align-items: end;
+    }
+
+    .filter-field label {
+        display: block;
+        font-size: 12px;
+        font-weight: 700;
+        color: #53657a;
+        margin-bottom: 7px;
+    }
+
+    .filter-field input,
+    .filter-field select {
+        width: 100%;
+        height: 42px;
+        border: 1px solid #dce3ec;
+        border-radius: 7px;
+        padding: 0 11px;
+        background: #fff;
+        color: #26384c;
+        outline: none;
+        box-sizing: border-box;
+    }
+
+    .filter-field input:focus,
+    .filter-field select:focus {
+        border-color: #2784c5;
+        box-shadow: 0 0 0 3px rgba(39,132,197,.10);
+    }
+
+    .filter-actions {
+        display: flex;
+        gap: 9px;
+        margin-top: 17px;
+    }
+
+    .btn-search,
+    .btn-reset {
+        border: none;
+        text-decoration: none;
+        padding: 10px 20px;
+        border-radius: 7px;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+        display: inline-block;
+    }
+
+    .btn-search {
+        background: #1769aa;
+        color: white;
+    }
+
+    .btn-search:hover {
+        background: #105486;
+        color: white;
+    }
+
+    .btn-reset {
+        background: #edf1f6;
+        color: #46576b;
+    }
+
+    .btn-reset:hover {
+        background: #dfe6ef;
+        color: #26384c;
+    }
+
+    .records-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 17px;
+    }
+
+    .records-heading h3 {
+        margin: 0;
+        font-size: 18px;
+        color: #253b55;
+        font-weight: 700;
+    }
+
+    .total-count {
+        background: #e9f3ff;
+        color: #1769aa;
+        padding: 7px 13px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .table-responsive {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .receipt-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        min-width: 1100px;
+    }
+
+    .receipt-table thead th {
+        background: #f1f5fa;
+        color: #53657a;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: .35px;
+        padding: 14px 12px;
+        text-align: left;
+        white-space: nowrap;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .receipt-table tbody td {
+        padding: 15px 12px;
+        font-size: 12px;
+        color: #40536a;
+        border-bottom: 1px solid #edf1f5;
+        vertical-align: middle;
+        white-space: nowrap;
+    }
+
+    .receipt-table tbody tr:hover {
+        background: #f8fbff;
+    }
+
+    .receipt-number {
+        color: #1769aa;
+        font-weight: 700;
+    }
+
+    .patient-name {
+        color: #26384c;
+        font-weight: 700;
+    }
+
+    .amount {
+        font-weight: 700;
+        color: #26384c;
+    }
+
+    .paid-amount {
+        color: #159568;
+        font-weight: 700;
+    }
+
+    .due-amount {
+        color: #d88716;
+        font-weight: 700;
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 6px 11px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .status-paid {
+        background: #e2f7ed;
+        color: #128052;
+    }
+
+    .status-partial {
+        background: #fff2d9;
+        color: #a96808;
+    }
+
+    .status-due {
+        background: #fde8e8;
+        color: #c03939;
+    }
+
+    
+.action-buttons {
+    display: flex;
+    gap: 7px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.action-btn {
+    text-decoration: none;
+    padding: 7px 11px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    display: inline-block;
+    white-space: nowrap;
+}
+
+.print-btn {
+    background: #e9f2ff;
+    color: #1769aa;
+}
+
+.print-btn:hover {
+    background: #d6e8ff;
+    color: #105486;
+}
+
+.view-btn {
+    background: #e9f2ff;
+    color: #1769aa;
+}
+
+.view-btn:hover {
+    background: #d6e8ff;
+    color: #105486;
+}
+
+.add-test-btn {
+    background: #e5f7ed;
+    color: #128052;
+}
+
+.add-test-btn:hover {
+    background: #c9efdc;
+    color: #08663e;
+}
+
+.collect-btn {
+    background: #fff2d9;
+    color: #a96808;
+}
+
+.collect-btn:hover {
+    background: #ffe6b5;
+    color: #805000;
+}
+
+
+    .action-btn {
+        text-decoration: none;
+        padding: 7px 11px;
+        border-radius: 6px;
+        font-size: 11px;
+        font-weight: 700;
+        display: inline-block;
+    }
+
+    .print-btn {
+        background: #e9f2ff;
+        color: #1769aa;
+    }
+
+    .print-btn:hover {
+        background: #d6e8ff;
+        color: #105486;
+    }
+
+    .collect-btn {
+        background: #e2f7ed;
+        color: #128052;
+    }
+
+    .collect-btn:hover {
+        background: #c9efdc;
+        color: #08663e;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 45px 15px;
+        color: #7b899a;
+    }
+
+    .empty-state h4 {
+        color: #40536a;
+        margin-bottom: 7px;
+    }
+
+    @media(max-width: 1000px) {
+        .filter-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @media(max-width: 650px) {
+        .receipt-management {
+            padding: 12px;
+        }
+
+        .receipt-header {
+            padding: 20px;
+        }
+
+        .receipt-header h2 {
+            font-size: 20px;
+        }
+
+        .summary-grid {
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+
+        .filter-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .filter-panel,
+        .records-panel {
+            padding: 15px;
+        }
+
+        .summary-value {
+            font-size: 23px;
+        }
+    }
+</style>
+
+<div class="receipt-management">
+
+    <!-- HEADER -->
+    <div class="receipt-header">
+        <div>
+            <h2>Pathology Receipt Management</h2>
+            <p>Manage patient receipts, payment collection and outstanding dues</p>
+        </div>
+
+        <a href="{% url 'pathology_dashboard' %}" class="dashboard-btn">
+            ← Dashboard
+        </a>
+    </div>
+
+    <!-- SUMMARY CARDS -->
+    <div class="summary-grid">
+
+        <div class="summary-card">
+            <div class="summary-label">TOTAL RECEIPTS</div>
+            <div class="summary-value">{{ total_receipts }}</div>
+        </div>
+
+        <div class="summary-card collection">
+            <div class="summary-label">TOTAL COLLECTION</div>
+            <div class="summary-value">
+                ₹{{ total_collection|default:"0.00"|floatformat:2 }}
+            </div>
+        </div>
+
+        <div class="summary-card due">
+            <div class="summary-label">PENDING DUE</div>
+            <div class="summary-value">
+                ₹{{ total_due|default:"0.00"|floatformat:2 }}
+            </div>
+        </div>
+
+    </div>
+
+    <!-- SEARCH AND FILTER -->
+    <div class="filter-panel">
+
+        <div class="panel-heading">Search & Filter Receipts</div>
+
+        <form method="GET">
+
+            <div class="filter-grid">
+
+                <div class="filter-field">
+                    <label>Search Receipt / Patient / Phone</label>
+                    <input
+                        type="text"
+                        name="q"
+                        value="{{ search }}"
+                        placeholder="Enter receipt no, patient name or phone">
+                </div>
+
+                <div class="filter-field">
+                    <label>From Date</label>
+                    <input
+                        type="date"
+                        name="from_date"
+                        value="{{ from_date }}">
+                </div>
+
+                <div class="filter-field">
+                    <label>To Date</label>
+                    <input
+                        type="date"
+                        name="to_date"
+                        value="{{ to_date }}">
+                </div>
+
+                <div class="filter-field">
+                    <label>Payment Status</label>
+                    <select name="status">
+                        <option value="">All Status</option>
+                        <option value="PAID" {% if selected_status == "PAID" %}selected{% endif %}>Paid</option>
+                        <option value="PARTIAL" {% if selected_status == "PARTIAL" %}selected{% endif %}>Partial</option>
+                        <option value="DUE" {% if selected_status == "DUE" %}selected{% endif %}>Due</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <div class="filter-actions">
+                <button type="submit" class="btn-search">Search Receipts</button>
+                <a href="{% url 'pathology_receipt_list' %}" class="btn-reset">Reset</a>
+            </div>
+
+        </form>
+
+    </div>
+
+    <!-- RECEIPT RECORDS -->
+    <div class="records-panel">
+
+        <div class="records-heading">
+            <h3>Receipt Records</h3>
+            <span class="total-count">
+                Total Records: {{ total_receipts }}
+            </span>
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="receipt-table">
+
+                <thead>
+                    <tr>
+                        <th>Receipt No.</th>
+                        <th>Date</th>
+                        <th>Patient ID</th>
+                        <th>Patient Name</th>
+                        <th>Phone</th>
+                        <th>Total</th>
+                        <th>Discount</th>
+                        <th>Net Amount</th>
+                        <th>Paid</th>
+                        <th>Due</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for item in receipt_data %}
+
+                    <tr>
+                        <td class="receipt-number">
+                            {{ item.receipt.receipt_no }}
+                        </td>
+
+                        <td>
+                            {{ item.receipt.receipt_date|date:"d-m-Y" }}
+                        </td>
+
+                        <td>
+                            {{ item.receipt.patient.patient_code }}
+                        </td>
+
+                        <td class="patient-name">
+                            {{ item.receipt.patient.patient_name }}
+                        </td>
+
+                        <td>
+                            {{ item.receipt.patient.phone }}
+                        </td>
+
+                        <td class="amount">
+                            ₹{{ item.receipt.total_amount|floatformat:2 }}
+                        </td>
+
+                        <td>
+                            ₹{{ item.receipt.discount|floatformat:2 }}
+                        </td>
+
+                        <td class="amount">
+                            ₹{{ item.net_amount|floatformat:2 }}
+                        </td>
+
+                        <td class="paid-amount">
+                            ₹{{ item.receipt.paid_amount|floatformat:2 }}
+                        </td>
+
+                        <td class="due-amount">
+                            ₹{{ item.due_amount|floatformat:2 }}
+                        </td>
+
+                        <td>
+                            {% if item.receipt.payment_status == "PAID" %}
+                                <span class="status-badge status-paid">Paid</span>
+                            {% elif item.receipt.payment_status == "PARTIAL" %}
+                                <span class="status-badge status-partial">Partial</span>
+                            {% else %}
+                                <span class="status-badge status-due">Due</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            
+<div class="action-buttons">
+
+    <!-- VIEW RECEIPT DETAILS -->
+    <a
+        href="{% url 'pathology_receipt_print' item.receipt.id %}"
+        class="action-btn view-btn">
+        View Details
+    </a>
+
+    <!-- ADD MORE TESTS -->
+    <a
+        href="{% url 'pathology_add_more_tests' item.receipt.id %}"
+        class="action-btn add-test-btn">
+        + Add More Tests
+    </a>
+
+    <!-- COLLECT DUE PAYMENT -->
+    {% if item.due_amount > 0 %}
+    <a
+        href="{% url 'pathology_receipt_pay_due' item.receipt.id %}"
+        class="action-btn collect-btn">
+        Collect
+    </a>
+    {% endif %}
+
+</div>
+
+                        </td>
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="12">
+                            <div class="empty-state">
+                                <h4>No Receipt Records Found</h4>
+                                <p>There are no receipts matching your search.</p>
+                            </div>
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

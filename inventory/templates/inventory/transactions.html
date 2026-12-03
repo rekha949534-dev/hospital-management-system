@@ -1,0 +1,293 @@
+
+{% extends "inventory/base.html" %}
+
+{% block inventory_content %}
+
+<style>
+.transaction-page {
+    padding: 22px;
+    background: #f3f7fc;
+    min-height: 85vh;
+}
+
+.transaction-header {
+    background: linear-gradient(135deg, #123f75, #2878c7);
+    color: white;
+    padding: 25px 28px;
+    border-radius: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+    box-shadow: 0 6px 18px rgba(20, 65, 115, .16);
+}
+
+.transaction-header h2 {
+    margin: 0 0 7px;
+    font-size: 25px;
+    font-weight: 700;
+}
+
+.transaction-header p {
+    margin: 0;
+    color: #e2efff;
+    font-size: 14px;
+}
+
+.transaction-back {
+    background: white;
+    color: #15518b;
+    padding: 11px 18px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.transaction-back:hover {
+    background: #eaf2fb;
+}
+
+.transaction-info {
+    background: white;
+    border: 1px solid #e0e9f3;
+    border-left: 5px solid #2878c7;
+    border-radius: 11px;
+    padding: 17px 20px;
+    margin-bottom: 22px;
+    color: #42566d;
+    box-shadow: 0 3px 12px rgba(20, 50, 80, .04);
+}
+
+.transaction-info strong {
+    color: #174d82;
+}
+
+.transaction-card {
+    background: white;
+    border-radius: 14px;
+    padding: 22px;
+    box-shadow: 0 4px 18px rgba(20, 50, 80, .07);
+    border: 1px solid #e6edf5;
+}
+
+.transaction-card-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+}
+
+.transaction-card-heading h3 {
+    margin: 0;
+    color: #183b60;
+    font-size: 19px;
+}
+
+.transaction-tag {
+    background: #eaf2fc;
+    color: #205b94;
+    padding: 7px 13px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.transaction-table-wrap {
+    overflow-x: auto;
+}
+
+.transaction-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 750px;
+}
+
+.transaction-table th {
+    background: #edf4fc;
+    color: #244c75;
+    padding: 14px 13px;
+    text-align: left;
+    font-size: 13px;
+    font-weight: 700;
+    border-bottom: 2px solid #d8e5f3;
+}
+
+.transaction-table td {
+    padding: 14px 13px;
+    border-bottom: 1px solid #edf1f6;
+    color: #40536a;
+    font-size: 14px;
+}
+
+.transaction-table tbody tr:hover {
+    background: #f7faff;
+}
+
+.transaction-date {
+    color: #245b8d;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.transaction-item {
+    color: #183b60;
+    font-weight: 700;
+}
+
+.transaction-qty {
+    font-weight: 700;
+    color: #263f5d;
+}
+
+.transaction-type {
+    display: inline-block;
+    padding: 6px 11px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    background: #eaf2fc;
+    color: #205b94;
+}
+
+.transaction-type.purchase,
+.transaction-type.adjustment_in {
+    background: #e5f7ed;
+    color: #16804a;
+}
+
+.transaction-type.issue,
+.transaction-type.purchase_return,
+.transaction-type.adjustment_out {
+    background: #fff0e9;
+    color: #c15b28;
+}
+
+.transaction-empty {
+    text-align: center;
+    padding: 45px 20px !important;
+    color: #647991 !important;
+}
+
+.transaction-empty-icon {
+    font-size: 38px;
+    margin-bottom: 10px;
+}
+
+.transaction-empty strong {
+    display: block;
+    color: #245b8d;
+    font-size: 17px;
+    margin-bottom: 6px;
+}
+
+.transaction-empty span {
+    font-size: 13px;
+}
+
+@media(max-width: 600px) {
+    .transaction-page {
+        padding: 12px;
+    }
+
+    .transaction-header {
+        padding: 20px;
+    }
+
+    .transaction-header h2 {
+        font-size: 21px;
+    }
+
+    .transaction-card {
+        padding: 14px;
+    }
+}
+</style>
+
+<div class="transaction-page">
+
+    <div class="transaction-header">
+        <div>
+            <h2>📋 Stock Transactions</h2>
+            <p>Track and review all inventory stock movements</p>
+        </div>
+
+        <a href="/hospital/inventory/" class="transaction-back">
+            ← Back
+        </a>
+    </div>
+
+    <div class="transaction-info">
+        <strong>Transaction History</strong><br>
+        View purchase entries, department issues, returns and stock adjustments
+        recorded in your inventory.
+    </div>
+
+    <div class="transaction-card">
+
+        <div class="transaction-card-heading">
+            <h3>All Stock Transactions</h3>
+            <span class="transaction-tag">Stock Register</span>
+        </div>
+
+        <div class="transaction-table-wrap">
+            <table class="transaction-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Item</th>
+                        <th>Transaction Type</th>
+                        <th>Quantity</th>
+                        <th>Reference</th>
+                        <th>Batch Number</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for x in rows %}
+                    <tr>
+                        <td class="transaction-date">
+                            {{ x.date|date:"d M Y" }}
+                        </td>
+
+                        <td class="transaction-item">
+                            {{ x.item.name }}
+                        </td>
+
+                        <td>
+                            <span class="transaction-type">
+                                {{ x.get_transaction_type_display|default:x.transaction_type }}
+                            </span>
+                        </td>
+
+                        <td class="transaction-qty">
+                            {{ x.quantity }}
+                        </td>
+
+                        <td>{{ x.reference|default:"—" }}</td>
+
+                        <td>{{ x.batch_no|default:"—" }}</td>
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="transaction-empty">
+                            <div class="transaction-empty-icon">📦</div>
+                            <strong>No Stock Transactions Found</strong>
+                            <span>Stock transactions will appear here when inventory activities are recorded.</span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

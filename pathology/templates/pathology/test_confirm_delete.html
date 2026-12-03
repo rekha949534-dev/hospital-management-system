@@ -1,0 +1,43 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Delete Test</title>
+<style>
+body{margin:0;font-family:Arial,sans-serif;background:#f1f5f9;color:#263449}
+.topbar{background:#172554;color:white;padding:18px 25px;font-size:21px;font-weight:bold}
+.container{max-width:600px;margin:70px auto;padding:15px}
+.card{background:white;padding:30px;border-radius:12px;box-shadow:0 3px 15px #00000010;text-align:center}
+h2{color:#dc2626}
+p{line-height:1.7}
+.btn{display:inline-block;padding:12px 20px;border:0;border-radius:6px;text-decoration:none;color:white;cursor:pointer;font-size:14px}
+.red{background:#dc2626}
+.gray{background:#475569}
+</style>
+</head>
+<body>
+
+<div class="topbar">PATHOLOGY LAB MANAGEMENT</div>
+
+<div class="container">
+<div class="card">
+    <h2>Delete Test?</h2>
+
+    <p>Are you sure you want to delete this test?</p>
+
+    <p><strong>{{ test.test_name }}</strong></p>
+
+    <p>This action cannot be undone.</p>
+
+    <form method="POST">
+        {% csrf_token %}
+        <button type="submit" class="btn red">Yes, Delete Test</button>
+        <a href="{% url 'pathology_test_list' %}" class="btn gray">Cancel</a>
+    </form>
+</div>
+</div>
+
+</body>
+</html>

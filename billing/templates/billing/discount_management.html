@@ -1,0 +1,697 @@
+{% extends "base.html" %}
+
+{% block title %}Discount Management | Hospital Management System{% endblock %}
+
+{% block content %}
+
+<style>
+.discount-page {
+    background: #f3f7fc;
+    min-height: 90vh;
+    padding: 25px;
+    color: #26364a;
+}
+.discount-container {
+    max-width: 1450px;
+    margin: auto;
+}
+.discount-header {
+    background: linear-gradient(120deg, #174ea6, #2878d0);
+    color: white;
+    padding: 27px 30px;
+    border-radius: 16px;
+    margin-bottom: 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+.discount-header h2 {
+    margin: 0 0 7px;
+    font-size: 25px;
+}
+.discount-header p {
+    margin: 0;
+    opacity: .9;
+}
+.discount-btn {
+    display: inline-block;
+    padding: 10px 17px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    font-size: 13px;
+}
+.btn-white { background: white; color: #1755a5; }
+.btn-primary { background: #1765c1; color: white; }
+.btn-success { background: #16834b; color: white; }
+.btn-danger { background: #d93645; color: white; }
+.btn-secondary { background: #64748b; color: white; }
+
+.discount-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    margin-bottom: 25px;
+}
+.discount-stat {
+    background: white;
+    border-radius: 13px;
+    padding: 21px;
+    box-shadow: 0 3px 12px rgba(30, 60, 90, .06);
+    border-left: 4px solid #2878d0;
+}
+.discount-stat small {
+    color: #718096;
+    font-weight: 600;
+}
+.discount-stat h3 {
+    margin: 10px 0 0;
+    font-size: 25px;
+}
+.discount-card {
+    background: white;
+    border-radius: 14px;
+    padding: 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 3px 12px rgba(30, 60, 90, .06);
+}
+.discount-card h3 {
+    margin: 0 0 20px;
+    font-size: 19px;
+}
+.discount-form {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 17px;
+}
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+.form-group.full {
+    grid-column: 1 / -1;
+}
+.form-group label {
+    font-size: 13px;
+    font-weight: 700;
+    color: #40536b;
+}
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 11px 12px;
+    border: 1px solid #d6dfeb;
+    border-radius: 8px;
+    font-size: 14px;
+    outline: none;
+    background: #fff;
+}
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    border-color: #2878d0;
+    box-shadow: 0 0 0 3px rgba(40, 120, 208, .1);
+}
+.form-group textarea {
+    min-height: 85px;
+    resize: vertical;
+}
+.discount-note {
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    color: #1e40af;
+    padding: 12px 15px;
+    border-radius: 9px;
+    font-size: 13px;
+    margin-top: 15px;
+    line-height: 1.6;
+}
+.discount-table-wrap {
+    overflow-x: auto;
+}
+.discount-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 1100px;
+}
+.discount-table th {
+    background: #edf3fa;
+    color: #40536b;
+    font-size: 12px;
+    text-align: left;
+    padding: 13px;
+    white-space: nowrap;
+}
+.discount-table td {
+    padding: 13px;
+    border-bottom: 1px solid #edf0f5;
+    font-size: 13px;
+    vertical-align: middle;
+}
+.discount-table tr:hover {
+    background: #f8fbff;
+}
+.status {
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    display: inline-block;
+}
+.status-pending {
+    background: #fff4d6;
+    color: #9a6700;
+}
+.status-approved {
+    background: #dcfce7;
+    color: #166534;
+}
+.status-rejected {
+    background: #fee2e2;
+    color: #991b1b;
+}
+.filter-form {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+}
+.filter-form select {
+    padding: 9px 12px;
+    border: 1px solid #d6dfeb;
+    border-radius: 8px;
+    min-width: 170px;
+}
+.action-form {
+    display: inline-flex;
+    gap: 5px;
+    margin: 2px;
+}
+.empty-state {
+    text-align: center;
+    padding: 35px;
+    color: #718096;
+}
+@media(max-width: 750px) {
+    .discount-page { padding: 12px; }
+    .discount-stats { grid-template-columns: 1fr; }
+    .discount-form { grid-template-columns: 1fr; }
+    .form-group.full { grid-column: auto; }
+}
+@media print {
+    .no-print { display: none !important; }
+    .discount-page { background: white; padding: 0; }
+    .discount-card, .discount-stat {
+        box-shadow: none;
+        border: 1px solid #ddd;
+    }
+}
+.discount-back {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    color: #14558c;
+    background: #ffffff;
+    text-decoration: none;
+    padding: 11px 19px;
+    border: 1px solid #d7e8f8;
+    border-radius: 9px;
+    font-weight: 800;
+    font-size: 14px;
+    white-space: nowrap;
+    box-shadow: 0 3px 10px rgba(0,0,0,.12);
+    transition: all .2s ease;
+}
+
+.discount-back:hover {
+    background: #eaf4ff;
+    color: #103f70;
+    transform: translateY(-2px);
+    text-decoration: none;
+}
+
+@media(max-width: 750px) {
+    .discount-back {
+        width: 100%;
+        box-sizing: border-box;
+    }
+}
+</style>
+
+<div class="discount-page">
+<div class="discount-container">
+
+    <div class="discount-header">
+        <div>
+            <h2>💰 Discount Management</h2>
+            <p>Create, review and manage patient bill discount requests.</p>
+        </div>
+<a href="{% url 'billing:dashboard' %}"
+   class="discount-back no-print"
+   onclick="
+       if (
+           document.referrer &&
+           new URL(document.referrer).origin === window.location.origin
+       ) {
+           event.preventDefault();
+           window.history.back();
+       }
+   ">
+    <span style="font-size:19px;">←</span>
+    Back to Billing Dashboard
+</a>
+    </div>
+
+    <!-- SUMMARY -->
+
+    <div class="discount-stats">
+
+        <div class="discount-stat">
+            <small>Filtered Discount Requests</small>
+            <h3>{{ total_discount_requests|default:0 }}</h3>
+        </div>
+
+        <div class="discount-stat">
+            <small>Pending Discount Amount</small>
+            <h3>₹{{ pending_discount_total|default:0|floatformat:2 }}</h3>
+        </div>
+
+        <div class="discount-stat">
+            <small>Approved Discount Amount</small>
+            <h3>₹{{ approved_discount_total|default:0|floatformat:2 }}</h3>
+        </div>
+
+    </div>
+
+    <!-- CREATE DISCOUNT -->
+
+    <div class="discount-card no-print">
+
+        <h3>➕ Create Discount Request</h3>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <input type="hidden" name="action" value="create_discount">
+
+            <div class="discount-form">
+
+                <div class="form-group">
+                    <label>Department *</label>
+
+                    <select name="source_module"
+                            id="discountDepartment"
+                            required>
+
+                        <option value="">Select Department</option>
+                        <option value="hospital">Hospital / OPD</option>
+                        <option value="pathology">Pathology</option>
+                        <option value="radiology">Radiology</option>
+                        <option value="pharmacy">Pharmacy</option>
+                        <option value="ipd">IPD</option>
+                        <option value="bloodbank">Blood Bank</option>
+                        <option value="emergency">Emergency</option>
+                        <option value="other">Other Services</option>
+
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Select Patient Bill *</label>
+
+                    <select name="source_bill_id"
+                            id="discountBill"
+                            required>
+
+                        <option value="">Select Bill</option>
+
+                        {% for bill in source_bills %}
+                            <option
+                                value="{{ bill.source_id }}"
+                                data-department="{{ bill.source_module }}"
+                                data-due="{{ bill.due_amount }}"
+                            >
+                                {{ bill.bill_number }}
+                                - {{ bill.patient_name }}
+                                - Due ₹{{ bill.due_amount|floatformat:2 }}
+                            </option>
+                        {% endfor %}
+
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Discount Type *</label>
+
+                    <select name="discount_type" required>
+                        <option value="FIXED">Fixed Amount (₹)</option>
+                        <option value="PERCENT">Percentage (%)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Discount Value *</label>
+
+                    <input type="number"
+                           name="discount_value"
+                           min="0.01"
+                           step="0.01"
+                           placeholder="Enter discount amount or percentage"
+                           required>
+                </div>
+
+                <div class="form-group full">
+                    <label>Discount Reason *</label>
+
+                    <textarea name="reason"
+                              placeholder="Enter reason for discount..."
+                              required></textarea>
+                </div>
+
+            </div>
+
+            <div class="discount-note">
+                <strong>Important:</strong>
+                Discount requests remain Pending until approved by an
+                authorized customer administrator. Once approved, the
+                adjustment is reflected in Central Billing totals,
+                outstanding balances, ledger and reports. The original
+                department receipt is not overwritten.
+            </div>
+
+            <div style="margin-top:18px;">
+                <button type="submit" class="discount-btn btn-primary">
+                    Submit Discount Request
+                </button>
+            </div>
+
+        </form>
+
+    </div>
+
+    <!-- DISCOUNT HISTORY -->
+
+    <div class="discount-card">
+
+        <h3>📋 Discount Request History</h3>
+
+        <form method="GET" class="filter-form no-print">
+
+            <select name="status">
+                <option value="">All Status</option>
+
+                <option value="PENDING"
+                    {% if selected_status == "PENDING" %}selected{% endif %}>
+                    Pending
+                </option>
+
+                <option value="APPROVED"
+                    {% if selected_status == "APPROVED" %}selected{% endif %}>
+                    Approved
+                </option>
+
+                <option value="REJECTED"
+                    {% if selected_status == "REJECTED" %}selected{% endif %}>
+                    Rejected
+                </option>
+            </select>
+
+            <select name="department">
+                <option value="">All Departments</option>
+
+                <option value="hospital"
+                    {% if selected_department == "hospital" %}selected{% endif %}>
+                    Hospital / OPD
+                </option>
+
+                <option value="pathology"
+                    {% if selected_department == "pathology" %}selected{% endif %}>
+                    Pathology
+                </option>
+
+                <option value="radiology"
+                    {% if selected_department == "radiology" %}selected{% endif %}>
+                    Radiology
+                </option>
+
+                <option value="pharmacy"
+                    {% if selected_department == "pharmacy" %}selected{% endif %}>
+                    Pharmacy
+                </option>
+
+                <option value="ipd"
+                    {% if selected_department == "ipd" %}selected{% endif %}>
+                    IPD
+                </option>
+
+                <option value="bloodbank"
+                    {% if selected_department == "bloodbank" %}selected{% endif %}>
+                    Blood Bank
+                </option>
+
+                <option value="emergency"
+                    {% if selected_department == "emergency" %}selected{% endif %}>
+                    Emergency
+                </option>
+
+                <option value="other"
+                    {% if selected_department == "other" %}selected{% endif %}>
+                    Other Services
+                </option>
+            </select>
+
+            <button type="submit" class="discount-btn btn-primary">
+                Apply Filter
+            </button>
+
+            <a href="{% url 'billing:discount_management' %}"
+               class="discount-btn btn-secondary">
+                Reset
+            </a>
+
+            <button type="button"
+                    onclick="window.print()"
+                    class="discount-btn btn-success">
+                Print
+            </button>
+
+        </form>
+
+        <div class="discount-table-wrap">
+
+            <table class="discount-table">
+
+                <thead>
+                    <tr>
+                        <th>Discount No.</th>
+                        <th>Date</th>
+                        <th>Department</th>
+                        <th>Bill ID</th>
+                        <th>Patient</th>
+                        <th>Discount Type</th>
+                        <th>Discount Value</th>
+                        <th>Discount Amount</th>
+                        <th>Reason</th>
+                        <th>Status</th>
+                        <th>Created By</th>
+                        <th>Approved By</th>
+                        <th class="no-print">Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for discount in discounts %}
+
+                    <tr>
+
+                        <td>
+                            <strong>{{ discount.discount_number|default:"—" }}</strong>
+                        </td>
+
+                        <td>
+                            {{ discount.created_at|date:"d-m-Y" }}
+                        </td>
+
+                        <td>
+                            {{ discount.source_module|title }}
+                        </td>
+
+                        <td>
+                            {{ discount.source_bill_id }}
+                        </td>
+
+                        <td>
+                            {% if discount.patient %}
+                                {{ discount.patient.name|default:discount.patient }}
+                            {% else %}
+                                Walk-in / Not Linked
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {{ discount.get_discount_type_display }}
+                        </td>
+
+                        <td>
+                            {% if discount.discount_type == "PERCENT" %}
+                                {{ discount.discount_value|floatformat:2 }}%
+                            {% else %}
+                                ₹{{ discount.discount_value|floatformat:2 }}
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <strong>
+                                ₹{{ discount.discount_amount|floatformat:2 }}
+                            </strong>
+                        </td>
+
+                        <td>
+                            {{ discount.reason|truncatechars:45 }}
+                        </td>
+
+                        <td>
+                            {% if discount.status == "PENDING" %}
+                                <span class="status status-pending">Pending</span>
+                            {% elif discount.status == "APPROVED" %}
+                                <span class="status status-approved">Approved</span>
+                            {% else %}
+                                <span class="status status-rejected">Rejected</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {{ discount.created_by|default:"—" }}
+                        </td>
+
+                        <td>
+                            {{ discount.approved_by|default:"—" }}
+                        </td>
+
+                        <td class="no-print">
+
+                            {% if can_manage and discount.status == "PENDING" %}
+
+                                <form method="POST" class="action-form">
+                                    {% csrf_token %}
+
+                                    <input type="hidden"
+                                           name="action"
+                                           value="update_status">
+
+                                    <input type="hidden"
+                                           name="discount_id"
+                                           value="{{ discount.id }}">
+
+                                    <input type="hidden"
+                                           name="new_status"
+                                           value="APPROVED">
+
+                                    <button type="submit"
+                                            class="discount-btn btn-success"
+                                            onclick="return confirm('Approve this discount request?')">
+                                        Approve
+                                    </button>
+                                </form>
+
+                                <form method="POST" class="action-form">
+                                    {% csrf_token %}
+
+                                    <input type="hidden"
+                                           name="action"
+                                           value="update_status">
+
+                                    <input type="hidden"
+                                           name="discount_id"
+                                           value="{{ discount.id }}">
+
+                                    <input type="hidden"
+                                           name="new_status"
+                                           value="REJECTED">
+
+                                    <button type="submit"
+                                            class="discount-btn btn-danger"
+                                            onclick="return confirm('Reject this discount request?')">
+                                        Reject
+                                    </button>
+                                </form>
+
+                            {% else %}
+                                —
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="13" class="empty-state">
+                            No discount requests found.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const departmentSelect =
+        document.getElementById("discountDepartment");
+
+    const billSelect =
+        document.getElementById("discountBill");
+
+    if (!departmentSelect || !billSelect) {
+        return;
+    }
+
+    const allOptions = Array.from(
+        billSelect.querySelectorAll("option")
+    ).slice(1);
+
+    function filterBills() {
+
+        const department = departmentSelect.value;
+
+        billSelect.value = "";
+
+        allOptions.forEach(function (option) {
+
+            option.hidden = (
+                department !== "" &&
+                option.dataset.department !== department
+            );
+
+        });
+    }
+
+    departmentSelect.addEventListener("change", filterBills);
+
+    filterBills();
+
+});
+</script>
+
+{% endblock %}

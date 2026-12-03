@@ -1,0 +1,289 @@
+
+{% extends "base.html" %}
+
+{% block title %}Central Billing Dashboard{% endblock %}
+
+{% block content %}
+
+<style>
+.billing-dashboard {
+    background: #f3f7fc;
+    min-height: 90vh;
+    padding: 25px;
+    color: #26384d;
+}
+.billing-container {
+    max-width: 1450px;
+    margin: auto;
+}
+.billing-hero {
+    background: linear-gradient(120deg, #124779, #237fc0);
+    color: white;
+    border-radius: 18px;
+    padding: 30px;
+    margin-bottom: 25px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+    box-shadow: 0 8px 24px rgba(20, 76, 125, .16);
+}
+.billing-hero h2 {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 800;
+}
+.billing-hero p {
+    margin: 8px 0 0;
+    color: #e1efff;
+}
+.billing-hero-icon {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    font-size: 45px;
+}
+.bb-back {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 19px;
+    background: #ffffff;
+    color: #155b96;
+    border: 1px solid #d7e8f8;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+    box-shadow: 0 3px 10px rgba(0,0,0,.12);
+    transition: .2s ease;
+}
+.bb-back:hover {
+    background: #eaf4ff;
+    color: #103f70;
+    transform: translateY(-2px);
+    text-decoration: none;
+}
+.billing-section-title {
+    color: #173b68;
+    font-weight: 800;
+    font-size: 20px;
+    margin: 28px 0 15px;
+}
+.billing-menu-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+    gap: 18px;
+}
+.billing-menu-card {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 21px;
+    min-height: 105px;
+    background: white;
+    border: 1px solid #e1eaf4;
+    border-radius: 15px;
+    text-decoration: none;
+    color: #26384d;
+    box-shadow: 0 5px 18px rgba(30, 64, 100, .04);
+    transition: .2s ease;
+}
+.billing-menu-card:hover {
+    transform: translateY(-4px);
+    border-color: #8bbce8;
+    box-shadow: 0 10px 24px rgba(30, 64, 100, .10);
+    color: #1769aa;
+    text-decoration: none;
+}
+.billing-menu-icon {
+    width: 54px;
+    height: 54px;
+    min-width: 54px;
+    border-radius: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #eaf3ff;
+    color: #1769aa;
+    font-size: 25px;
+}
+.billing-menu-text h4 {
+    margin: 0 0 6px;
+    font-size: 15px;
+    font-weight: 800;
+    color: #244766;
+}
+.billing-menu-text p {
+    margin: 0;
+    color: #8290a3;
+    font-size: 12px;
+    line-height: 1.5;
+}
+.billing-menu-arrow {
+    margin-left: auto;
+    color: #9aabc0;
+    font-size: 20px;
+}
+.billing-footer-note {
+    margin-top: 28px;
+    padding: 17px 20px;
+    border-radius: 12px;
+    background: #eaf3ff;
+    color: #315579;
+    font-size: 13px;
+}
+@media(max-width:600px) {
+    .billing-dashboard {
+        padding: 14px;
+    }
+    .billing-hero {
+        padding: 22px;
+    }
+    .billing-hero h2 {
+        font-size: 23px;
+    }
+    .billing-hero-icon {
+        width: 100%;
+        justify-content: space-between;
+        font-size: 32px;
+    }
+    .bb-back {
+        font-size: 12px;
+        padding: 9px 12px;
+    }
+}
+</style>
+
+<div class="billing-dashboard">
+<div class="billing-container">
+
+    <div class="billing-hero">
+        <div>
+            <h2>Central Billing & Accounts</h2>
+            <p>Manage hospital bills, patient payments and department-wise accounts from one place.</p>
+        </div>
+
+        <div class="billing-hero-icon">
+            💳
+            <a href="/hospital/" class="bb-back">
+                <span>←</span> Back
+            </a>
+        </div>
+    </div>
+
+    <h3 class="billing-section-title">Billing Management</h3>
+
+    <div class="billing-menu-grid">
+
+        <a href="{% url 'billing:all_bills' %}" class="billing-menu-card">
+            <div class="billing-menu-icon">🧾</div>
+            <div class="billing-menu-text">
+                <h4>All Bills</h4>
+                <p>View hospital and department bills</p>
+            </div>
+            <span class="billing-menu-arrow">›</span>
+        </a>
+
+        <a href="{% url 'billing:payment_collection' %}" class="billing-menu-card">
+            <div class="billing-menu-icon">💰</div>
+            <div class="billing-menu-text">
+                <h4>Payment Collection</h4>
+                <p>Collect and record patient payments</p>
+            </div>
+            <span class="billing-menu-arrow">›</span>
+        </a>
+
+        <a href="{% url 'billing:outstanding_bills' %}" class="billing-menu-card">
+            <div class="billing-menu-icon">⏳</div>
+            <div class="billing-menu-text">
+                <h4>Due / Outstanding Bills</h4>
+                <p>Manage pending patient balances</p>
+            </div>
+            <span class="billing-menu-arrow">›</span>
+        </a>
+
+        <a href="{% url 'billing:expense_management' %}" class="billing-menu-card">
+            <div class="billing-menu-icon">💸</div>
+            <div class="billing-menu-text">
+                <h4>Expenses Management</h4>
+                <p>Record and manage hospital expenses</p>
+            </div>
+            <span class="billing-menu-arrow">›</span>
+        </a>
+
+        <a href="{% url 'billing:accounts_ledger' %}" class="billing-menu-card">
+            <div class="billing-menu-icon">📒</div>
+            <div class="billing-menu-text">
+                <h4>Accounts Ledger</h4>
+                <p>View debit, credit and running balance transactions</p>
+            </div>
+            <span class="billing-menu-arrow">›</span>
+        </a>
+
+        <a href="{% url 'billing:patient_account_history' %}" class="billing-menu-card">
+            <div class="billing-menu-icon">👤</div>
+            <div class="billing-menu-text">
+                <h4>Patient Account History</h4>
+                <p>View patient billing and payment history</p>
+            </div>
+            <span class="billing-menu-arrow">›</span>
+        </a>
+
+        <a href="{% url 'billing:refund_management' %}" class="billing-menu-card">
+            <div class="billing-menu-icon">↩️</div>
+            <div class="billing-menu-text">
+                <h4>Refund Management</h4>
+                <p>Manage refund requests and approvals</p>
+            </div>
+            <span class="billing-menu-arrow">›</span>
+        </a>
+
+    </div>
+
+    <h3 class="billing-section-title">Reports & Accounts</h3>
+
+    <div class="billing-menu-grid">
+
+        <a href="{% url 'billing:daily_collection_report' %}" class="billing-menu-card">
+            <div class="billing-menu-icon">📊</div>
+            <div class="billing-menu-text">
+                <h4>Daily Collection Report</h4>
+                <p>View date-wise payment collection</p>
+            </div>
+            <span class="billing-menu-arrow">›</span>
+        </a>
+
+        <a href="{% url 'billing:department_billing_report' %}" class="billing-menu-card">
+            <div class="billing-menu-icon">🏥</div>
+            <div class="billing-menu-text">
+                <h4>Department-wise Billing</h4>
+                <p>Compare department billing and dues</p>
+            </div>
+            <span class="billing-menu-arrow">›</span>
+        </a>
+
+        <a href="{% url 'billing:discount_management' %}" class="billing-menu-card">
+            <div class="billing-menu-icon">％</div>
+            <div class="billing-menu-text">
+                <h4>Discount Management</h4>
+                <p>Create discount requests, approve or reject patient bill discounts</p>
+            </div>
+            <span class="billing-menu-arrow">›</span>
+        </a>
+
+    </div>
+
+    <div class="billing-footer-note">
+        <strong>Central Billing:</strong>
+        Hospital, Pathology, Radiology and Pharmacy billing records are consolidated here.
+        Existing department bills remain in their respective source modules.
+    </div>
+
+</div>
+</div>
+
+{% endblock %}

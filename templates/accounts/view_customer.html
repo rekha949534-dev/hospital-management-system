@@ -1,0 +1,380 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Customer Details</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 12px;
+    background: #f1f5f9;
+    font-family: Arial, sans-serif;
+    color: #1e293b;
+}
+
+.container {
+    max-width: 1100px;
+    margin: auto;
+}
+
+.header {
+    background: linear-gradient(120deg, #1e3a8a, #2563eb);
+    color: white;
+    padding: 14px 20px;
+    border-radius: 7px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.header h2 {
+    margin: 0 0 4px;
+    font-size: 19px;
+}
+
+.header p {
+    margin: 0;
+    font-size: 12px;
+}
+
+.customer-id {
+    background: rgba(255,255,255,.16);
+    padding: 8px 12px;
+    border-radius: 5px;
+    font-size: 12px;
+}
+
+.status-card {
+    background: white;
+    padding: 10px 15px;
+    border-radius: 7px;
+    margin-top: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 2px 6px rgba(0,0,0,.04);
+}
+
+.status-card h3 {
+    margin: 0 0 3px;
+    font-size: 14px;
+}
+
+.status-card p {
+    margin: 0;
+    color: #64748b;
+    font-size: 11px;
+}
+
+.status {
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-weight: bold;
+    font-size: 11px;
+    text-transform: uppercase;
+}
+
+.active {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.suspended {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.inactive {
+    background: #e2e8f0;
+    color: #475569;
+}
+
+.section {
+    background: white;
+    padding: 13px 16px;
+    margin-top: 10px;
+    border-radius: 7px;
+    box-shadow: 0 2px 6px rgba(0,0,0,.04);
+}
+
+.section-title {
+    margin: 0 0 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #e2e8f0;
+    font-size: 14px;
+    color: #1e40af;
+}
+
+.details {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 12px;
+}
+
+.item {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    padding: 8px 11px;
+    border-radius: 5px;
+    min-width: 0;
+}
+
+.label {
+    display: block;
+    color: #64748b;
+    font-size: 10px;
+    margin-bottom: 4px;
+}
+
+.value {
+    font-weight: 600;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.actions {
+    display: flex;
+    gap: 8px;
+    margin: 12px 0;
+    flex-wrap: wrap;
+}
+
+.btn {
+    padding: 8px 14px;
+    border-radius: 5px;
+    text-decoration: none;
+    color: white;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.back {
+    background: #475569;
+}
+
+.edit {
+    background: #059669;
+}
+
+@media(max-width: 600px) {
+    body {
+        padding: 7px;
+    }
+
+    .details {
+        grid-template-columns: 1fr;
+    }
+
+    .section {
+        padding: 11px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <div>
+            <h2>{{ customer.customer_name }}</h2>
+            <p>Customer / Hospital Profile</p>
+        </div>
+
+        <div class="customer-id">
+            Customer ID: #{{ customer.id }}
+        </div>
+    </div>
+
+    <div class="status-card">
+        <div>
+            <h3>License Overview</h3>
+            <p>Current customer license status</p>
+        </div>
+
+        <span class="status {{ customer.license_status }}">
+            {{ customer.get_license_status_display }}
+        </span>
+    </div>
+
+    <div class="section">
+
+        <h3 class="section-title">Customer / Hospital Information</h3>
+
+        <div class="details">
+
+            <div class="item">
+                <span class="label">Customer Name</span>
+                <span class="value">{{ customer.customer_name }}</span>
+            </div>
+
+            <div class="item">
+                <span class="label">Phone Number</span>
+                <span class="value">{{ customer.phone|default:"-" }}</span>
+            </div>
+
+            <div class="item">
+                <span class="label">Email Address</span>
+                <span class="value">{{ customer.email|default:"-" }}</span>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="section">
+
+        <h3 class="section-title">Hospital Address Information</h3>
+
+        <div class="details">
+
+            <div class="item">
+                <span class="label">Hospital Location</span>
+                <span class="value">{{ customer.hospital_location|default:"-" }}</span>
+            </div>
+
+            <div class="item">
+                <span class="label">Block</span>
+                <span class="value">{{ customer.block|default:"-" }}</span>
+            </div>
+
+            <div class="item">
+                <span class="label">State</span>
+                <span class="value">{{ customer.state|default:"-" }}</span>
+            </div>
+
+            <div class="item">
+                <span class="label">District</span>
+                <span class="value">{{ customer.district|default:"-" }}</span>
+            </div>
+
+            <div class="item">
+                <span class="label">PIN Code</span>
+                <span class="value">{{ customer.pin_code|default:"-" }}</span>
+            </div>
+
+            <div class="item">
+                <span class="label">Landmark</span>
+                <span class="value">{{ customer.landmark|default:"-" }}</span>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="section">
+
+        <h3 class="section-title">Login Account Information</h3>
+
+        <div class="details">
+
+            {% for account in customer_users %}
+
+                <div class="item">
+                    <span class="label">Username</span>
+                    <span class="value">{{ account.username }}</span>
+                </div>
+
+                <div class="item">
+                    <span class="label">Account Status</span>
+                    <span class="value">
+                        {% if account.is_active %}
+                            Active
+                        {% else %}
+                            Inactive
+                        {% endif %}
+                    </span>
+                </div>
+
+            {% empty %}
+
+                <div class="item">
+                    No linked login account found.
+                </div>
+
+            {% endfor %}
+
+        </div>
+    </div>
+
+    <div class="section">
+
+        <h3 class="section-title">Product & License Information</h3>
+
+        <div class="details">
+
+            <div class="item">
+                <span class="label">Assigned Product</span>
+                <span class="value">{{ customer.get_product_display }}</span>
+            </div>
+
+            <div class="item">
+                <span class="label">License Type</span>
+                <span class="value">{{ customer.get_license_type_display }}</span>
+            </div>
+
+            <div class="item">
+                <span class="label">Validity Days</span>
+                <span class="value">
+                    {% if customer.license_type == "lifetime" %}
+                        Lifetime
+                    {% else %}
+                        {{ customer.validity_days }} Days
+                    {% endif %}
+                </span>
+            </div>
+
+            <div class="item">
+                <span class="label">License Start Date</span>
+                <span class="value">
+                    {{ customer.license_start_date|date:"d-m-Y"|default:"-" }}
+                </span>
+            </div>
+
+            <div class="item">
+                <span class="label">License Expiry Date</span>
+                <span class="value">
+                    {{ customer.license_expiry_date|date:"d-m-Y"|default:"Lifetime / Not Set" }}
+                </span>
+            </div>
+
+            <div class="item">
+                <span class="label">License Amount</span>
+                <span class="value">₹ {{ customer.license_amount }}</span>
+            </div>
+
+            <div class="item">
+                <span class="label">Account Created</span>
+                <span class="value">
+                    {{ customer.created_at|date:"d-m-Y h:i A" }}
+                </span>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="actions">
+
+        <a href="{% url 'customer_list' %}" class="btn back">
+            Back to Customers
+        </a>
+
+        <a href="{% url 'edit_customer' customer.id %}" class="btn edit">
+            Edit Customer
+        </a>
+
+    </div>
+
+</div>
+
+</body>
+</html>

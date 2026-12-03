@@ -1,0 +1,262 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Dashboard</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        header {
+            background: linear-gradient(135deg, #075985, #0891b2);
+            color: white;
+            padding: 18px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+        }
+
+        header h2 {
+            margin: 0;
+            font-size: 22px;
+        }
+
+        .logout {
+            background: #dc2626;
+            color: white;
+            padding: 10px 18px;
+            border: 0;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        main {
+            padding: 30px;
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        .welcome {
+            margin-bottom: 25px;
+        }
+
+        .welcome h1 {
+            margin: 0 0 8px;
+            font-size: 27px;
+        }
+
+        .welcome p {
+            color: #64748b;
+            margin: 0;
+        }
+
+        .panel {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px #0001;
+            margin-bottom: 22px;
+        }
+
+        .panel h2 {
+            margin-top: 0;
+            color: #075985;
+            font-size: 20px;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 12px;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+        }
+
+        .info-item {
+            background: #f8fafc;
+            padding: 16px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .info-item small {
+            display: block;
+            color: #64748b;
+            margin-bottom: 7px;
+        }
+
+        .info-item strong {
+            font-size: 16px;
+        }
+
+        .product-banner {
+            background: #e0f2fe;
+            border-left: 5px solid #0284c7;
+            padding: 18px;
+            border-radius: 8px;
+            margin-bottom: 22px;
+        }
+
+        .product-banner h2 {
+            margin: 0 0 6px;
+            color: #075985;
+        }
+
+        .product-banner p {
+            margin: 0;
+            color: #475569;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        @media(max-width: 700px) {
+            header {
+                padding: 15px;
+            }
+
+            header h2 {
+                font-size: 17px;
+            }
+
+            main {
+                padding: 18px;
+            }
+
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>{{ customer.customer_name }}</h2>
+
+    <form method="POST" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button class="logout" type="submit">Logout</button>
+    </form>
+</header>
+
+<main>
+
+    <div class="welcome">
+        <h1>Welcome to Dashboard</h1>
+        <p>Manage your software account and license information.</p>
+    </div>
+
+    <div class="product-banner">
+
+        {% if customer.product == "hospital" %}
+            <h2>Hospital Management System</h2>
+            <p>Hospital Management Software Dashboard</p>
+
+        {% elif customer.product == "pathology" %}
+            <h2>Pathology Software</h2>
+            <p>Pathology Laboratory Software Dashboard</p>
+        {% endif %}
+
+    </div>
+
+    <div class="panel">
+
+        <h2>Customer Information</h2>
+
+        <div class="info-grid">
+
+            <div class="info-item">
+                <small>Customer / Hospital Name</small>
+                <strong>{{ customer.customer_name }}</strong>
+            </div>
+
+            <div class="info-item">
+                <small>Phone Number</small>
+                <strong>{{ customer.phone|default:"-" }}</strong>
+            </div>
+
+            <div class="info-item">
+                <small>Email Address</small>
+                <strong>{{ customer.email|default:"-" }}</strong>
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="panel">
+
+        <h2>License Information</h2>
+
+        <div class="info-grid">
+
+            <div class="info-item">
+                <small>Product</small>
+                <strong>{{ customer.get_product_display }}</strong>
+            </div>
+
+            <div class="info-item">
+                <small>License Type</small>
+                <strong>{{ customer.get_license_type_display }}</strong>
+            </div>
+
+            <div class="info-item">
+                <small>License Status</small>
+                <strong>{{ customer.get_license_status_display }}</strong>
+            </div>
+
+            <div class="info-item">
+                <small>License Start Date</small>
+                <strong>{{ customer.license_start_date|default:"-" }}</strong>
+            </div>
+
+            <div class="info-item">
+                <small>License Expiry Date</small>
+                <strong>
+                    {{ customer.license_expiry_date|default:"Lifetime" }}
+                </strong>
+            </div>
+
+            <div class="info-item">
+                <small>Remaining Days</small>
+
+                <strong>
+                    {% if remaining_days != None %}
+                        {{ remaining_days }} Days
+                    {% else %}
+                        Lifetime
+                    {% endif %}
+                </strong>
+            </div>
+
+        </div>
+
+    </div>
+
+</main>
+
+<footer>
+    Hospital & Pathology Software Management System
+</footer>
+
+</body>
+</html>

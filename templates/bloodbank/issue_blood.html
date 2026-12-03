@@ -1,0 +1,36 @@
+
+{% extends "base.html" %}
+{% block title %}Issue Blood{% endblock %}
+{% block content %}
+<style>
+.bb-container{max-width:950px;margin:25px auto;padding:0 15px}
+.bb-panel{background:white;border:1px solid #e5e7eb;border-radius:12px;padding:25px;box-shadow:0 4px 15px #00000008}
+.bb-title{font-weight:800;color:#991b1b}
+.bb-panel label{font-weight:600}
+.bb-panel input,.bb-panel select,.bb-panel textarea{width:100%;padding:9px;border:1px solid #d1d5db;border-radius:6px;margin:5px 0 14px}
+.bb-warning{background:#fff7ed;border:1px solid #fed7aa;padding:13px;border-radius:8px;font-size:13px;margin:15px 0}
+</style>
+<div class="bb-container">
+    <div class="bb-panel">
+        <h3 class="bb-title">🔄 Issue Blood</h3>
+        <p class="text-muted">Record blood issue to a patient.</p>
+
+        <div class="bb-warning">
+            <strong>Safety Notice:</strong> Only approved, non-expired, available units with a documented compatible crossmatch can be issued. Ensure the actual crossmatch performer and issuing staff are correctly recorded in your hospital workflow.
+        </div>
+
+        <form method="post">
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+            {{ form.as_p }}
+
+            <button type="submit" class="btn btn-danger"
+                onclick="return confirm('Please verify the patient, selected unit and compatible crossmatch before recording this issue. Continue?');">
+                Confirm Blood Issue
+            </button>
+            <a href="{% url 'bloodbank:blood_stock' %}" class="btn btn-outline-secondary">Blood Stock</a>
+            <a href="{% url 'bloodbank:dashboard' %}" class="btn btn-light">Dashboard</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

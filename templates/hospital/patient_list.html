@@ -1,0 +1,230 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+.patient-list-card {
+    background: #fff;
+    padding: 18px;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0,0,0,.07);
+}
+
+.list-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.list-header h2 {
+    font-size: 21px;
+    margin: 0 0 4px;
+}
+
+.list-header p {
+    color: #64748b;
+    font-size: 13px;
+    margin: 0;
+}
+
+.top-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.top-actions a {
+    padding: 8px 12px;
+    border-radius: 5px;
+    color: white;
+    text-decoration: none;
+    font-size: 12px;
+}
+
+.dashboard-link { background: #475569; }
+.register-link { background: #2563eb; }
+
+.search-box {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.search-box input {
+    width: 280px;
+    max-width: 100%;
+    height: 36px;
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+    padding: 7px 10px;
+}
+
+.search-box button,
+.search-box a {
+    border: 0;
+    padding: 8px 13px;
+    border-radius: 5px;
+    font-size: 12px;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.search-btn { background: #2563eb; color: white; }
+.reset-btn { background: #64748b; color: white; }
+
+.table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.patient-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 850px;
+}
+
+.patient-table th {
+    background: #f1f5f9;
+    color: #334155;
+    font-size: 12px;
+    text-align: left;
+    padding: 11px 9px;
+    border-bottom: 1px solid #cbd5e1;
+}
+
+.patient-table td {
+    padding: 11px 9px;
+    font-size: 12px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.patient-table tr:hover {
+    background: #f8fafc;
+}
+
+.status-active {
+    color: #15803d;
+    font-weight: 700;
+}
+
+.status-inactive {
+    color: #dc2626;
+    font-weight: 700;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 5px;
+}
+
+.action-buttons a {
+    color: white;
+    text-decoration: none;
+    padding: 6px 9px;
+    border-radius: 4px;
+    font-size: 11px;
+}
+
+.view-btn { background: #0891b2; }
+.edit-btn { background: #2563eb; }
+.delete-btn { background: #dc2626; }
+
+.empty-row {
+    text-align: center;
+    color: #64748b;
+    padding: 25px !important;
+}
+
+@media(max-width:600px) {
+    .patient-list-card { padding: 11px; }
+    .list-header h2 { font-size: 19px; }
+}
+</style>
+
+<div class="patient-list-card">
+
+    <div class="list-header">
+        <div>
+            <h2>Patient Management</h2>
+            <p>Register and manage hospital patients.</p>
+        </div>
+
+        <div class="top-actions">
+            <a href="{% url 'hospital_dashboard' %}" class="dashboard-link">
+                ← Dashboard
+            </a>
+            <a href="{% url 'add_patient' %}" class="register-link">
+                + Register Patient
+            </a>
+        </div>
+    </div>
+
+    <form method="GET" class="search-box">
+        <input type="text" name="search"
+               value="{{ search }}"
+               placeholder="Search Patient ID, Name or Phone">
+
+        <button type="submit" class="search-btn">Search</button>
+
+        <a href="{% url 'patient_list' %}" class="reset-btn">Reset</a>
+    </form>
+
+    <div class="table-wrap">
+        <table class="patient-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Patient ID</th>
+                    <th>Patient Name</th>
+                    <th>Age</th>
+                    <th>Gender</th>
+                    <th>Phone</th>
+                    <th>Blood Group</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for patient in patients %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{ patient.patient_code }}</td>
+                    <td>{{ patient.title }} {{ patient.patient_name }}</td>
+                    <td>{{ patient.age|default:"-" }}</td>
+                    <td>{{ patient.get_gender_display }}</td>
+                    <td>{{ patient.phone }}</td>
+                    <td>{{ patient.blood_group|default:"-" }}</td>
+
+                    <td>
+                        {% if patient.is_active %}
+                            <span class="status-active">Active</span>
+                        {% else %}
+                            <span class="status-inactive">Inactive</span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        <div class="action-buttons">
+                            <a href="{% url 'view_patient' patient.id %}" title="View">👁️</a>
+                            <a href="{% url 'edit_patient' patient.id %}" title="Edit">✏️</a>
+                            <a href="{% url 'delete_patient' patient.id %}" title="Delete">🗑️</a>
+                            <a href="{% url 'print_patient_parchi' patient.id %}" target="_blank" title="Print Parchi">🖨️</a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="9" class="empty-row">
+                        No patients found.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+{% endblock %}

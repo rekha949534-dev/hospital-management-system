@@ -1,0 +1,254 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+.detail-page {
+    max-width: 1100px;
+    margin: 25px auto;
+    padding: 15px;
+}
+
+.detail-heading {
+    background: #8b0000;
+    color: white;
+    padding: 20px;
+    border-radius: 10px;
+}
+
+.detail-card {
+    background: white;
+    padding: 22px;
+    margin-top: 18px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px #00000015;
+}
+
+.detail-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 18px;
+}
+
+.detail-item {
+    border-bottom: 1px solid #ddd;
+    padding: 10px 0;
+}
+
+.detail-label {
+    color: #666;
+    font-size: 13px;
+}
+
+.detail-value {
+    font-weight: bold;
+    margin-top: 5px;
+}
+
+.btn-blood {
+    background: #8b0000;
+    color: white;
+    padding: 10px 15px;
+    border-radius: 6px;
+    text-decoration: none;
+    display: inline-block;
+    margin: 5px;
+}
+</style>
+
+<div class="detail-page">
+
+    <div class="detail-heading">
+        <h2>Donor Details</h2>
+        <h3>{{ donor.donor_code }}</h3>
+    </div>
+
+    <div style="margin-top:15px;">
+
+        <a href="{% url 'bloodbank:donor_list' %}" class="btn-blood">
+            Back to Donor List
+        </a>
+
+        <a href="{% url 'bloodbank:donor_update' donor.id %}" class="btn-blood">
+            Edit Donor
+        </a>
+
+        <a href="{% url 'bloodbank:donor_application_print' donor.id %}"
+           target="_blank" class="btn-blood">
+            Print Application
+        </a>
+
+    </div>
+
+    <div class="detail-card">
+
+        <h3>Personal Information</h3>
+
+        <div class="detail-grid">
+
+            <div class="detail-item">
+                <div class="detail-label">Donor Code</div>
+                <div class="detail-value">{{ donor.donor_code }}</div>
+            </div>
+
+            <div class="detail-item">
+                <div class="detail-label">Donor Name</div>
+                <div class="detail-value">{{ donor.title }} {{ donor.donor_name }}</div>
+            </div>
+
+            <div class="detail-item">
+                <div class="detail-label">Guardian Name</div>
+                <div class="detail-value">{{ donor.guardian_name|default:"-" }}</div>
+            </div>
+
+            <div class="detail-item">
+                <div class="detail-label">Date of Birth</div>
+                <div class="detail-value">{{ donor.date_of_birth|date:"d-m-Y"|default:"-" }}</div>
+            </div>
+
+            <div class="detail-item">
+                <div class="detail-label">Gender</div>
+                <div class="detail-value">{{ donor.get_gender_display|default:donor.gender }}</div>
+            </div>
+
+            <div class="detail-item">
+                <div class="detail-label">Blood Group</div>
+                <div class="detail-value">{{ donor.blood_group }}</div>
+            </div>
+
+            <div class="detail-item">
+                <div class="detail-label">Mobile</div>
+                <div class="detail-value">{{ donor.phone }}</div>
+            </div>
+
+            <div class="detail-item">
+                <div class="detail-label">Email</div>
+                <div class="detail-value">{{ donor.email|default:"-" }}</div>
+            </div>
+
+            <div class="detail-item">
+                <div class="detail-label">Registration Date</div>
+                <div class="detail-value">{{ donor.registration_date|date:"d-m-Y" }}</div>
+            </div>
+
+            <div class="detail-item">
+                <div class="detail-label">Aadhaar Last Four Digits</div>
+                <div class="detail-value">{{ donor.aadhaar_last4|default:"Not Provided" }}</div>
+            </div>
+
+            <div class="detail-item">
+                <div class="detail-label">City</div>
+                <div class="detail-value">{{ donor.city|default:"-" }}</div>
+            </div>
+
+            <div class="detail-item">
+                <div class="detail-label">State</div>
+                <div class="detail-value">{{ donor.state|default:"-" }}</div>
+            </div>
+
+            <div class="detail-item">
+                <div class="detail-label">Pincode</div>
+                <div class="detail-value">{{ donor.pincode|default:"-" }}</div>
+            </div>
+
+            <div class="detail-item">
+                <div class="detail-label">Address</div>
+                <div class="detail-value">{{ donor.address|default:"-" }}</div>
+            </div>
+
+            <div class="detail-item">
+                <div class="detail-label">Emergency Contact Name</div>
+                <div class="detail-value">{{ donor.emergency_contact_name|default:"-" }}</div>
+            </div>
+
+            <div class="detail-item">
+                <div class="detail-label">Emergency Contact Phone</div>
+                <div class="detail-value">{{ donor.emergency_contact_phone|default:"-" }}</div>
+            </div>
+
+            <div class="detail-item">
+                <div class="detail-label">Previous Donation</div>
+                <div class="detail-value">
+                    {% if donor.previous_donation == True %}
+                        Yes
+                    {% elif donor.previous_donation == False %}
+                        No
+                    {% else %}
+                        Not Provided
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="detail-item">
+                <div class="detail-label">Last Donation Date</div>
+                <div class="detail-value">{{ donor.last_donation_date|date:"d-m-Y"|default:"-" }}</div>
+            </div>
+
+            <div class="detail-item">
+                <div class="detail-label">Last Donation Place</div>
+                <div class="detail-value">{{ donor.last_donation_place|default:"-" }}</div>
+            </div>
+
+            <div class="detail-item">
+                <div class="detail-label">Contact Consent</div>
+                <div class="detail-value">
+                    {% if donor.consent_to_contact %}Yes{% else %}No{% endif %}
+                </div>
+            </div>
+
+            <div class="detail-item">
+                <div class="detail-label">Status</div>
+                <div class="detail-value">
+                    {% if donor.is_active %}Active{% else %}Inactive{% endif %}
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="detail-card">
+
+        <h3>Health Questionnaire Answers</h3>
+
+        {% if donor.health_questionnaire %}
+
+            <div class="detail-grid">
+
+                {% for question, answer in donor.health_questionnaire.items %}
+
+                    <div class="detail-item">
+                        <div class="detail-label">{{ question|upper }}</div>
+                        <div class="detail-value">
+                            {% if answer == True or answer == "yes" %}
+                                Yes
+                            {% elif answer == False or answer == "no" %}
+                                No
+                            {% else %}
+                                Not Answered
+                            {% endif %}
+                        </div>
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <p>No health questionnaire answers available.</p>
+
+        {% endif %}
+
+        <p style="color:#a00000;">
+            Donor questionnaire responses are recorded information only.
+            Clinical eligibility must be assessed and approved by authorized
+            medical staff.
+        </p>
+
+    </div>
+
+</div>
+
+{% endblock %}

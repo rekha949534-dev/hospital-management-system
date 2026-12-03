@@ -1,0 +1,308 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Create Customer</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.07);
+        }
+
+        h2 {
+            color: #12344d;
+            margin: 0 0 20px;
+        }
+
+        .section-title {
+            color: #087e8b;
+            font-size: 16px;
+            font-weight: bold;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 8px;
+            margin: 22px 0 12px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px 18px;
+        }
+
+        .field label {
+            display: block;
+            font-size: 13px;
+            font-weight: bold;
+            color: #334155;
+            margin-bottom: 5px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 9px 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 14px;
+            background: white;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #087e8b;
+        }
+
+        .errors {
+            color: #dc2626;
+            font-size: 12px;
+            margin-top: 4px;
+        }
+
+        .messages {
+            padding: 10px;
+            background: #dcfce7;
+            color: #166534;
+            border-radius: 6px;
+        }
+
+        .non-field-errors {
+            color: #dc2626;
+            margin-bottom: 12px;
+        }
+
+        .buttons {
+            margin-top: 24px;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        button {
+            padding: 11px 22px;
+            background: #087e8b;
+            color: white;
+            border: 0;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #066570;
+        }
+
+        .back-link {
+            color: #087e8b;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        @media (max-width: 650px) {
+            body {
+                padding: 10px;
+            }
+
+            .container {
+                padding: 16px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        input[type="checkbox"] {
+    width: auto;
+    margin-right: 7px;
+    accent-color: #087e8b;
+}
+
+.field ul {
+    list-style: none;
+    padding: 8px 12px;
+    margin: 0;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    background: #f8fafc;
+}
+
+.field ul li {
+    margin: 7px 0;
+}
+
+.field ul label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+}
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <h2>Create New Customer</h2>
+
+    {% if messages %}
+        {% for message in messages %}
+            <p class="messages">{{ message }}</p>
+        {% endfor %}
+    {% endif %}
+
+    <form method="POST">
+        {% csrf_token %}
+
+        {% for error in form.non_field_errors %}
+            <div class="non-field-errors">{{ error }}</div>
+        {% endfor %}
+
+        <div class="section-title">Customer Information</div>
+
+        <div class="form-grid">
+            {% for field in form %}
+                {% if field.name == "customer_name" or field.name == "phone" or field.name == "email" %}
+                    <div class="field">
+                        <label>{{ field.label }}</label>
+                        {{ field }}
+                        {% for error in field.errors %}
+                            <div class="errors">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endfor %}
+        </div>
+
+        <div class="section-title">Hospital Address Information</div>
+
+        <div class="form-grid">
+            {% for field in form %}
+                {% if field.name == "hospital_location" or field.name == "block" or field.name == "state" or field.name == "district" or field.name == "pin_code" or field.name == "landmark" %}
+                    <div class="field">
+                        <label>{{ field.label }}</label>
+                        {{ field }}
+                        {% for error in field.errors %}
+                            <div class="errors">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endfor %}
+        </div>
+
+        <div class="section-title">Login Account</div>
+
+        <div class="form-grid">
+            {% for field in form %}
+                {% if field.name == "username" or field.name == "password" or field.name == "confirm_password" %}
+                    <div class="field">
+                        <label>{{ field.label }}</label>
+                        {{ field }}
+                        {% for error in field.errors %}
+                            <div class="errors">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endfor %}
+        </div>
+
+        <div class="section-title">Product & License Information</div>
+
+        <div class="form-grid">
+            {% for field in form %}
+                {% if field.name == "products" or field.name == "license_type" or field.name == "validity_days" or field.name == "license_amount" %}
+                    <div class="field">
+                        <label>{{ field.label }}</label>
+                        {{ field }}
+                        {% for error in field.errors %}
+                            <div class="errors">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endfor %}
+        </div>
+
+        <div class="buttons">
+            <button type="submit">CREATE CUSTOMER</button>
+            <a class="back-link" href="{% url 'owner_dashboard' %}">Back to Dashboard</a>
+        </div>
+
+    </form>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const stateSelect = document.getElementById("id_state");
+    const districtSelect = document.getElementById("id_district");
+
+    if (!stateSelect || !districtSelect) return;
+
+    const jsonUrl = "{% static 'data/india_states_districts.json' %}";
+
+    fetch(jsonUrl)
+        .then(response => {
+            if (!response.ok) {
+                throw new Error("Unable to load State and District data.");
+            }
+            return response.json();
+        })
+        .then(states => {
+
+            stateSelect.innerHTML = '<option value="">Select State</option>';
+
+            states.forEach(state => {
+                const option = document.createElement("option");
+                option.value = state.name;
+                option.textContent = state.name;
+                stateSelect.appendChild(option);
+            });
+
+            districtSelect.innerHTML =
+                '<option value="">Select District</option>';
+
+            stateSelect.addEventListener("change", function () {
+
+                const selectedState = states.find(
+                    state => state.name === this.value
+                );
+
+                districtSelect.innerHTML =
+                    '<option value="">Select District</option>';
+
+                if (selectedState) {
+                    selectedState.districts.forEach(district => {
+                        const option = document.createElement("option");
+                        option.value = district.name;
+                        option.textContent = district.name;
+                        districtSelect.appendChild(option);
+                    });
+                }
+            });
+        })
+        .catch(error => {
+            console.error(error);
+            stateSelect.innerHTML =
+                '<option value="">Unable to load states</option>';
+        });
+});
+</script>
+
+</body>
+</html>

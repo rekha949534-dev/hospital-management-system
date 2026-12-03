@@ -1,0 +1,213 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+.profile-page {
+    background: #f3f6fb;
+    min-height: 85vh;
+    padding: 30px 15px;
+}
+
+.profile-container {
+    max-width: 950px;
+    margin: auto;
+}
+
+.profile-header {
+    background: linear-gradient(120deg, #173b70, #2878c8);
+    color: white;
+    padding: 28px 32px;
+    border-radius: 14px;
+    margin-bottom: 25px;
+}
+
+.profile-header h2 {
+    margin: 0 0 8px;
+    font-size: 25px;
+    font-weight: 700;
+}
+
+.profile-header p {
+    margin: 0;
+    opacity: .9;
+}
+
+.profile-card {
+    background: white;
+    border-radius: 14px;
+    padding: 30px;
+    box-shadow: 0 5px 22px rgba(25, 50, 90, .08);
+}
+
+.section-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #233b5c;
+    border-bottom: 1px solid #e8edf4;
+    padding-bottom: 15px;
+    margin-bottom: 25px;
+}
+
+.form-group {
+    margin-bottom: 22px;
+}
+
+.form-group label {
+    display: block;
+    color: #34445c;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.form-control {
+    width: 100%;
+    min-height: 45px;
+    border: 1px solid #d8e0eb;
+    border-radius: 8px;
+    padding: 10px 13px;
+    font-size: 14px;
+    background: #fff;
+    color: #263449;
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: #2878c8;
+    box-shadow: 0 0 0 3px rgba(40,120,200,.12);
+}
+
+textarea.form-control {
+    min-height: 105px;
+    resize: vertical;
+}
+
+.logo-preview {
+    margin-top: 15px;
+    padding: 15px;
+    background: #f7f9fc;
+    border: 1px dashed #cbd6e5;
+    border-radius: 10px;
+}
+
+.logo-preview img {
+    max-width: 180px;
+    max-height: 110px;
+    object-fit: contain;
+}
+
+.form-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    border-top: 1px solid #e8edf4;
+    padding-top: 22px;
+    margin-top: 10px;
+}
+
+.btn-profile {
+    border: none;
+    border-radius: 8px;
+    padding: 12px 24px;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-block;
+    cursor: pointer;
+}
+
+.btn-save {
+    color: white;
+    background: #1769bd;
+}
+
+.btn-save:hover {
+    background: #10569e;
+    color: white;
+}
+
+.btn-back {
+    color: #34445c;
+    background: #edf1f6;
+}
+
+.btn-back:hover {
+    background: #dfe6ef;
+}
+
+.field-error {
+    color: #d32f2f;
+    font-size: 13px;
+    margin-top: 5px;
+}
+
+@media(max-width:600px) {
+    .profile-card { padding: 20px; }
+    .profile-header { padding: 22px; }
+    .form-actions { flex-direction: column-reverse; }
+    .btn-profile { width: 100%; text-align: center; }
+}
+</style>
+
+<div class="profile-page">
+    <div class="profile-container">
+
+        <div class="profile-header">
+            <h2>🏥 Hospital Profile</h2>
+            <p>Manage your hospital information, contact details and logo.</p>
+        </div>
+
+        <div class="profile-card">
+
+            <div class="section-title">
+                Hospital Information
+            </div>
+
+            <form method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+
+                {% for field in form %}
+                    <div class="form-group">
+                        <label for="{{ field.id_for_label }}">
+                            {{ field.label }}
+                        </label>
+
+                        {{ field }}
+
+                        {% if field.help_text %}
+                            <small>{{ field.help_text }}</small>
+                        {% endif %}
+
+                        {% for error in field.errors %}
+                            <div class="field-error">{{ error }}</div>
+                        {% endfor %}
+
+                        {% if field.name == "logo" and profile.logo %}
+                            <div class="logo-preview">
+                                <strong>Current Hospital Logo</strong><br><br>
+                                <img src="{{ profile.logo.url }}" alt="Hospital Logo">
+                            </div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+
+                <div class="form-actions">
+                    <a href="{% url 'hospital_dashboard' %}"
+                       class="btn-profile btn-back">
+                        ← Back to Dashboard
+                    </a>
+
+                    <button type="submit"
+                            class="btn-profile btn-save">
+                        💾 Save Hospital Profile
+                    </button>
+                </div>
+
+            </form>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}
