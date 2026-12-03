@@ -38,3 +38,4 @@ run cod.txt
 
 # Git
 .git/
+staticfiles/
